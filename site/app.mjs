@@ -1,12 +1,6 @@
-import {
-  fresh,
-  save,
-  boot,
-  install,
-  run,
-  lessons,
-  commands,
-} from "./model.mjs";
+import { start } from "./setup.mjs";
+import { presentSetup } from "./workshop.mjs";
+import { fresh, save, boot, run, lessons, commands } from "./model.mjs";
 import { paint, icon } from "./art.mjs";
 const $ = (q) => document.querySelector(q);
 const esc = (v) =>
@@ -20,6 +14,26 @@ let s = fresh();
 try {
   s = { ...s, ...JSON.parse(localStorage.getItem(key)) };
 } catch {}
+// Keep the original browser data. Earlier releases had no interactive first boot.
+if (!s.setupVersion) {
+  s.setupVersion = 2;
+  s.setup = start();
+  s.step = 0;
+}
+function restartSetup() {
+  s.setup = start();
+  render();
+}
+function finishSetup() {
+  s.setup = null;
+  s.step = Math.max(
+    0,
+    lessons.findIndex((l) => !l.done(s)),
+  );
+  stack = [];
+  cmd = "";
+  show("guide");
+}
 function persist() {
   try {
     localStorage.setItem(key, JSON.stringify(s));
@@ -55,9 +69,7 @@ let active = "guide",
   folder = "",
   opened = "",
   cmd = "",
-  hint = false,
-  disk = "",
-  stage = 0;
+  hint = false;
 let desktopPreview = s.desktop;
 const current = () => lessons[s.step];
 const done = () => lessons.filter((l) => l.done(s)).length;
@@ -87,10 +99,7 @@ function show(a) {
     folder = "";
     opened = "";
   }
-  if (a === "install") {
-    stage = 0;
-    disk = "";
-  }
+
   active = a;
   stack = stack.filter((k) => k !== a).concat(a);
   pos = null;
@@ -105,7 +114,7 @@ function guide() {
   return (
     '<div class="lessonbar">' +
     btn(icon("list") + "Tüm dersler", "open:list", "small") +
-    "<span>Ders " +
+    "<span>Masaüstü · " +
     (s.step + 1) +
     " / " +
     lessons.length +
@@ -120,6 +129,7 @@ function guide() {
       .join("") +
     "</div>" +
     '<div class="intro"><div><h1>' +
+    (s.step === 0 ? s.desktop + " • " : "") +
     l.name +
     "</h1><p>" +
     (ok ? "<b>Başardın!</b> " + mono(l.why) : mono(l.task)) +
@@ -130,7 +140,7 @@ function guide() {
         : prime("Sonraki ders →", "next")
       : prime(l.action + " →", "open:" + l.app)) +
     "</div>" +
-    (s.step === 0
+    (s.step === 2
       ? '<img alt="" src="./computer.svg">'
       : '<div class="big">' + icon(ok ? "guide" : l.app) + "</div>") +
     "</div>" +
@@ -141,7 +151,7 @@ function guide() {
 }
 function lessonList() {
   return (
-    "<h1>Dersler</h1><p>" +
+    "<h1>Masaüstü dersleri</h1><p>" +
     done() +
     " / " +
     lessons.length +
@@ -163,7 +173,7 @@ function lessonList() {
 }
 function note() {
   return (
-    (s.step === 1
+    (s.step === 3
       ? notice(
           "Metinde bir değişiklik yap. Kaydetmeden “Yeniden başlat”ı seç. Dosyalar açıldığında notum.txt dosyana bak.",
         )
@@ -173,7 +183,7 @@ function note() {
     '</textarea><div class="actions">' +
     prime("Kaydet", "save") +
     btn("Dosyalarda göster", "open:files") +
-    (s.step === 1 ? btn("Yeniden başlat", "open:power") : "") +
+    (s.step === 3 ? btn("Yeniden başlat", "open:power") : "") +
     "</div>"
   );
 }
@@ -283,41 +293,28 @@ function profileInfo() {
   );
 }
 function installer() {
-  if (!s.profile)
-    return (
-      "<p>Önce örnek bilgisayarını seç.</p>" + prime("Bilgisayarım", "open:pc")
-    );
-  if (s.installed)
-    return (
-      "<h1>Arch kuruldu</h1>" +
-      notice("128 GiB sanal disk • GPT, EFI, ext4") +
-      (s.booted
-        ? "<p>Yeni sistemden açıldın.</p>"
-        : prime("Açılışa geç", "open:power"))
-    );
-  if (stage === 0)
-    return (
-      "<h1>Hedef diski bul</h1><p>USB’den açtığımız kurulum ortamındayız. Arch için boş diski seç. Gerçek bilgisayarına erişim yok.</p>" +
-      [
-        "sda · 512 GiB · Fotoğraflarım",
-        "sdb · 8 GiB · Kurulum USB’si",
-        "nvme0n1 · 128 GiB · Boş disk",
-      ]
-        .map((d) => btn(icon("pc") + d, "disk:" + d.split(" ")[0], "row"))
-        .join("") +
-      notice(
-        "Gerçekte disk adları değişir. Modeli, kapasiteyi ve içeriği birlikte kontrol et. Yedeğin yoksa ilerleme.",
-      )
-    );
   return (
-    '<h1>Kurulum planı</h1><p>UEFI, bilgisayarın açılış yazılımıdır. GPT, diskteki bölümleri tarif eder.</p><div class="disk"><span>EFI</span><span>Kök /</span></div><p><b>1 GiB · FAT32</b> açılış dosyaları için. <b>127 GiB · ext4</b> sistem ve kullanıcı dosyaları için. Şema ölçekli değildir.</p><details open><summary>Hazır eğitim profili</summary>Temel sistem, Linux çekirdeği, aygıt yazılımları, systemd-boot, ağ yöneticisi, ada kullanıcısı ve masaüstü hazırlanır. Gerçek kurulum daha fazla adım içerir.</details>' +
-    notice("Yalnızca boş sanal nvme0n1 diski biçimlendirilecek.") +
-    prime("Sanal diske kur", "confirm") +
-    btn("Vazgeç", "open:install")
+    "<h1>Arch kurulumun</h1>" +
+    notice(
+      esc(
+        {
+          win: "Windows · Rufus",
+          mac: "macOS · balenaEtcher",
+          ubuntu: "Ubuntu · Disk Kalıbı Yazıcısı",
+        }[s.configuration.os] +
+          " · " +
+          s.configuration.desktop +
+          " · " +
+          (s.configuration.network === "wifi" ? "Wi-Fi" : "Ethernet"),
+      ),
+    ) +
+    "<p>Kurulum provası USB hazırlığından başlar. Mevcut notlar ve ders başarıları korunur. Sonraki oturumda seçtiğin yeni masaüstü açılır.</p>" +
+    prime("Kurulumu baştan başlat", "replay") +
+    btn("Vazgeç", "open:guide")
   );
 }
 function power() {
-  if (s.step === 1 && !s.restarted && s.draft === (s.files["notum.txt"] ?? ""))
+  if (s.step === 3 && !s.restarted && s.draft === (s.files["notum.txt"] ?? ""))
     return (
       "<h1>Önce farkı görelim</h1><p>Kaydedilen notla bellekteki metin aynı. " +
       (s.files["notum.txt"]
@@ -329,19 +326,17 @@ function power() {
     );
   return (
     "<h1>Yeniden başlat</h1><p>Kaydedilmemiş not değişiklikleri silinir. Diskteki dosyalar kalır. Yalnızca bu simülasyon yeniden başlayacak.</p>" +
-    prime(
-      s.installed && !s.booted
-        ? "USB’yi çıkar ve diskten başlat"
-        : "Sanal bilgisayarı yeniden başlat",
-      "boot",
-    ) +
+    prime("Sanal bilgisayarı yeniden başlat", "boot") +
     btn("Vazgeç", "open:guide")
   );
 }
 function wifi() {
   return (
     "<h1>Ağ bağlantısı</h1><p>NetworkManager, ağ bağlantılarını yöneten hizmettir. Bu örnekte parolaya gerek yok.</p>" +
-    notice("Atölye Wi-Fi · " + (s.online ? "Bağlı" : "Bağlı değil")) +
+    notice(
+      (s.interface === "enp1s0" ? "Ethernet · " : "Atölye Wi-Fi · ") +
+        (s.online ? "Bağlı" : "Bağlı değil"),
+    ) +
     btn(s.online ? "Bağlantıyı kes" : "Ağa bağlan", "connect") +
     prime("Bağlantıyı denetle", "check")
   );
@@ -413,7 +408,7 @@ const prompt = () =>
     ? "[Y/n]"
     : "[ada@arch " + (s.cwd ? s.cwd.split("/").pop() : "~") + "]$";
 function term() {
-  let examples = tips[s.step - 8] || commands.slice(0, 6);
+  let examples = tips[s.step - 5] || commands.slice(0, 6);
   return (
     '<div class="console"><pre id="log" aria-live="polite">Arch Linux • Eğitim simülasyonu\nÖrnek komutlar için help yaz. Gerçek parola girme.\n' +
     esc(s.history.join("\n")) +
@@ -425,22 +420,22 @@ function term() {
     (s.pending
       ? "İşlem özetini oku. y kabul eder, n vazgeçer."
       : explain[cmd.trim()] ||
-        (s.step === 11 && !hint
+        (s.step === 8 && !hint
           ? "Komutunu yaz ve Çalıştır’a bas."
           : "Bir komut seç veya kendin yaz. Ardından Çalıştır’a bas.")) +
     '</div><div class="chips">' +
     (s.pending
       ? btn("Onayla (y)", "reply:y") + btn("İptal (n)", "reply:n")
-      : s.step === 11 && !hint
+      : s.step === 8 && !hint
         ? btn("İpucu göster", "hint")
         : examples.map((c) => btn(c, "type:" + c)).join("")) +
     "</div>" +
-    (s.step >= 8 ? "<p>" + mono(current().task) + "</p>" : "")
+    (s.step >= 5 ? "<p>" + mono(current().task) + "</p>" : "")
   );
 }
 function about() {
   return (
-    '<h1>Arch Atölyesi</h1><p>12 uygulamalı ders içeren bağımsız bir eğitim simülasyonu. Gerçek Linux çekirdeği çalışmaz. Komutlar sınırlı, diskler ve paket çıktıları örnektir.</p><p>Alttaki kitap simgesi derse döner. Pencereyi başlığından taşıyabilir, küçültebilir ve tekrar açabilirsin. İlerleme ve deneme metinleri bu tarayıcıda tutulur. Özel bilgi yazma.</p><p><a href="https://github.com/kaansavukduran/archlinux/blob/main/PLAN.md" target="_blank" rel="noopener">32 üniteli plan</a> · <a href="https://wiki.archlinux.org/title/Installation_guide" target="_blank" rel="noopener">ArchWiki</a></p>' +
+    '<h1>Arch Atölyesi</h1><p>USB hazırlığından başlayıp ilk oturumun ardından 9 masaüstü dersi sunan bağımsız bir eğitim simülasyonu. Gerçek Linux çekirdeği çalışmaz. Komutlar sınırlı, diskler ve paket çıktıları örnektir.</p><p>Alttaki kitap simgesi derse döner. Pencereyi başlığından taşıyabilir, küçültebilir ve tekrar açabilirsin. İlerleme ve deneme metinleri bu tarayıcıda tutulur. Özel bilgi yazma.</p><p><a href="https://github.com/kaansavukduran/archlinux/blob/main/PLAN.md" target="_blank" rel="noopener">32 üniteli plan</a> · <a href="https://wiki.archlinux.org/title/Installation_guide" target="_blank" rel="noopener">ArchWiki</a></p>' +
     btn("Çalışmayı sıfırla", "reset")
   );
 }
@@ -476,6 +471,9 @@ function clock() {
 }
 function render() {
   persist();
+  if (s.setup)
+    return presentSetup(s.setup, s, render, restartSetup, finishSetup);
+  $("#desk").setAttribute("aria-label", "Sanal masaüstü");
   document.body.className = s.desktop;
   $("#bar").innerHTML =
     btn(icon("menu"), "open:menu", "start", "Uygulamalar") +
@@ -562,6 +560,7 @@ function execute(line) {
   render();
 }
 document.addEventListener("submit", (e) => {
+  if (e.target.id !== "shell") return;
   e.preventDefault();
   execute($("#cmd").value);
 });
@@ -637,24 +636,13 @@ document.addEventListener("click", (e) => {
       s.profile = true;
       msg = "Örnek profil kaydedildi.";
       break;
-    case "disk":
-      if (a === "nvme0n1") {
-        disk = a;
-        stage = 1;
-      } else
-        msg =
-          a === "sda"
-            ? "Burada kişisel dosyalar var. Biçimlendirme verileri siler. Boş diski ara."
-            : "Bu, kurulumun çalıştığı USB. Hedef olarak boş diski seç.";
-      break;
-    case "confirm":
-      install(s, disk);
-      break;
+    case "replay":
+      return restartSetup();
     case "boot":
       boot(s);
       stack = ["guide"];
       cmd = "";
-      if (s.step === 1) {
+      if (s.step === 3) {
         show("files");
         $("#msg").textContent = s.restarted
           ? "notum.txt dosyasını aç. Eklediğin son satır duruyor mu?"
@@ -699,7 +687,7 @@ document.addEventListener("click", (e) => {
           "Bu tarayıcıdaki tüm atölye notları, ders ilerlemesi ve ayarlar silinsin mi?",
         )
       ) {
-        s = fresh();
+        s = { ...fresh(), setupVersion: 2, setup: start() };
         stack = [];
         cmd = "";
         return show("guide");

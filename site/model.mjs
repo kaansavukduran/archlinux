@@ -32,32 +32,30 @@ export function save(s, v) {
   s.files["notum.txt"] = s.draft = v;
   return true;
 }
-export function install(s, disk) {
-  if (disk !== "nvme0n1" || !s.cpu || s.installed) return false;
-  s.installed = true;
-  return true;
-}
 export function boot(s) {
   const saved = s.files["notum.txt"] ?? "";
   if (saved && s.draft !== saved) s.restarted = true;
   s.draft = saved;
   s.pending = null;
   s.cwd = "";
-  if (s.installed && !s.booted) {
-    s.booted = true;
-    s.online = false;
-    s.updated = s.checked = s.connected = s.chosen = s.review = false;
-    s.packages = [
-      "base",
-      "linux",
-      "linux-firmware",
-      "pacman",
-      "networkmanager",
-      "sudo",
-    ];
-  }
 }
 export const lessons = [
+  [
+    "İlk bağlantını denetle",
+    "Kurulum bitti. Şimdi yeni sistemdesin. Kablolu bağlantı hazırsa denetle. Wi-Fi seçtiysen önce örnek ağa yeniden bağlan.",
+    "Ağ ayarlarını aç",
+    "wifi",
+    (s) => s.connected,
+    "Ağ yöneticisi bağlantıyı kurdu. Şimdi paket deposundan yazılım alabilirsin.",
+  ],
+  [
+    "Masaüstünü tanı",
+    "Kurulumda seçtiğin ortam açıldı. Düzenleri karşılaştır ve istediğini uygula. Bu kolay geçiş eğitim simülasyonuna özgüdür.",
+    "Düzenleri karşılaştır",
+    "settings",
+    (s) => s.chosen,
+    "Panel ve uygulama menüsü yer değiştirse de dosyaların ve Linux çekirdeğin aynı kaldı.",
+  ],
   [
     "İlk dosyanı kaydet",
     "Bilgisayar kapanınca notun kaybolur mu? Denemek için kısa bir not yaz ve kaydet.",
@@ -81,46 +79,6 @@ export const lessons = [
     "layers",
     (s) => s.layer,
     "Linux bir çekirdektir. Arch Linux bu çekirdeği, sistem araçlarını ve paket yöneticisini birlikte sunan bir dağıtımdır.",
-  ],
-  [
-    "Bilgisayarını tanı",
-    "Kendi bilgilerini biliyorsan seç. Emin değilsen örnek bir bilgisayarla başlayabilirsin.",
-    "Donanımı seç",
-    "pc",
-    (s) => s.profile,
-    "İşlemci mimarisi hangi kurulum kalıbını kullanabileceğini belirler. Ekran kartı ise görüntü sürücüsü seçiminde önemlidir.",
-  ],
-  [
-    "Arch’ı nereye kuralım?",
-    "USB’den açılmış örnek bir bilgisayardasın. Kişisel dosyaları koruyarak boş diske bir kurulum planla.",
-    "Kurulumu aç",
-    "install",
-    (s) => s.installed,
-    "EFI bölümü açılış dosyalarına ayrıldı. Kök bölümünde sistemin dosyaları var. Şimdi yeni sistemden açılmayı dene.",
-  ],
-  [
-    "İlk açılış",
-    "Sanal USB’yi çıkarıp yeni diskten başlat. Rehber ve çalışma klasörün iki ortamda da seninle kalır.",
-    "Açılış menüsü",
-    "power",
-    (s) => s.booted,
-    "Yeni diskteki sistem açıldı. USB’de çalışan ağ bağlantısının ayarları yeni sisteme otomatik taşınmadı.",
-  ],
-  [
-    "Ağa bağlan",
-    "Ağ yöneticisi kurulu ama bağlantın henüz yok. Örnek ağı seç ve bağlantıyı denetle.",
-    "Ağ ayarlarını aç",
-    "wifi",
-    (s) => s.connected,
-    "Ağ yöneticisi bağlantıyı kurdu. Şimdi paket deposundan yazılım alabilirsin.",
-  ],
-  [
-    "Masaüstünü seç",
-    "Aynı sistemi farklı şekillerde kullanabilirsin. Üç masaüstü düzenini karşılaştır ve birini uygula.",
-    "Düzenleri karşılaştır",
-    "settings",
-    (s) => s.chosen,
-    "Panel ve uygulama menüsü yer değiştirse de dosyaların ve Linux çekirdeğin aynı kaldı.",
   ],
   [
     "Terminalde yolunu bul",
@@ -234,7 +192,10 @@ export function run(s, input) {
       (s.installed ? "EFI + kök" : "boş") +
       (s.booted ? "" : "\nsdb  8G  USB")
     );
-  if (cmd === "ip link") return "lo: UP\nwlan0: " + (s.online ? "UP" : "DOWN");
+  if (cmd === "ip link")
+    return (
+      "lo: UP\n" + (s.interface || "wlan0") + ": " + (s.online ? "UP" : "DOWN")
+    );
   if (c === "cd" && !b) {
     if (!a || exists(file)) {
       s.cwd = a ? local : "";

@@ -4,11 +4,11 @@ import sys, shutil
 url=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:3090'
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
- for w,h in [(1340,820),(390,844),(320,568),(800,390)]:
+ for w,h,os,net,desktop in [(1340,820,'win','wifi','Plasma'),(390,844,'mac','wired','GNOME'),(320,568,'ubuntu','wifi','Xfce'),(800,390,'win','wired','GNOME')]:
   page=browser.new_page(viewport=dict(width=w,height=h))
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.set_default_timeout(3500)
+  page.set_default_timeout(6000)
   page.goto(url)
   def click(selector):
    page.locator(selector).first.click()
@@ -21,7 +21,52 @@ with sync_playwright() as p:
   def run(cmd):
    page.fill('#cmd',cmd)
    page.press('#cmd','Enter')
+  def pick(a):click(f'[data-pick="{a}"]')
+  if w==1340:
+   page.evaluate("localStorage.setItem('arch-atolyesi-v1',JSON.stringify({step:9,installed:true,booted:true,draft:'Önceki not',files:{'eski.txt':'eski'}}))")
+   page.reload()
+  assert page.locator('.os button').count()==3
+  steps=[os]+ 'intel checked mirror iso match'.split()
+  steps+=dict(win='portable plug stick iso gpt dd',mac='apple move plug iso stick',ubuntu='writer plug stick')[os].split()
+  steps+='write eject on f12 usb live @'.split()+[net]
+  if net=='wifi':steps+=['@']*6
+  steps+='@ @ @ @ en tr default auto nvme0n1 ext4 none yes systemd linux arch ada yes desktop'.split()
+  steps+=[desktop]+'open default pipewire nm nano tr install yes progress progress progress reboot ssd linux ready login'.split()
+  for ix,key in enumerate(steps):
+   assert not page.locator('.shortcuts').count()
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,key)
+   if page.locator('.globalMenu').count():click('.globalMenu [aria-current]')
+   if key=='stick':
+    pick('photos')
+    assert page.locator('#oops').inner_text()
+    page.reload()
+   if key=='nvme0n1':
+    pick('sda')
+    assert 'dosyaların' in page.locator('#oops').inner_text()
+   if key=='@':
+    page.fill('#practice','hata')
+    page.press('#practice','Enter')
+    assert page.locator('#oops').inner_text()
+    click('#copy')
+    page.press('#practice','Enter')
+   else:pick(key)
+  assert page.locator('body').get_attribute('class')==desktop
+  if w==1340:
+   assert page.evaluate("JSON.parse(localStorage.getItem('arch-atolyesi-v1')).files['eski.txt']")=='eski'
   primary()
+  if net=='wifi':
+   act('check')
+   assert not page.locator('.return b').count()
+   act('connect')
+  act('check')
+  complete()
+  primary()
+  act('preview:GNOME')
+  act('apply')
+  complete()
+  primary()
+  if w==1340:assert page.input_value("textarea")=="Önceki not"
+  page.fill("textarea","")
   act('save')
   assert not page.locator('.return b').count()
   page.fill('textarea','Iğdır ÇçĞğİıÖöŞşÜü <test>')
@@ -39,29 +84,6 @@ with sync_playwright() as p:
   act('layer:0')
   assert not page.locator('.return b').count()
   act('layer:1')
-  complete()
-  primary()
-  page.select_option('#cpu','AMD x86-64')
-  act('profile')
-  complete()
-  primary()
-  act('disk:sda')
-  assert 'kişisel' in page.locator('#msg').inner_text()
-  act('disk:nvme0n1')
-  act('confirm')
-  complete()
-  primary()
-  act('boot')
-  act('next')
-  primary()
-  act('check')
-  assert not page.locator('.return b').count()
-  act('connect')
-  act('check')
-  complete()
-  primary()
-  act('preview:GNOME')
-  act('apply')
   complete()
   primary()
   for c in ['pwd','ls','cat notum.txt']:run(c)
@@ -83,8 +105,13 @@ with sync_playwright() as p:
   act('open:guide')
   page.reload()
   act('open:list')
-  assert '12 / 12' in page.locator('.body').inner_text()
+  assert '9 / 9' in page.locator('.body').inner_text()
+  act('close')
+  click("#bar [data-act=\"open:menu\"]")
+  act("open:install")
+  act('replay')
+  assert page.locator('.os button').count()==3
   assert not errors,errors
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-  print(url,w,'12 / 12 ✓',flush=True)
+  print(url,w,os,net,desktop,len(steps),'9 / 9 ✓',flush=True)
   page.close()

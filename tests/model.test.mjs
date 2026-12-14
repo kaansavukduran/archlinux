@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fresh, run, save, install, boot, lessons } from "../site/model.mjs";
+import { fresh, run, save, boot, lessons } from "../site/model.mjs";
 test("not, disk ve terminal aynı dosyayı okur", () => {
   const s = fresh();
   assert.equal(save(s, ""), false);
@@ -11,17 +11,12 @@ test("not, disk ve terminal aynı dosyayı okur", () => {
   assert.equal(s.draft, "merhaba");
   assert.match(run(s, "ls"), /notum.txt/);
 });
-test("korunan disk ve ISO değişmez, boş disk seçimi kalıcıdır", () => {
-  let s = fresh();
-  s.cpu = "AMD";
-  for (const disk of ["sda", "sdb", null]) {
-    assert.equal(install(s, disk), false);
-    assert.equal(s.installed, false);
-  }
-  assert.equal(install(s, "nvme0n1"), true);
+test("normal yeniden başlatma kurulum veya paket işlemi başlatmaz", () => {
+  const s = fresh();
+  s.packages.push("tree");
   boot(s);
-  assert.equal(s.installed, true);
-  assert.equal(s.online, false);
+  assert.equal(s.installed, false);
+  assert.ok(s.packages.includes("tree"));
 });
 test("yetki ve onay gereklidir, iptalde paket kurulmaz", () => {
   const s = fresh();
@@ -64,7 +59,7 @@ test("değişiklik yapılmadan yeniden açmak bellek dersini geçirmez", () => {
   save(s, "Not");
   boot(s);
   s.read = true;
-  assert.ok(!lessons[1].done(s));
+  assert.ok(!lessons[3].done(s));
 });
 test("bir dosya başka klasöre taşınmadan kopyalanabilir", () => {
   const s = fresh();

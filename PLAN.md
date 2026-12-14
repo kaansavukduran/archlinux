@@ -1,18 +1,18 @@
 # Arch Atölyesi | Sıfırdan kendi sistemine
 
-**Ürün planı • 13 Aralık 2026 • [Uygulamayı aç](https://kaansavukduran.github.io/archlinux/)**
+**Ürün planı • 14 Aralık 2026 • [Uygulamayı aç](https://kaansavukduran.github.io/archlinux/)**
 
-Bir öğrenci bir dosyayı kaydedip bilgisayarı yeniden açtığında dosyayı nerede bulacağını gösterebilsin. Aynı mantığı kullanarak kurulum USB’siyle kalıcı diski ayırt etsin. Sonunda kendisine daha önce gösterilmemiş bir bilgisayarda kurulum yolunu gerekçelendirsin, çalışan sistemi güncellesin ve bir arızayı kanıtla çözebilsin.
+Öğrenci kullandığı işletim sisteminden başlayarak bir kurulum USB’si hazırlayabilsin, verilerini kaybetmeden doğru hedefi seçebilsin ve açılıştan masaüstüne kadar her kararı açıklayabilsin. Oturum açtıktan sonra dosyalarını, programlarını ve güncellemelerini yönetebilsin.
 
 Bu belge hedefin tamamını tarif eder. [README](README.md) o anda denenebilen kapsamı listeler. İlk yayın, aşağıdaki yolun baştan sona kısa bir provasıdır. Sonraki dilimler her konuyu derinleştirir. Gerçek bilgisayara geçmek zorunlu olmaz.
 
 ## 1. Tasarım kararı
 
-Kaan'ın seçimi ilk andan itibaren **sanal masaüstü, pencereler ve altta uygulama çubuğu**. Dil Türkçe. Ön bilgi sıfır. Fare tutuşu ve klavye ezberi için ayrı ünite yok. Ana konu işletim sistemi. Başlangıçta hazır bir eğitim bilgisayarı var. Öğrenci ileride başka bir sanal diske sistem kuracak. Böylece kurulumu bozsa bile rehbere ulaşabilecek.
+**14 Aralık kararı.** Kurulumdan önce sanal masaüstü açılmaz. İlk soru USB’nin hangi işletim sistemiyle hazırlanacağıdır. Windows için Rufus, macOS için balenaEtcher, Ubuntu için Disk Kalıbı Yazıcısı kullanılır. Ana yol boş x86-64 UEFI hedefe rehberli kurulumdur. Kurucu içinde masaüstü seçilir. İlk oturumdan itibaren pencereler ve uygulama çubuğu görünür. Ön bilgi sıfır. Terimler kullanıldıkları adımda anlatılır.
 
 | Parça | Karar ve gerekçe | Elenen seçenek |
 |---|---|---|
-| Açılış | Masaüstünde açık tek ders penceresi. İlk eylem doğrudan bir uygulamayı açar. | Tanıtım sayfası ve zorunlu üyelik |
+| Açılış | Kaynak işletim sistemi, yedek, ISO, USB, tek seferlik açılış, canlı ortam, archinstall, yeniden başlatma ve ilk oturum. | Tanıtım sayfası ve zorunlu üyelik |
 | Ders | Hedef, tek eylem, görünür sonuç ve “neden” açıklaması. Bilinmeyen terim ilk geçtiği yerde çözülür. | Önce uzun sözlük okutma |
 | Uygulamalar | Dosyalar, editör ve terminal aynı veriyi okur. Pencere küçültülse de işlem korunur. | Ekran görüntüsü üzerinde ileri düğmeleri |
 | Gezinme | Uygulama çubuğu, ders listesi ve kaldığın adım. Telefonda odaktaki pencere öne çıkar. | Dar ekrana küçültülmüş masaüstü |
@@ -23,18 +23,21 @@ Kaan'ın seçimi ilk andan itibaren **sanal masaüstü, pencereler ve altta uygu
 
 **Her dersin sözleşmesi.** Ön koşul, tek beceri, görünen başlangıç durumu, örnek, serbest giriş, beklenen sistem değişikliği, en az bir yaygın hata, üç kademeli yardım (nereye bak, neyi karşılaştır, örnek çözüm), güvenli sıfırlama, farklı örnekle bağımsız tekrar, kaynak ve doğrulama tarihi. Yardımlı çözüm “birlikte yaptım” olarak ayrılır. Başarı hızla ölçülmez. Üst üste giriş zorunluluğu yok.
 
-## 2. Derslerin tamamı
+## 2. Kronolojik rota ve ünite kataloğu
 
-Her satır bir öğrenme ünitesi. Ortadaki işlemler ayrı kısa derslere bölünecek. Son sütundaki başarı örnekleri yeni veriyle ve açık çözüm olmadan denenir. **Ana yol** 01–19, **günlük kullanım ve bakım** 20–26, **ileri çalışmalar** 27–32. Güvenli laboratuvar her aşamada serbest.
+Ünite numaraları ilk plandaki konuları izlemek için korunur. Uygulamadaki sıra aşağıdaki gibidir.
+
+1. **Ünite 07–10** ile bilgisayar, yedek, ISO, USB ve canlı ortam. Kaynak sistem hedef mimariyi belirlemez. ARM Mac de x86-64 bilgisayar için USB hazırlayabilir.
+2. **Ünite 11–16** ile Archinstall 4.5 menüleri. Disk ve önyükleyici, kullanıcı, grafik ortamı, ağ, zaman, son kontrol ve yükleme. Elle kurulum ikinci turda ayrı bir ileri çalışma olarak planlanır.
+3. **Ünite 17–19** ile USB’yi çıkarma, ilk oturum, ağ ve masaüstü. Grafik profili bu noktadan önce kurucuda seçilmiş olur.
+4. **Ünite 01–06** ile günlük dosyalar, sistemin mantığı, komutlar ve izinler. **Ünite 20–32** ile uygulama, bakım, ince ayar ve kurtarma.
+
+### Konu listesi
+
+Her satır bir öğrenme ünitesi. Ortadaki işlemler ayrı kısa derslere bölünecek. Son sütundaki başarı örnekleri yeni veriyle ve açık çözüm olmadan denenir.  Güvenli laboratuvar her aşamada serbest.
 
 | No | Öğrenci neyi araştırıyor ve yapıyor? | Bağımsız başarı kanıtı |
 |---|---|---|
-| 01 | **Bilgisayar neyi hatırlar?** İşlemci, bellek, kalıcı disk. Not yaz, kaydet, uygulamayı kapat, tekrar bul. | Kaydedilmiş kopyayı geçici değişiklikten ayırır. |
-| 02 | **İşletim sistemi ne yapar?** Uygulama bir dosya ister. Çekirdek, sürücü ve disk görevlerini canlandır. Bir pencereyi ve bir süreci ayrı kapat. | Donmuş uygulamayla kapanmış sistemi ayırır. |
-| 03 | **Linux ve Arch nedir?** Çekirdek, GNU araçları, dağıtım, paket deposu ve masaüstünü katmanlara yerleştir. Sabit sürüm ile sürekli güncellemeyi karşılaştır. | Masaüstü değişirken dağıtımın neden aynı kaldığını gösterir. |
-| 04 | **Dosyam nerede?** Klasör ağacında /, /home, ~, /etc, /var, /dev ve /mnt keşfi. Gizli dosya, büyük harf, göreli ve tam yol. | Başka klasörden verilen dosyayı bulur ve kopyalar. |
-| 05 | **Terminal neden var?** Pencere, kabuk, istem, komut, seçenek, hedef. pwd, ls, cd, cat, mkdir, cp, mv, yardım ve geçmiş. | Grafik arayüzde oluşturduğu dosyayı komutla okur. |
-| 06 | **Kim neyi değiştirebilir?** Kullanıcı, grup, root, sudo, okuma/yazma/çalıştırma. ls -l ve izin tablosunu birlikte değiştir. | İzin hatasını herkese yetki vermeden düzeltir. |
 | 07 | **Benim bilgisayarım hangisi?** Windows Sistem Bilgisi veya Linux lscpu, lspci -k, lsblk ve UEFI bilgisini örneklerle oku. | CPU ile ekran kartını karıştırmadan profil kurar veya bilinmiyor seçer. |
 | 08 | **Nereye kuracağım?** Yedek, geri açma denemesi, kurtarma ortamı, sanal makine, ayrı boş disk ve mevcut sistemi koruma. | Sistem diskiyle boş hedef belirsizken kurulumu durdurur. |
 | 09 | **Kurulum ortamı**. Resmî ISO, sağlama toplamı ve imzanın farklı amaçları. USB yazma önizlemesi, tek seferlik açılış menüsü, Secure Boot etkisi. | Değiştirilmiş imajı reddeder. USB yazmanın hedefi sileceğini söyler. |
@@ -48,6 +51,12 @@ Her satır bir öğrenme ünitesi. Ortadaki işlemler ayrı kısa derslere böl�
 | 17 | **İlk açılış**. Ortamdan çık, bağlı bölümleri kontrol et, USB'yi ayır. Normal kullanıcıyla oturum, sudo ve ağ hizmetini dene. | Canlı ISO'ya tekrar döndüğünü fark edip diskten başlatır. |
 | 18 | **Görüntü ve ses**. GPU sürücüsü, Mesa, Wayland/X11, oturum yöneticisi, PipeWire ve çıkış aygıtı. | Siyah ekranda oturum ve sürücü sorunlarını ayırır. |
 | 19 | **Masaüstüm**. KDE Plasma, GNOME ve Xfce'de aynı dosyayı bul, uygulama başlat, pencere taşı, çalışma alanı ve ölçek ayarla. | Seçimini ihtiyaçla açıklar, dosyaları bozmadan oturum değiştirir. |
+| 01 | **Bilgisayar neyi hatırlar?** İşlemci, bellek, kalıcı disk. Not yaz, kaydet, uygulamayı kapat, tekrar bul. | Kaydedilmiş kopyayı geçici değişiklikten ayırır. |
+| 02 | **İşletim sistemi ne yapar?** Uygulama bir dosya ister. Çekirdek, sürücü ve disk görevlerini canlandır. Bir pencereyi ve bir süreci ayrı kapat. | Donmuş uygulamayla kapanmış sistemi ayırır. |
+| 03 | **Linux ve Arch nedir?** Çekirdek, GNU araçları, dağıtım, paket deposu ve masaüstünü katmanlara yerleştir. Sabit sürüm ile sürekli güncellemeyi karşılaştır. | Masaüstü değişirken dağıtımın neden aynı kaldığını gösterir. |
+| 04 | **Dosyam nerede?** Klasör ağacında /, /home, ~, /etc, /var, /dev ve /mnt keşfi. Gizli dosya, büyük harf, göreli ve tam yol. | Başka klasörden verilen dosyayı bulur ve kopyalar. |
+| 05 | **Terminal neden var?** Pencere, kabuk, istem, komut, seçenek, hedef. pwd, ls, cd, cat, mkdir, cp, mv, yardım ve geçmiş. | Grafik arayüzde oluşturduğu dosyayı komutla okur. |
+| 06 | **Kim neyi değiştirebilir?** Kullanıcı, grup, root, sudo, okuma/yazma/çalıştırma. ls -l ve izin tablosunu birlikte değiştir. | İzin hatasını herkese yetki vermeden düzeltir. |
 | 20 | **Günlük işler**. Tarayıcı, ofis, PDF, arşiv, harici disk, ekran görüntüsü, Türkçe yazı tipleri, yazıcı ve Bluetooth. | Belgeleri arşivler, kopyayı açar ve harici diski güvenle çıkarır. |
 | 21 | **Paketler**. pacman arama, depo bilgisi, kurulu paket, dosya sahibi, bağımlılık, kurulum, iptal, kaldırma. | Henüz kurulmamış bir yazılımı bulur ve kurulumu sorguyla doğrular. |
 | 22 | **Güncelleme günü**. Arch haberleri, alan, yedek, tam yükseltme, çıktı, .pacnew karşılaştırması, gerekli yeniden başlatma. | Kısmi yükseltmeyi reddeder ve kullanıcı ayarını korur. |
@@ -114,7 +123,7 @@ Tek geliştirici varsayımıyla sıralı çalışma. Rol adları öneridir. Yeni
 
 ### Başvuru kaynakları
 
-13 Aralık 2026 kontrolü. Örnekler eğitim amaçlıdır. Gerçek kurulumda güncel belgeleri yeniden aç.
+14 Aralık 2026 kontrolü. Örnekler eğitim amaçlıdır. Gerçek kurulumda güncel belgeleri yeniden aç.
 
 - [Kurulum](https://wiki.archlinux.org/title/Installation_guide) ve [archinstall](https://wiki.archlinux.org/title/Archinstall)
 - [Mikro kod](https://wiki.archlinux.org/title/Microcode), [NetworkManager](https://wiki.archlinux.org/title/NetworkManager), [masaüstleri](https://wiki.archlinux.org/title/Desktop_environment)
