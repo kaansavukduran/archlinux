@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 1.3 · Aynı dosyaya üç yoldan ulaş
+
+Terminal, Dosyalar ve Not Defteri aynı ev klasörünü ve dosya izinlerini kullanıyor. nano deneme.txt ile yaz, Ctrl+O ve Enter ile kaydet, Ctrl+X ile çık. Terminalde komutları keşfet, man ls ile kısa dersi aç ve ↑ ile son komutu çağır. Bu kabuk eğitim amaçlı sınırlı komutlar tanır. Yeni sanal kurulumda ders başarılarının listesi ve notlar kalır, eski sistemin paketleri ve açık işlemleri taşınmaz.
+
 ## 1.2 · Ders haritası ve Archinstall
 
 Ders haritasından Windows, Mac ve Ubuntu için donanım alıştırmalarını, dört örnek bilgisayarı ve Archinstall 4.5 için 20 menülü serbest provayı açabilirsin. Ana yol kaldığın adımda bekler. Elle bölümleme, LVM, sunucu ve elle ağ ayarları bu menüde açıklama düzeyindedir.

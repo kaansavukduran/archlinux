@@ -1,3 +1,4 @@
+import { promptPath, writeEditor, canRead, canWrite } from "./model.mjs";
 import { showAcademy } from "./academy.mjs";
 import { start, upgrade } from "./setup.mjs";
 import { presentSetup } from "./workshop.mjs";
@@ -168,6 +169,11 @@ function lessonList() {
     " / " +
     lessons.length +
     " tamamlandı. İstediğin dersi açabilirsin.</p>" +
+    (s.previousResults?.length
+      ? "<p>Daha önceki kurulumlarda tamamladığın dersler · " +
+        s.previousResults.join(", ") +
+        "</p>"
+      : "") +
     lessons
       .map((l, i) =>
         btn(
@@ -184,6 +190,12 @@ function lessonList() {
   );
 }
 function note() {
+  if (!canRead(s, "notum.txt"))
+    return (
+      notice(
+        "notum.txt için okuma iznin yok. Terminalde cd ~ ve ardından chmod u+r notum.txt çalıştır.",
+      ) + btn("Terminali aç", "open:term")
+    );
   return (
     (s.step === 3
       ? notice(
@@ -320,7 +332,7 @@ function installer() {
           (s.configuration.network === "wifi" ? "Wi-Fi" : "Ethernet"),
       ),
     ) +
-    "<p>Kurulum provası USB hazırlığından başlar. Mevcut notlar ve ders başarıları korunur. Sonraki oturumda seçtiğin yeni masaüstü açılır.</p>" +
+    "<p>Kurulum provası USB hazırlığından başlar. Bu alıştırma notlarını ve önceki başarılarının listesini korur. Yeni kurulumun paketleri ve masaüstü görevleri sıfırdan başlar. Gerçek kurulumda diski silersen içindeki notlar da gider.</p>" +
     prime("Kurulumu baştan başlat", "replay") +
     btn("Vazgeç", "open:guide")
   );
@@ -361,7 +373,9 @@ const desktops = {
 };
 function settings() {
   return (
-    '<h1>Masaüstü düzeni</h1><p>Bunlar üç ortamın basitleştirilmiş temsilleridir. Seçim dosyalarını değiştirmez.</p><div class="choices">' +
+    "<h1>Masaüstü düzeni</h1><p>Kurulumda seçtiğin oturum <b>" +
+    esc(s.configuration.desktop) +
+    '</b>. Burada yalnız panel yerleşimini deniyorsun. Gerçekte ikinci ortamın paketlerini kurar, oturumu kapatır ve giriş ekranında yeni ortamı seçersin.</p><div class="choices">' +
     Object.keys(desktops)
       .map((k) =>
         btn(
@@ -416,22 +430,45 @@ const explain = {
   "cat Projeler/notum.txt": "Kopyalanan dosyanın içeriğini okur.",
 };
 const prompt = () =>
-  s.pending
-    ? "[Y/n]"
-    : "[ada@arch " + (s.cwd ? s.cwd.split("/").pop() : "~") + "]$";
+  s.pending ? "[Y/n]" : "[ada@arch " + promptPath(s) + "]$";
+let historyCursor = null,
+  partial = "";
+function nano() {
+  const e = s.editor;
+  const path = esc(e.path);
+  return (
+    '<div class="nano"><div>GNU nano · Prova <b>' +
+    path +
+    '</b></div><textarea id="edit" maxlength="1500" aria-label="nano dosya içeriği" spellcheck="false">' +
+    esc(e.text) +
+    "</textarea>" +
+    (e.writing
+      ? '<form id="writeOut"><span>File Name to Write · Dosya adını onayla</span><code>' +
+        path +
+        '</code><button class="primary" id="writeName">Enter · Kaydet</button>' +
+        btn("Vazgeç", "cancelWrite") +
+        "</form>"
+      : '<div class="actions">' +
+        btn("^O · Diske yaz", "write") +
+        btn("^X · Çık", "leave") +
+        "</div>") +
+    "</div><p>^ işareti Ctrl tuşudur. Ctrl+O ile dosyanın adını kontrol et. Enter ile kaydet, Ctrl+X ile terminale dön. Telefonda aynı işlemler için düğmeleri kullan.</p>"
+  );
+}
 function term() {
+  if (s.editor) return nano();
   let examples = tips[s.step - 5] || commands.slice(0, 6);
   return (
     '<div class="console"><pre id="log" aria-live="polite">Arch Linux • Eğitim simülasyonu\nÖrnek komutlar için help yaz. Gerçek parola girme.\n' +
     esc(s.history.join("\n")) +
     '</pre><form id="shell"><label for="cmd">' +
     esc(prompt()) +
-    '</label><input id="cmd" value="' +
+    '</label><input id="cmd" maxlength="512" value="' +
     esc(cmd) +
     '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Komut"><button>Çalıştır</button></form></div><div id="explain">' +
     (s.pending
       ? "Bilgisayar “[Y/n]” ile devam edeyim mi diye soruyor. y (yes) onaylar, n (no) iptal eder."
-      : explain[cmd.trim()] ||
+      : explainLine(cmd.trim()) ||
         (s.step === 8 && !hint
           ? "Komutunu yaz ve Çalıştır’a bas."
           : "Aşağıdaki bir komuta dokununca burada ne işe yaradığını okuyabilirsin. Sonra Çalıştır’a bas.")) +
@@ -442,8 +479,18 @@ function term() {
         ? btn("İpucu göster", "hint")
         : examples.map((c) => btn(c, "type:" + c)).join("")) +
     "</div>" +
-    (s.step >= 5 ? "<p>" + mono(current().task) + "</p>" : "")
+    (s.step >= 5 ? "<p>" + mono(current().task) + "</p>" : "") +
+    (s.pending
+      ? ""
+      : '<details class="dictionary"><summary>Komutları keşfet · Dosyalar, izinler, ağ ve paketler</summary><p>Bir komutu seç. Açıklamasını oku, sonra Çalıştır. ↑ ve ↓ ile yazdığın komutlara dön.</p><div class="chips">' +
+        commands.map((c) => btn(c, "type:" + c)).join("") +
+        "</div></details>")
   );
+}
+function explainLine(c) {
+  if (Object.hasOwn(explain, c)) return explain[c];
+  const first = c.replace(/^sudo +/, "").split(" ")[0];
+  return commands.includes(c) ? run(s, "man " + first) : "";
 }
 function about() {
   return (
@@ -558,7 +605,11 @@ function render() {
     win.style.top = pos.y + "px";
     win.style.transform = "none";
   }
-  if (active === "term") {
+  if (active === "term" && s.editor) {
+    if (s.editor.writing) $("#writeName").focus();
+    else if (innerWidth > 650) $("#edit").focus({ preventScroll: true });
+  }
+  if (active === "term" && !s.editor) {
     $("#log").scrollTop = $("#log").scrollHeight;
     if (innerWidth > 650) $("#cmd").focus({ preventScroll: true });
   }
@@ -566,6 +617,9 @@ function render() {
 }
 function execute(line) {
   const p = prompt();
+  historyCursor = null;
+  if (!s.pending && line.trim())
+    s.recent = [...(s.recent || []), line].slice(-35);
   const out = run(s, line);
   s.history.push(p + " " + line + (out ? "\n" + out : ""));
   s.history = s.history.slice(-35);
@@ -573,12 +627,24 @@ function execute(line) {
   render();
 }
 document.addEventListener("submit", (e) => {
+  if (e.target.id === "writeOut") {
+    e.preventDefault();
+    msg = writeEditor(s);
+    delete s.editor.writing;
+    return render();
+  }
   if (e.target.id !== "shell") return;
   e.preventDefault();
   execute($("#cmd").value);
 });
 document.addEventListener("input", (e) => {
   if (s.lab) return;
+  if (e.target.id === "edit") {
+    s.editor.text = e.target.value;
+    persist();
+    $("#msg").textContent = "";
+    return;
+  }
   if (e.target.matches("textarea")) {
     s.draft = e.target.value;
     persist();
@@ -586,7 +652,39 @@ document.addEventListener("input", (e) => {
   }
   if (e.target.id === "cmd") {
     cmd = e.target.value;
-    $("#explain").textContent = explain[cmd.trim()] || "";
+    $("#explain").textContent = explainLine(cmd.trim()) || "";
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (s.lab || s.setup || active !== "term") return;
+  if (s.editor && e.ctrlKey && ["o", "x"].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+    if (!s.editor.writing)
+      document
+        .querySelector(
+          e.key.toLowerCase() === "o"
+            ? '[data-act="write"]'
+            : '[data-act="leave"]',
+        )
+        .click();
+  }
+  if (
+    e.target.id === "cmd" &&
+    !s.pending &&
+    s.recent?.length &&
+    ["ArrowUp", "ArrowDown"].includes(e.key)
+  ) {
+    e.preventDefault();
+    if (historyCursor === null) {
+      partial = e.target.value;
+      historyCursor = s.recent.length;
+    }
+    historyCursor = Math.max(
+      0,
+      Math.min(s.recent.length, historyCursor + (e.key === "ArrowUp" ? -1 : 1)),
+    );
+    e.target.value = s.recent[historyCursor] ?? partial;
+    e.target.dispatchEvent(new Event("input", { bubbles: true }));
   }
 });
 document.addEventListener("click", (e) => {
@@ -600,6 +698,22 @@ document.addEventListener("click", (e) => {
       s.lab = a;
       delete s.returnMap;
       return render();
+    case "write":
+      s.editor.writing = true;
+      break;
+    case "cancelWrite":
+      delete s.editor.writing;
+      break;
+    case "leave":
+      if (
+        s.editor.text !== (s.files[s.editor.path] ?? "") &&
+        !confirm(
+          "Kaydetmeden çıkarsan son değişiklikler silinir. Yine de çıkılsın mı?",
+        )
+      )
+        return;
+      s.editor = null;
+      break;
     case "open":
       return show(a);
     case "close":
@@ -628,12 +742,20 @@ document.addEventListener("click", (e) => {
         );
       return show("guide");
     case "save":
+      if (!canWrite(s, "notum.txt")) {
+        msg =
+          "Yazma iznin yok. Terminalde cd ~ ve ardından chmod u+w notum.txt çalıştır.";
+        break;
+      }
       msg = save(s, s.draft)
         ? "notum.txt diske kaydedildi."
         : "Önce bir şeyler yaz.";
       break;
     case "file":
       if (s.dirs.includes(a)) folder = a;
+      else if (!canRead(s, a))
+        msg =
+          "Okuma iznin yok. Terminalde ls -l ile dosyanın izinlerini incele.";
       else {
         opened = a;
         if (a === "notum.txt" && s.restarted) s.read = true;
@@ -684,16 +806,17 @@ document.addEventListener("click", (e) => {
     case "apply":
       s.chosen = true;
       s.desktop = desktopPreview;
-      msg = "Düzen uygulandı.";
+      msg = "Görünüm değişti. Kurulu masaüstü aynı kaldı.";
       break;
     case "review":
       s.review = true;
       return show("term");
     case "type":
       cmd = a;
-      $("#explain").textContent = explain[a] || "";
+      $("#explain").textContent = explainLine(a) || "";
       $("#cmd").value = a;
       $("#cmd").focus();
+      $("#cmd").scrollIntoView({ block: "center" });
       return;
     case "reply":
       return execute(a);

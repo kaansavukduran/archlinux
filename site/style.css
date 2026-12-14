@@ -774,3 +774,52 @@ code {
     padding: 10px;
   }
 }
+.nano {
+  background: #122030;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.nano > div:first-child {
+  background: #c2e7ef;
+  color: #142436;
+  padding: 6px 10px;
+}
+.nano b {
+  display: block;
+}
+.nano #edit {
+  font: 16px/1.5 monospace;
+  background: #101822;
+  color: #fff;
+  min-height: 140px;
+  margin-block: 10px;
+  border-color: #406085;
+}
+.nano #writeOut {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.nano #writeOut span,
+.nano #writeOut code {
+  width: 100%;
+}
+.nano #writeOut code {
+  color: white;
+}
+.dictionary summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: #125191;
+  font-weight: 600;
+}
+.term .body {
+  overflow-wrap: anywhere;
+}
+.term .chips button {
+  white-space: normal;
+  max-width: 100%;
+}

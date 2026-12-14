@@ -1,3 +1,4 @@
+import { fresh, lessons } from "./model.mjs";
 import { gate } from "./safety.mjs";
 import { readings } from "./teaching.mjs";
 export const start = () => ({ index: 0, answers: {} });
@@ -950,6 +951,27 @@ export function applySetup(f, s) {
     )
   )
     return false;
+  // Course achievements outlive a machine. Keep student files in the simulated home.
+  if (s.installed) {
+    s.previousResults = Array.from(
+      new Set([
+        ...(s.previousResults || []),
+        ...lessons.flatMap((l, i) => (l.done(s) ? [i + 1] : [])),
+      ]),
+    );
+    const { draft, files, dirs, modes, ...clean } = fresh();
+    Object.assign(s, clean);
+    for (const key of [
+      "kernelUpgraded",
+      "reviewedUpdate",
+      "searched",
+      "searchedBeforeInstall",
+      "copied",
+      "printed",
+      "recent",
+    ])
+      delete s[key];
+  }
   const a = f.answers;
   s.cpu = a.hardware === "amd" ? "AMD x86-64" : "Intel x86-64";
   s.gpu = a.hardware === "amd" ? "AMD" : "Intel";

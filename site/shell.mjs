@@ -1,0 +1,783 @@
+// A deliberately small interpreter. No user text is evaluated or sent to a host shell.
+const home = "/home/ada";
+const note = "notum.txt";
+const systemFiles = {
+  "/etc/os-release": 'NAME="Arch Linux"\nID=arch\nPRETTY_NAME="Arch Linux"',
+  "/etc/hostname": "arch",
+  "/sys/firmware/efi/fw_platform_size": "64",
+  "/etc/fstab":
+    "# Örnek bağlama tablosu\n/dev/nvme0n1p2 / ext4 defaults 0 1\n/dev/nvme0n1p1 /boot vfat defaults 0 2",
+};
+const systemDirs = [
+  "/",
+  "/boot",
+  "/dev",
+  "/etc",
+  "/home",
+  home,
+  "/mnt",
+  "/opt",
+  "/proc",
+  "/root",
+  "/run",
+  "/srv",
+  "/sys",
+  "/sys/firmware",
+  "/sys/firmware/efi",
+  "/tmp",
+  "/usr",
+  "/usr/bin",
+  "/usr/lib",
+  "/usr/share",
+  "/var",
+  "/var/log",
+];
+const unsupported =
+  "Bu kullanım henüz provada yok. help ile örnekleri gör. Gerçek Linux daha fazla seçenek destekler.";
+const protectedPath =
+  "Permission denied · Bu provada yalnızca kendi ev klasörüne yazabilirsin. cd ~ ile oraya dön.";
+const badPath =
+  "Bu provada kısa dosya adları kullan. Boşluklu adları tırnak içine al.";
+const missingDir =
+  "No such file or directory · Klasör bulunamadı. pwd ile konumuna, ls ile adlara bak.";
+const inHome = (p) => p.startsWith(home + "/");
+const local = (p) =>
+  p === home ? "" : inHome(p) ? p.slice(home.length + 1) : p;
+const parent = (p) => p.slice(0, p.lastIndexOf("/")) || "/";
+const base = (p) => p.split("/").pop() || "/";
+const cwd = (s) =>
+  s.cwd.startsWith("/") ? s.cwd : s.cwd ? home + "/" + s.cwd : home;
+export const promptPath = (s) => (s.cwd ? base(s.cwd) : "~");
+function resolve(s, p = ".") {
+  const path =
+    p === "~"
+      ? home
+      : p.startsWith("~/")
+        ? home + p.slice(1)
+        : p.startsWith("/")
+          ? p
+          : cwd(s) + "/" + p;
+  const parts = [];
+  for (const name of path.split("/")) {
+    if (name === "..") parts.pop();
+    else if (name && name !== ".") parts.push(name);
+  }
+  return "/" + parts.join("/");
+}
+const isDir = (s, p) =>
+  systemDirs.includes(p) || (inHome(p) && s.dirs.includes(local(p)));
+const isFile = (s, p) =>
+  Object.hasOwn(systemFiles, p) ||
+  (inHome(p) && Object.hasOwn(s.files, local(p)));
+const mode = (s, k) => (Object.hasOwn(s.modes ?? {}, k) ? s.modes[k] : 0o644);
+export const canRead = (s, k) => Boolean(mode(s, k) & 0o400);
+export const canWrite = (s, k) => Boolean(mode(s, k) & 0o200);
+function validate(p) {
+  if (!inHome(p)) return protectedPath;
+  if (
+    p.length > 320 ||
+    local(p)
+      .split("/")
+      .some(
+        (n) => n === "__proto__" || !/^[-\p{L}\p{M}\d_ .()+]{1,80}$/u.test(n),
+      )
+  )
+    return badPath;
+  return "";
+}
+function writable(s, p) {
+  return (
+    validate(p) ||
+    (!isDir(s, parent(p))
+      ? missingDir
+      : isDir(s, p)
+        ? "Is a directory · Bir dosya adı seç."
+        : !canWrite(s, local(p))
+          ? "Permission denied · Yazma iznin yok. ls -l ile izinleri kontrol et."
+          : "")
+  );
+}
+function readable(s, p) {
+  if (isDir(s, p))
+    return "Is a directory · Bu bir klasör. İçindekileri ls ile görebilirsin.";
+  if (!isFile(s, p))
+    return local(p) === note
+      ? "No such file or directory · Önce 3. derste bir not yazıp kaydet."
+      : "No such file or directory · Dosya bulunamadı. ls ile adını kontrol et.";
+  if (inHome(p) && !canRead(s, local(p)))
+    return "Permission denied · Okuma iznin yok. ls -l ile izinleri kontrol et.";
+  return "";
+}
+function contents(s, p) {
+  return (
+    systemFiles[p] ??
+    (Object.hasOwn(s.files, local(p)) ? s.files[local(p)] : undefined)
+  );
+}
+function put(s, p, value) {
+  const k = local(p);
+  s.files[k] = value;
+  if (k === note) s.draft = value;
+}
+export function writeEditor(s, text = s.editor?.text) {
+  if (!s.editor || typeof text !== "string")
+    return "Önce nano ile bir dosya aç.";
+  const p = resolve(s, home + "/" + s.editor.path);
+  const error = writable(s, p);
+  if (error) return error;
+  if (text.length > 1500)
+    return "Bu alıştırmada en çok 1500 karakter kaydedebilirsin.";
+  put(s, p, text);
+  s.editor.text = text;
+  return "Kaydedildi · " + p;
+}
+function children(s, p) {
+  return [
+    ...systemDirs,
+    ...Object.keys(systemFiles),
+    ...s.dirs.map((k) => home + "/" + k),
+    ...Object.keys(s.files).map((k) => home + "/" + k),
+  ]
+    .filter((k) => k !== "/" && parent(k) === p)
+    .sort();
+}
+function formatMode(m) {
+  return [..."rwxrwxrwx"]
+    .map((ch, i) => (m & (1 << (8 - i)) ? ch : "-"))
+    .join("");
+}
+function ls(s, args) {
+  const options = args.filter((v) => v.startsWith("-")).join("");
+  const names = args.filter((v) => !v.startsWith("-"));
+  if (/[^aAlh1-]/.test(options) || names.length > 1) return unsupported;
+  const p = resolve(s, names[0]),
+    dir = isDir(s, p);
+  if (p === "/root")
+    return "Permission denied · Bu klasör yöneticiye ait. Evine dönmek için cd ~ yaz.";
+  if (!dir && !isFile(s, p)) return missingDir;
+  if (p === home) s.seen = true;
+  const list = dir
+    ? children(s, p)
+        .filter((x) => /[aA]/.test(options) || !base(x).startsWith("."))
+        .map((x) => [x, base(x)])
+    : [[p, names[0]]];
+  if (dir && options.includes("a")) list.unshift([p, "."], [parent(p), ".."]);
+  return list
+    .map(([x, label]) => {
+      if (!options.includes("l")) return label;
+      const owner = inHome(x) || x === home ? "ada" : "root";
+      const d = isDir(s, x);
+      const rights = d ? (x === "/root" ? 0o700 : 0o755) : mode(s, local(x));
+      const bytes = d ? 4096 : new TextEncoder().encode(contents(s, x)).length;
+      const size =
+        options.includes("h") && bytes >= 1024
+          ? (bytes / 1024).toFixed(1) + "K"
+          : bytes;
+      return (
+        (d ? "d" : "-") +
+        formatMode(rights) +
+        "  " +
+        owner +
+        "  " +
+        owner +
+        "  " +
+        size +
+        "  " +
+        label
+      );
+    })
+    .join(/[l1]/.test(options) ? "\n" : "  ");
+}
+function mkdir(s, args) {
+  const recursive = args[0] === "-p";
+  if (args.length !== (recursive ? 2 : 1) || args.at(-1).startsWith("-"))
+    return "Örnek kullanım · mkdir Projeler";
+  const p = resolve(s, args.at(-1));
+  const issue = validate(p);
+  if (issue) return issue;
+  if (isDir(s, p))
+    return recursive ? "" : "File exists · Bu ad zaten var. ls ile kontrol et.";
+  if (!recursive && !isDir(s, parent(p))) return missingDir;
+  const plan = [];
+  for (let x = p; x !== home; x = parent(x)) {
+    if (isFile(s, x)) return "File exists · Aynı adda bir dosya var.";
+    if (!isDir(s, x)) plan.unshift(local(x));
+  }
+  s.dirs.push(...plan);
+  return "";
+}
+function chmod(s, bits, name) {
+  const p = resolve(s, name);
+  const k = local(p);
+  if (!inHome(p)) return protectedPath;
+  if (!isFile(s, p))
+    return "Bu provada izinleri kendi dosyaların üzerinde değiştirebilirsin. ls -l ile listele.";
+  let n = mode(s, k);
+  if (/^[0-7]{3}$/.test(bits)) n = parseInt(bits, 8);
+  else {
+    const m = /^([ugoa])([+-])([rwx]+)$/.exec(bits);
+    if (!m)
+      return "Örnek · chmod u+r notum.txt ile sahibi için okuma iznini açarsın.";
+    const add =
+      (m[3].includes("r") ? 4 : 0) +
+      (m[3].includes("w") ? 2 : 0) +
+      (m[3].includes("x") ? 1 : 0);
+    const mask = add * { u: 64, g: 8, o: 1, a: 73 }[m[1]];
+    n = m[2] === "+" ? n | mask : n & ~mask;
+  }
+  (s.modes ??= {})[k] = n;
+  return "";
+}
+function files(s, cmd, args) {
+  const [a, b] = args;
+  const p = resolve(s, a);
+  switch (cmd) {
+    case "pwd":
+      if (args.length) break;
+      if (p === home) s.located = true;
+      return p;
+    case "cd":
+      if (args.length > 1)
+        return 'Boşluklu klasör adını tırnak içine al. Örnek · cd "Ders Notları"';
+      if (p === "/root") return "Permission denied · Bu klasör yöneticiye ait.";
+      if (!isDir(s, p))
+        return isFile(s, p)
+          ? "Not a directory · Bu bir dosya. cd ile yalnızca klasör açılır."
+          : missingDir;
+      s.cwd = a ? local(p) : "";
+      return "";
+    case "ls":
+      return ls(s, args);
+    case "mkdir":
+      return mkdir(s, args);
+    case "chmod":
+      if (args.length === 2) return chmod(s, a, b);
+      break;
+    case "cat": {
+      if (args.length !== 1) break;
+      const issue = readable(s, p);
+      if (issue) return issue;
+      if (local(p) === note && s.files[note]?.trim()) s.printed = true;
+      if (
+        local(p) === "Projeler/notum.txt" &&
+        s.copied &&
+        s.files[note]?.trim() &&
+        contents(s, p) === s.files[note]
+      )
+        s.practice = true;
+      return contents(s, p);
+    }
+    case "cp": {
+      if (args.length !== 2) break;
+      const issue = readable(s, p);
+      if (issue) return issue;
+      let dest = resolve(s, b);
+      if (isDir(s, dest)) dest = resolve(s, dest + "/" + base(p));
+      else if (b.endsWith("/")) return missingDir;
+      if (dest === p)
+        return "Kaynak ve hedef aynı dosya. Farklı bir hedef seç.";
+      const destinationError = writable(s, dest);
+      if (destinationError) return destinationError;
+      put(s, dest, contents(s, p));
+      if (local(dest) === "Projeler/notum.txt") s.copied = local(p) === note;
+      return "";
+    }
+    case "nano":
+    case "touch": {
+      if (args.length !== 1)
+        return (
+          cmd +
+          " komutunun sonuna dosya adını yaz. Örnek · " +
+          cmd +
+          " notum.txt"
+        );
+      if (cmd === "nano" && !s.packages.includes(cmd))
+        return "nano kurulu değil. Önce pacman -Ss nano ile ara, ardından sudo pacman -S nano ile kur.";
+      const issue = writable(s, p);
+      if (issue) return issue;
+      if (cmd === "touch") {
+        if (!isFile(s, p)) put(s, p, "");
+        return "";
+      }
+      const readError = isFile(s, p) && readable(s, p);
+      if (readError) return readError;
+      s.editor = { path: local(p), text: contents(s, p) ?? "" };
+      return "";
+    }
+    case "tree": {
+      if (!s.packages.includes(cmd))
+        return "tree kurulu değil. sudo pacman -S tree ile kurabilirsin.";
+      if (args.length > 1 || !isDir(s, p)) return missingDir;
+      const lines = [a || "."];
+      function visit(dir, indent) {
+        const items = children(s, dir).filter((x) => !base(x).startsWith("."));
+        items.forEach((x, i) => {
+          const last = i === items.length - 1;
+          lines.push(indent + (last ? "└── " : "├── ") + base(x));
+          if (isDir(s, x) && x !== "/root")
+            visit(x, indent + (last ? "    " : "│   "));
+        });
+      }
+      visit(p, "");
+      return lines.join("\n");
+    }
+  }
+  return unsupported;
+}
+
+// Teaching snapshot, archlinux.org/packages, 14 Dec 2026. Not an online mirror.
+// Small, explicit training set. No arbitrary packages can be installed or removed.
+const catalog = {
+  base: ["core", "3-3", "Temel sistem araçlarını birlikte kuran paket"],
+  linux: ["core", "7.3.8.arch1-1", "Linux çekirdeği"],
+  pacman: ["core", "7.1.0.r9.g54d9411-4", "Arch Linux paket yöneticisi"],
+  "linux-firmware": [
+    "core",
+    "20261124-1",
+    "Donanımların kullandığı aygıt yazılımları",
+  ],
+  networkmanager: ["extra", "1.58.1-3", "Ağ bağlantılarını yöneten hizmet"],
+  sudo: ["core", "1.9.17.p2-7", "Yetkili işlemler için izin isteyen araç"],
+  pipewire: ["extra", "1:1.6.12-1", "Ses ve görüntü akışlarını yöneten hizmet"],
+  "plasma-desktop": ["extra", "6.8.4-1", "KDE Plasma masaüstü bileşenleri"],
+  "gnome-shell": ["extra", "1:51.2-1", "GNOME masaüstü kabuğu"],
+  "xfce4-panel": ["extra", "4.20.8-1", "Xfce uygulama paneli"],
+  nano: ["core", "9.3-1", "Terminalde metin düzenleyici"],
+  tree: ["extra", "2.3.2-1", "Dosya ve klasörleri ağaç biçiminde gösterir"],
+  firefox: ["extra", "162.0-1", "Mozilla web tarayıcısı"],
+};
+const editablePackages = ["tree", "nano", "firefox"];
+const trainingOnly =
+  "Bu paket küçük örnek depoda yok. Gerçek depoda bulunabilir. tree, nano veya firefox ile dene.";
+const localVersion = (s, k) =>
+  !s.updated && k === "linux" ? "7.3.7.arch1-1" : catalog[k][1];
+const version = (s, k) => k + " " + localVersion(s, k);
+const unknown =
+  "Bu provada paket adını tek tek yaz. Örnek · pacman -Ss firefox";
+function query(s, op, k) {
+  const localDB = op.startsWith("-Q");
+  const index = localDB
+    ? s.packages.filter((x) => Object.hasOwn(catalog, x))
+    : Object.keys(catalog);
+  const list = (name) => (op === "-Qq" ? name : version(s, name));
+  if (["-Q", "-Qq"].includes(op) && !k)
+    return [...index].sort().map(list).join("\n");
+  if (!k) return unknown;
+  if (op === "-Qs" || op === "-Ss") {
+    const matches = index.filter((name) =>
+      (name + " " + catalog[name][2]).toLowerCase().includes(k.toLowerCase()),
+    );
+    if (!matches.length)
+      return localDB
+        ? "Eşleşen kurulu paket yok. Depoda aramak için pacman -Ss kullan."
+        : trainingOnly;
+    if (!localDB && matches.includes("tree")) s.searched = true;
+    return matches
+      .map((n) => {
+        const [repo, v, description] = catalog[n];
+        return (
+          (localDB ? "local" : repo) +
+          "/" +
+          n +
+          " " +
+          (localDB ? localVersion(s, n) : v) +
+          (!localDB && s.packages.includes(n) ? " [installed]" : "") +
+          "\n    " +
+          description
+        );
+      })
+      .join("\n");
+  }
+  if (!index.includes(k))
+    return localDB
+      ? "error: package " + k + " was not found · Kurulu paketlerde bulunamadı."
+      : trainingOnly;
+  if (op === "-Qi" || op === "-Si") {
+    const [repo, v, description] = catalog[k];
+    return (
+      (localDB ? "" : "Repository : " + repo + "\n") +
+      "Name : " +
+      k +
+      "\nVersion : " +
+      (localDB ? localVersion(s, k) : v) +
+      "\nDescription : " +
+      description
+    );
+  }
+  if (k === "tree" && op === "-Q") s.checked = true;
+  return list(k);
+}
+function pacman(s, asRoot, args) {
+  const [op, k] = args;
+  if (args.length > 2) return unknown;
+  if (["-Ss", "-Si", "-Qs", "-Qi", "-Q", "-Qq"].includes(op))
+    return query(s, op, k);
+  if (op === "-Sy")
+    return "Kısmi yükseltme riski. Tam güncelleme için sudo pacman -Syu kullan.";
+  const kind = { "-Syu": "update", "-S": "install", "-R": "remove" }[op];
+  if (!["-Syu", "-S", "-R"].includes(op)) return unsupported;
+  if (!asRoot)
+    return "error: root yetkisi gerekli. Kurulum ve kaldırma bilgisayarı değiştirir. Yönetici işi için sudo kullan.";
+  if (kind !== "update") {
+    if (!k) return unknown;
+    if (!Object.hasOwn(catalog, k)) return trainingOnly;
+    if (!editablePackages.includes(k))
+      return "Bu provada sistem paketleri korunuyor. tree, nano veya firefox seç.";
+    if (kind === "remove" && !s.packages.includes(k))
+      return k + " kurulu değil.";
+  } else if (k) return unknown;
+  if (!s.online && kind !== "remove")
+    return "Ağ bağlantısı yok. Ağ menüsünden bağlan.";
+  if (kind === "update" && s.updated) {
+    if (s.review) s.reviewedUpdate = true;
+    return ":: Synchronizing package databases...\n there is nothing to do\nSistem güncel. Bu kez değişiklik gerekmiyor.";
+  }
+  s.pending = {
+    kind,
+    name: k,
+    reviewed: Boolean(s.review),
+    searched: Boolean(s.searched),
+  };
+  const summary =
+    kind === "update"
+      ? ":: Synchronizing package databases...\n:: Starting full system upgrade...\nlinux " +
+        localVersion(s, "linux") +
+        " → " +
+        catalog.linux[1]
+      : (kind === "remove"
+          ? "Kaldırılacak"
+          : s.packages.includes(k)
+            ? "Yeniden kurulacak"
+            : "Kurulacak") +
+        " paket · " +
+        k +
+        " " +
+        catalog[k][1];
+  return (
+    summary +
+    "\n" +
+    (kind === "remove"
+      ? ":: Do you want to remove these packages?"
+      : ":: Proceed with installation?") +
+    " [Y/n]"
+  );
+}
+function confirmPackage(s, answer) {
+  if (!/^(y|n|yes|no|)$/i.test(answer)) return "Onay için y, iptal için n yaz.";
+  // Accept the original saved session format where every install referred to tree.
+  const { kind, name, reviewed, searched } =
+    typeof s.pending === "string"
+      ? {
+          kind: s.pending,
+          name: "tree",
+          reviewed: s.review,
+          searched: s.searched,
+        }
+      : s.pending;
+  s.pending = null;
+  if (/^n/i.test(answer)) return "İptal edildi.";
+  if (kind !== "remove" && !s.online)
+    return "Bağlantı kesildi. İşlem tamamlanmadı. Ağ menüsünden yeniden bağlan.";
+  if (kind === "update") {
+    s.updated = true;
+    s.reviewedUpdate = Boolean(reviewed);
+    return (
+      "(1/1) upgrading linux\n:: Running post-transaction hooks...\nYeni çekirdek kuruldu. Çalışan çekirdeğin değişmesi için bilgisayarı yeniden başlat." +
+      (!reviewed
+        ? "\nBakım adımı eksik kaldı. Derste kontrolünü yapıp güncelleme komutunu yeniden çalıştır."
+        : "")
+    );
+  }
+  if (!editablePackages.includes(name)) return trainingOnly;
+  if (name === "tree") {
+    s.checked = false;
+    s.searchedBeforeInstall = Boolean(searched);
+  }
+  if (kind === "remove") {
+    s.packages = s.packages.filter((k) => k !== name);
+    return "(1/1) removing " + name;
+  }
+  if (!s.packages.includes(name)) s.packages.push(name);
+  return "(1/1) installing " + name + "\nKurulumu doğrula · pacman -Q " + name;
+}
+function lsblk(s, args) {
+  const rows = [["sda", "512G", "ARSIV", "disk", "", ""]];
+  if (!s.booted) rows.push(["sdb", "16G", "ATOLYE USB", "disk", "iso9660", ""]);
+  rows.push(["nvme0n1", "128G", "BOS-SSD", "disk", "", ""]);
+  if (s.installed)
+    rows.push(
+      ["├─nvme0n1p1", "1G", "", "part", "vfat", "/boot"],
+      ["└─nvme0n1p2", "127G", "", "part", "ext4", "/"],
+    );
+  const keys = ["NAME", "SIZE", "MODEL", "TYPE", "FSTYPE", "MOUNTPOINTS"];
+  let fields = ["NAME", "SIZE", "TYPE", "MOUNTPOINTS"];
+  if (args[0] === "-f") fields = ["NAME", "FSTYPE", "MOUNTPOINTS"];
+  else if (args[0] === "-o" && args[1])
+    fields = args[1].toUpperCase().split(",");
+  else if (args.length) return unsupported;
+  if (fields.some((k) => !keys.includes(k)))
+    return "Sütunlar · " + keys.join(",");
+  const indexes = fields.map((k) => keys.indexOf(k));
+  const widths = keys.map((k, i) =>
+    Math.max(k.length, ...rows.map((row) => row[i].length)),
+  );
+  return [keys, ...rows]
+    .map((row) =>
+      indexes
+        .map((i) => row[i].padEnd(widths[i]))
+        .join("  ")
+        .trimEnd(),
+    )
+    .join("\n");
+}
+const kernel = (s) => (s.kernelUpgraded ? "7.3.8-arch1-1" : "7.3.7-arch1-1");
+function diagnostics(s, cmd, args) {
+  const line = [cmd, ...args].join(" ");
+  const nic = s.interface || "wlan0";
+  const wifi = nic.startsWith("wl");
+  const up = s.online ? "UP" : "DOWN";
+  const link =
+    "1: lo: <LOOPBACK,UP> mtu 65536 state UNKNOWN\n2: " +
+    nic +
+    ": <BROADCAST,MULTICAST," +
+    up +
+    "> mtu 1500 state " +
+    up;
+  const status =
+    "DEVICE   TYPE      STATE         CONNECTION\n" +
+    nic +
+    "   " +
+    (wifi ? "wifi" : "ethernet") +
+    "   " +
+    (s.online
+      ? "connected     " + (wifi ? "Atolye" : "Wired connection 1")
+      : "disconnected  --");
+  if (cmd === "lsblk") return lsblk(s, args);
+  if (["ip a", "ip addr", "ip address", "ip addr show"].includes(line))
+    return (
+      link + (s.online ? "\n    inet 192.168.1.24/24 scope global " + nic : "")
+    );
+  if (["ip link", "ip link show"].includes(line)) return link;
+  if (
+    ["nmcli device status", "nmcli dev status", "nmcli device"].includes(line)
+  )
+    return status;
+  const ping = /^ping -c ?([1-9]|10) archlinux[.]org$/.exec(line);
+  if (ping) {
+    if (!s.online)
+      return "ping: archlinux.org: Temporary failure in name resolution\nAğ bağlantısını nmcli device status ile kontrol et.";
+    s.connected = true;
+    return `--- archlinux.org ping statistics ---\n${ping[1]} packets transmitted, ${ping[1]} received, 0% packet loss`;
+  }
+  if (line === "timedatectl" || line === "timedatectl status")
+    return "Time zone: Europe/Istanbul (+03, +0300)\nSystem clock synchronized: yes\nNTP service: active";
+  if (line === "df -h")
+    return "Filesystem        Size  Used  Avail  Use% Mounted on\n/dev/nvme0n1p2    125G  101G    18G   85% /\n/dev/nvme0n1p1   1022M  128M   894M   13% /boot";
+  if (line === "lscpu")
+    return (
+      "Architecture: x86_64\nCPU op-mode(s): 32-bit, 64-bit\nVendor ID: " +
+      (s.cpu?.startsWith("AMD") ? "AuthenticAMD" : "GenuineIntel")
+    );
+  if (line === "findmnt /" || line === "findmnt /boot")
+    return (
+      "TARGET  SOURCE           FSTYPE\n" +
+      (args[0] === "/"
+        ? "/       /dev/nvme0n1p2   ext4"
+        : "/boot   /dev/nvme0n1p1   vfat")
+    );
+  if (line === "uname -r") return kernel(s);
+  if (line === "uname -a")
+    return "Linux arch " + kernel(s) + " x86_64 GNU/Linux";
+  if (line === "uname -s" || line === "uname") return "Linux";
+  if (line === "whoami") return "ada";
+  if (line === "id")
+    return "uid=1000(ada) gid=1000(ada) groups=1000(ada),998(wheel)";
+  if (line === "hostname") return "arch";
+  if (line === "systemctl --failed") return "0 loaded units listed.";
+  if (/^systemctl status NetworkManager(\.service)?$/.test(line))
+    return (
+      "● NetworkManager.service - Network Manager\n   Loaded: loaded (enabled)\n   Active: active (running)\n" +
+      status
+    );
+  if (line === "journalctl -b" || line === "journalctl -b -u NetworkManager")
+    return (
+      "arch systemd[1]: Started Network Manager.\narch NetworkManager: device (" +
+      nic +
+      "): " +
+      (s.online ? "activated" : "disconnected")
+    );
+  if (line === "firefox --version")
+    return s.packages.includes("firefox")
+      ? "Mozilla Firefox " + catalog.firefox[1].split("-")[0]
+      : "firefox kurulu değil.";
+  if (line === "firefox")
+    return s.packages.includes("firefox")
+      ? "Firefox kuruldu. Gerçek sistemde tarayıcı penceresi açılır. Bu provada firefox --version ile sürümü kontrol edebilirsin."
+      : "firefox kurulu değil. pacman -Ss firefox ile ara.";
+  return unsupported;
+}
+
+export const commands = [
+  "pwd",
+  "ls",
+  "cat notum.txt",
+  "whoami",
+  "uname -s",
+  "cat /etc/os-release",
+  "cd Belgeler",
+  "cd ~",
+  "ls -la /",
+  "mkdir Deneme",
+  "cp notum.txt Deneme/",
+  "touch deneme.txt",
+  "chmod 600 deneme.txt",
+  "nano deneme.txt",
+  "lsblk",
+  "lsblk -o NAME,SIZE,MODEL",
+  "df -h",
+  "findmnt /",
+  "lscpu",
+  "timedatectl",
+  "ip link",
+  "ip addr",
+  "nmcli device status",
+  "ping -c 3 archlinux.org",
+  "systemctl status NetworkManager",
+  "journalctl -b",
+  "sudo pacman -Syu",
+  "pacman -Ss tree",
+  "sudo pacman -S tree",
+  "pacman -Q tree",
+  "tree",
+  "sudo pacman -R tree",
+  "pacman -Si firefox",
+  "pacman -Qs nano",
+  "pacman -Qi linux",
+  "uname -r",
+];
+const guides = {
+  whoami:
+    "Geçerli kullanıcıyı gösterir. Kurulum USB’sinde yönetici root hesabındaydın. Şimdi günlük hesabın ada açık.",
+  pwd: "Şu an bulunduğun klasörün adresini gösterir. /home/ada bu bilgisayardaki ev klasörün. Kısaca ~ diye yazılır.",
+  touch:
+    "touch deneme.txt yoksa boş bir dosya oluşturur. Varsa içeriğini korur. Gerçek sistemde dosyanın zaman bilgisi de yenilenir.",
+  uname:
+    "uname -r etkin çekirdeğin sürümünü gösterir. Güncellediğin çekirdek yeniden başlatınca etkinleşir.",
+  df: "df -h ile diskteki boş alanı oku. Used kullanılan, Avail senin kullanabileceğin alandır. En sağdaki / sistem bölümüdür.",
+  lscpu:
+    "İşlemci bilgilerini gösterir. x86_64 bu kurulum dosyasının desteklediği işlemci türü. Vendor ID, üreticiyi belirtir.",
+  findmnt:
+    "findmnt / ile sistemin kurulu olduğu bölümü gör. TARGET klasör, SOURCE bölüm, FSTYPE dosya sistemi türüdür.",
+  ip: "ip link bağlantı parçalarını gösterir. ip addr ile inet satırında bu bilgisayarın ağdaki adresini görürsün.",
+  nmcli:
+    "nmcli device status ile NetworkManager’ın hangi aygıtı hangi ağa bağladığını öğren. connected bağlı, disconnected bağlantısı kesildi demek.",
+  ping: "ping -c 3 archlinux.org üç mesaj gönderir. received yanıt sayısı. Bir adresin yanıt vermemesi her zaman internetin kesildiği anlamına gelmez.",
+  timedatectl:
+    "System clock synchronized saatin eşitlendiğini, NTP service eşitleme hizmetinin durumunu anlatır. Hizmetin açık olması tek başına yeterli bir kanıt değildir.",
+  tree: "Bulunduğun klasördeki dosyaları ve alt klasörleri bir ağaç halinde gösterir. İçeri çekilmiş bir satır, üstündeki klasörün içindedir.",
+  ls: "ls bulunduğun klasörü listeler. -l izinleri, -a gizli adları gösterir. Birlikte kullan · ls -la",
+  cd: "cd klasör değiştirir. cd .. bir üst klasöre, cd ~ evine gider. Boşluklu adları tırnağa al.",
+  mkdir:
+    "mkdir Deneme yeni klasör açar. mkdir -p Deneme/İç gerekirse üst klasörü de oluşturur.",
+  cp: "Önce kaynak, sonra hedef yazılır. cp notum.txt Belgeler/ örneği notu oraya kopyalar. Aynı isimli dosyanın üzerine yazabilir.",
+  cat: "cat dosyanın içindeki yazıyı terminalde gösterir. Örnek · cat /etc/hostname",
+  chmod:
+    "ls -l çıktısında ilk üç izin dosya sahibine aittir. r okuma, w yazma, x çalıştırma. chmod u-r deneme.txt okuma iznini kaldırır. chmod u+r deneme.txt geri verir. chmod 600 deneme.txt ile yalnızca sahibi okuyup yazabilir.",
+  pacman:
+    "-Ss depoda arar. -Si depodaki paketin bilgilerini, -Qi kurulu paketin bilgilerini verir. -Q kurulu sürümü gösterir. -S kurar, -R kaldırır. -Syu tam güncelleme yapar. Yalnız değişiklik için yönetici izni gerekir.",
+  nano: "nano deneme.txt bir metin dosyası açar. Gerçek nano içinde Ctrl+O, ardından Enter ile yazarsın. Ctrl+X ile çıkarsın.",
+  lsblk:
+    "Bağlı diskler ve bölümler. -f dosya sistemini, -o NAME,SIZE,MODEL ise ad, boyut ve modeli gösterir.",
+  systemctl:
+    "systemctl status NetworkManager ağ hizmetinin çalışıp çalışmadığını gösterir. İnternet bağlantısı için ayrıca ping -c 3 archlinux.org dene.",
+  journalctl:
+    "journalctl -b bu açılışın kayıtlarını gösterir. Burada ağ hizmetine ait örnek satırları görürsün.",
+};
+function tokenize(line) {
+  const words = [];
+  let q = "",
+    word = "",
+    escaped = false,
+    started = false;
+  for (const ch of line) {
+    if (escaped) {
+      word += ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\" && q !== "'") {
+      escaped = true;
+      started = true;
+      continue;
+    }
+    if (q) {
+      if (ch === q) q = "";
+      else word += ch;
+    } else if (ch === "'" || ch === '"') {
+      q = ch;
+      started = true;
+    } else if (/\s/.test(ch)) {
+      if (started) words.push(word);
+      started = false;
+      word = "";
+    } else {
+      if (/[;|&<>`$]/.test(ch))
+        return {
+          error:
+            "Bir seferde tek komut yaz. Başındaki $ veya # işaretini ekleme.",
+        };
+      started = true;
+      word += ch;
+    }
+  }
+  if (q || escaped)
+    return {
+      error:
+        'Adın sonundaki tırnak veya ters eğik çizgi eksik kaldı. Örnek · mkdir "İlk ders"',
+    };
+  if (started) words.push(word);
+  return { words };
+}
+export function run(s, input) {
+  const line = input.trim();
+  if (s.pending) return confirmPackage(s, line);
+  if (!line) return "";
+  if (line.length > 512)
+    return "Bu provada en fazla 512 karakterlik komutlar kullan.";
+  const { words, error } = tokenize(line);
+  if (error) return error;
+  const asRoot = words[0] === "sudo";
+  if (asRoot) words.shift();
+  const [cmd, ...args] = words;
+  if (asRoot && cmd !== "pacman")
+    return "Bu provada sudo sadece paket işlemlerinde kullanılıyor. Normal dosya işlemleri için ada hesabını kullan.";
+  if (cmd === "help")
+    return (
+      "Örnek komutlar · " +
+      commands.join("  •  ") +
+      "\nÖrneğin man ls yazarsan burada kısa bir Türkçe ders açılır. Gerçek sistemde man, kuruluysa ayrıntılı kılavuzu açar. q ile kapatırsın."
+    );
+  if (cmd === "man" || args[0] === "--help") {
+    const topic = cmd === "man" ? args[0] : cmd;
+    return Object.hasOwn(guides, topic)
+      ? "Kısa ders · " + guides[topic]
+      : "Bu provada kısa açıklamalar · " + Object.keys(guides).join(", ");
+  }
+  if (cmd === "pacman") return pacman(s, asRoot, args);
+  if (
+    [
+      "ls",
+      "cd",
+      "pwd",
+      "cp",
+      "cat",
+      "touch",
+      "nano",
+      "chmod",
+      "mkdir",
+      "tree",
+    ].includes(cmd)
+  )
+    return files(s, cmd, args);
+  return diagnostics(s, cmd, args);
+}

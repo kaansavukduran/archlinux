@@ -135,3 +135,31 @@ for (const [os, tool] of [
     assert.equal(applySetup(flow, fresh()), true);
   });
 }
+test("yeni kurulumda öğrenci notu ve geçmişi kalır, makine durumu sıfırlanır", () => {
+  const s = {
+    ...fresh(),
+    installed: true,
+    connected: true,
+    updated: true,
+    kernelUpgraded: true,
+    printed: true,
+    cwd: "Belgeler",
+    labs: { test: true },
+    history: ["veri"],
+    packages: ["base", "linux", "tree", "gnome-shell"],
+  };
+  const f = start();
+  save(s, "ilk ders");
+  advance(f, "done", { desktop: "Xfce" });
+  assert.equal(applySetup(f, s), true);
+  assert.equal(s.files["notum.txt"], "ilk ders");
+  assert.deepEqual(s.previousResults, [1, 3]);
+  assert.deepEqual(s.labs, { test: true });
+  assert.ok(s.packages.includes("xfce4-panel"));
+  assert.ok(
+    !s.packages.includes("gnome-shell") && !s.packages.includes("tree"),
+  );
+  assert.ok(!s.updated && !s.connected && !s.kernelUpgraded && !s.printed);
+  assert.equal(s.cwd, "");
+  assert.deepEqual(s.history, []);
+});
