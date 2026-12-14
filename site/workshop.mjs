@@ -274,6 +274,20 @@ function controls(item, f) {
       .join("")
   );
 }
+function signaturePractice(s) {
+  return `<details class="gloss signature"><summary>İmzayı da kontrol edelim ${s.learned?.signature ? "✓" : ""}</summary>
+ <p>SHA256 dosyanın içeriğini karşılaştırır. Dosyayı kimin yayımladığını kontrol etmek için ayrıca dijital imza kullanılır.</p>
+ <p>1. Aynı tarihli <b>.iso</b> ve <b>.iso.sig</b> dosyalarını eşleştir. Biri kalıp, diğeri onun imzası.</p>
+ <p>2. <b>archlinux.org/download/</b> sayfasında imzalayan kişinin anahtarını bul. Anahtarın uzun kimlik numarasına parmak izi denir. Güvenilir bir kaynaktan tam değeri doğrula. Aşağıdaki örnek 1 Aralık 2026 kalıbından.</p>
+ <code>3E80 CA1A 8B89 F69C BA57 D98A 76A5 EF90 5444 9A5C</code>
+ <p>3. İmza denetim aracı GnuPG ve doğruladığın açık anahtar hazırsa dosyaların olduğu klasörde örnek komut şöyle görünür.</p>
+ <code>gpg --verify archlinux-2026.12.01-x86_64.iso.sig archlinux-2026.12.01-x86_64.iso</code>
+ <p>Bu provada komut çalıştırman gerekmiyor. Hangi örnekte imzayı ve imzalayan anahtarı birlikte doğruladık?</p>
+ <button data-check="bad">BAD signature · İmza geçersiz</button>
+ <button data-check="unknown">Good signature · Anahtarı tanımıyorum</button>
+ <button data-check="ok">Good signature · Doğruladığım tam parmak izi eşleşiyor</button>
+ <p role="status" class="signResult"></p></details>`;
+}
 function content(item, f, rows, s) {
   const { index, answers } = f;
   const links = [
@@ -326,7 +340,8 @@ function content(item, f, rows, s) {
  ${["archinstall", "language"].includes(item.id) ? '<button class="labLink" data-act="lab:installer">Serbest prova · 20 menüyü kendin dene →</button>' : ""}
  ${["key", "network"].includes(item.id) ? '<button class="labLink" data-act="lab:bootlab">Benim ekranım farklıysa ne yaparım? →</button>' : ""}
  ${example ? '<button class="labLink" data-act="real:' + example + '">Gerçek Arch ekranında nasıl görünüyor? →</button>' : ""}
- ${dictionary(item, answers, item.url || links[item.group])}</div>
+ ${dictionary(item, answers, item.url || links[item.group])}
+ ${item.id === "verify" ? signaturePractice(s) : ""}</div>
  <div class="display ${klass}"><div class="caption">${result ? "Komutun cevabı" : item.command ? "Terminal · USB’den çalışan Linux" : mainMenu(item, f) ? "Archinstall • Ana menü" : item.screen}</div><div class="screen">${controls(item, f)}<div role="alert" id="oops"></div></div></div></div>
  <div class="under">${!answers.confirm ? '<button id="prev">← Geri</button>' : "<span>Kurulum onaylandı</span>"}<span>Yalnızca sanal bilgisayar</span><button id="restart">Baştan başla</button></div>`
  }
@@ -340,6 +355,23 @@ export function presentSetup(f, s, advance, restart, complete, persist) {
   const rows = route(f),
     item = rows[f.index];
   desk.innerHTML = content(item, f, rows, s);
+  for (const b of desk.querySelectorAll("[data-check]"))
+    b.onclick = () => {
+      const choice = b.dataset.check;
+      const status = desk.querySelector(".signResult");
+      status.textContent = {
+        bad: "Dur. Dosya veya imza uyuşmuyor. Doğru tarihli çifti resmî kaynaktan tekrar edin. USB’ye yazma.",
+        unknown:
+          "Dur. İmza bu anahtarla eşleşiyor ama anahtarın kime ait olduğunu bilmiyorsun. Yalnızca ada güvenme. Anahtarın parmak izini doğrula.",
+        ok: "✓ İmza ve doğruladığın anahtar eşleşiyor. Anahtar halkası kişiye güven belirtmese de ayrı olarak doğruladığın parmak izini kontrol edebilirsin. Şimdi üstteki SHA256 değerlerini de karşılaştır.",
+      }[choice];
+      if (choice === "ok") {
+        s.learned ??= {};
+        s.learned.signature = true;
+        persist();
+      }
+      status.scrollIntoView({ block: "nearest" });
+    };
   window.scrollTo(0, 0);
   if ($("#translate"))
     $("#translate").onchange = (e) => {

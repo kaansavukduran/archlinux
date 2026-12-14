@@ -1,0 +1,203 @@
+.tunelab {
+  position: relative;
+  max-width: 930px;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  background: #fcfdff;
+  color: #173854;
+  box-shadow: var(--shadow);
+  border-radius: 16px;
+}
+.tunelab .tnhead,
+.tunelab .tnrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tunelab .tnhead {
+  background: #102641;
+  color: #fff;
+  justify-content: space-between;
+  padding: 10px 24px;
+  font-size: 18px;
+}
+.tunelab .tninner {
+  padding: clamp(14px, 3vw, 30px);
+}
+.tunelab button {
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 9px 13px;
+  border: 1px solid #a2b7cb;
+  background: white;
+  color: #134371;
+  margin: 3px 5px 3px 0;
+}
+.tunelab button:hover {
+  background: #ecf5fd;
+}
+.tunelab button[aria-pressed="true"],
+.tunelab button.tnprimary {
+  color: white;
+  background: #0b5ca8;
+  border-color: #0b5ca8;
+}
+.tunelab .tnhead button {
+  background: #294762;
+  color: #fff;
+}
+.tunelab .tnrow button {
+  flex: 1;
+  margin: 0;
+  min-width: 100px;
+}
+.tunelab small {
+  display: block;
+  margin: 14px 0 3px;
+  font-size: 14px;
+}
+.tunelab h1 {
+  margin: 5px 0;
+  font-size: clamp(23px, 3vw, 28px);
+  outline: none;
+}
+.tunelab h2 {
+  font-size: 20px;
+  margin: 15px 0 8px;
+}
+.tunelab p {
+  color: #354d65;
+  margin: 8px 0 14px;
+}
+.tunelab .tnpass,
+.tunelab .tntip,
+.tunelab #tnmsg:not(:empty) {
+  margin: 12px 0;
+  border-left: 4px solid #236dae;
+  background: #eaf3fc;
+  color: #173f6a;
+  border-radius: 6px;
+  padding: 12px;
+}
+.tunelab .tnpass {
+  color: #085647;
+  border-color: #15806c;
+  background: #e0f9f1;
+}
+.tunelab .tnpass button {
+  margin-top: 10px;
+}
+.tunelab #tnmsg:not(:empty) {
+  border-color: #c76f11;
+  color: #663707;
+  background: #fff1dc;
+}
+.tunelab .tnsettings,
+.tunelab .tndisplays {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  margin: 10px 0;
+}
+.tunelab .tndisplays {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tunelab .tndisplays div,
+.tunelab .tnsleep,
+.tunelab pre {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  align-items: center;
+  border-radius: 7px;
+  background: #162e45;
+  color: #fff;
+}
+.tunelab .tndisplays div {
+  background: linear-gradient(115deg, #123e69, #195b74);
+  border: 5px solid #11273f;
+}
+.tunelab .tndisplays div:last-child {
+  background: linear-gradient(115deg, #42275c, #503f87);
+}
+.tunelab .tndisplays span,
+.tunelab .tndisplays small {
+  font-size: 14px;
+  margin: 0;
+}
+.tunelab .tnpanel {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  background: #eff4fa;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.tunelab label {
+  display: block;
+  font-weight: 600;
+  margin: 0;
+}
+.tunelab select {
+  width: 100%;
+  font-size: 16px;
+  display: block;
+  margin: 4px 0;
+  min-height: 44px;
+  font-weight: 400;
+}
+.tunelab .tnmeter {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: #1e4c74;
+  font-size: 14px;
+}
+.tunelab meter {
+  flex: 1;
+  height: 24px;
+  max-width: 100%;
+  min-width: 110px;
+}
+.tunelab summary {
+  padding: 12px 0;
+  min-height: 44px;
+}
+.tunelab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+@media (max-width: 560px) {
+  .tunelab .tnrow button {
+    min-width: 44%;
+  }
+  .tunelab .tnhead {
+    font-size: 15px;
+    padding: 8px 12px;
+    gap: 4px;
+  }
+  .tunelab button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .tunelab .tndisplays div {
+    gap: 6px;
+    padding: 9px;
+    border-width: 3px;
+  }
+  .tunelab .tndisplays div b {
+    font-size: 15px;
+  }
+  .tunelab .tnsettings {
+    gap: 8px;
+  }
+}

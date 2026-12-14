@@ -11,6 +11,7 @@ export {
 export const fresh = () => ({
   draft: "",
   editor: null,
+  pager: null,
   modes: {},
   files: { "Belgeler/oku.txt": "Arch Linux bir Linux dağıtımıdır." },
   dirs: ["Belgeler"],
@@ -49,6 +50,7 @@ export function boot(s) {
   if (saved && s.draft !== saved) s.restarted = true;
   s.draft = saved;
   s.editor = null;
+  s.pager = null;
   if (s.updated) s.kernelUpgraded = true;
   s.pending = null;
   s.cwd = "";

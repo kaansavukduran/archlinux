@@ -432,7 +432,11 @@ const explain = {
   "cat Projeler/notum.txt": "Kopyalanan dosyanın içeriğini okur.",
 };
 const prompt = () =>
-  s.pending ? "[Y/n]" : "[ada@arch " + promptPath(s) + "]$";
+  s.pending?.kind === "unlink"
+    ? "[y/N]"
+    : s.pending
+      ? "[Y/n]"
+      : "[ada@arch " + promptPath(s) + "]$";
 let historyCursor = null,
   partial = "";
 function nano() {
@@ -457,7 +461,30 @@ function nano() {
     "</div><p>^ işareti Ctrl tuşudur. Ctrl+O ile dosyanın adını kontrol et. Enter ile kaydet, Ctrl+X ile terminale dön. Telefonda aynı işlemler için düğmeleri kullan.</p>"
   );
 }
+function bonusResult() {
+  const key = "Belgeler/Ders Notu.txt";
+  const matches =
+    Boolean(s.files[key]?.trim()) && s.files[key] === s.files["Ders Notu.txt"];
+  return notice(
+    [
+      matches ? "✓ Kopya aynı" : "Kopyayı doğrula",
+      s.modes?.[key] === 0o600 ? "✓ İzinler doğru" : "İzinleri kontrol et",
+      s.learned?.permission
+        ? "✓ İki yoldan okudun"
+        : "Kopyayı less ile ve Dosyalar’da aç",
+    ].join(" · "),
+  );
+}
 function term() {
+  if (s.pager)
+    return (
+      '<div class="console less"><b>less · ' +
+      esc(s.pager.path) +
+      '</b><pre id="readPage" tabindex="0">' +
+      esc(s.pager.text) +
+      "</pre><span>(END) · Metnin sonu</span></div><p>less metni değiştirmeden gösterir. Uzun bir sayfada ok tuşlarıyla kaydır. Terminale dönmek için q tuşuna bas.</p>" +
+      prime("q · Çık", "quitLess")
+    );
   if (s.editor) return nano();
   let examples = tips[s.step - 5] || commands.slice(0, 6);
   return (
@@ -468,12 +495,14 @@ function term() {
     '</label><input id="cmd" maxlength="512" value="' +
     esc(cmd) +
     '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Komut"><button>Çalıştır</button></form></div><div id="explain">' +
-    (s.pending
-      ? "Bilgisayar “[Y/n]” ile devam edeyim mi diye soruyor. y (yes) onaylar, n (no) iptal eder."
-      : explainLine(cmd.trim()) ||
-        (s.step === 8 && !hint
-          ? "Komutunu yaz ve Çalıştır’a bas."
-          : "Aşağıdaki bir komuta dokununca burada ne işe yaradığını okuyabilirsin. Sonra Çalıştır’a bas.")) +
+    (s.pending?.kind === "unlink"
+      ? "Bu dosyanın sanal kopyasını silmek için y yaz. Enter veya n iptal eder. Gerçek rm komutu her zaman onay istemez."
+      : s.pending
+        ? "Bilgisayar “[Y/n]” ile devam edeyim mi diye soruyor. y (yes) onaylar, n (no) iptal eder."
+        : esc(explainLine(cmd.trim())) ||
+          (s.step === 8 && !hint
+            ? "Komutunu yaz ve Çalıştır’a bas."
+            : "Aşağıdaki bir komuta dokununca burada ne işe yaradığını okuyabilirsin. Sonra Çalıştır’a bas.")) +
     '</div><div class="chips">' +
     (s.pending
       ? btn("Onayla (y)", "reply:y") + btn("İptal (n)", "reply:n")
@@ -484,13 +513,32 @@ function term() {
     (s.step >= 5 ? "<p>" + mono(current().task) + "</p>" : "") +
     (s.pending
       ? ""
-      : '<details class="dictionary"><summary>Komutları keşfet · Dosyalar, izinler, ağ ve paketler</summary><p>Bir komutu seç. Açıklamasını oku, sonra Çalıştır. ↑ ve ↓ ile yazdığın komutlara dön.</p><div class="chips">' +
+      : '<details class="dictionary"><summary>Uygulama · Bir dosyayı sadece sen okuyabil</summary><p>Önce ev klasörüne dön. Tırnaklar aradaki boşluğu dosya adının bir parçası yapar. nano içinde bir cümle yaz, Ctrl+O ve Enter ile kaydet. Ctrl+X ile komut satırına dön.</p>' +
+        '<div class="chips">' +
+        [
+          "cd ~",
+          'nano "Ders Notu.txt"',
+          'cp "Ders Notu.txt" Belgeler/',
+          "cd Belgeler",
+          "ls -l",
+          'chmod 600 "Ders Notu.txt"',
+          'less "Ders Notu.txt"',
+        ]
+          .map((c) => btn(esc(c), "type:" + c))
+          .join("") +
+        "</div><p>Kopyayı Belgeler içine koy. Oraya geçip ls -l ile izinleri oku. chmod 600 ile yalnız sana okuma ve yazma izni ver. ls -l ile yeniden bak. İlk sütunda <code>-rw-------</code> var mı? less ile kopyayı açıp q ile çık. Dosyalar içinde Belgeler’e de bak.</p>" +
+        bonusResult() +
+        "</details>") +
+    (s.pending
+      ? ""
+      : '<details class="dictionary"><summary>Komutları keşfet · Dosyalar, izinler, ağ ve paketler</summary><p>Bir komutu seç. Açıklamasını oku, sonra Çalıştır. ↑ ve ↓ önceki komutları getirir. Listede tek eşleşme varsa Tab öneriyi tamamlar. Ctrl+C bekleyen soruyu iptal eder.</p><div class="chips">' +
         commands.map((c) => btn(c, "type:" + c)).join("") +
         "</div></details>")
   );
 }
 function explainLine(c) {
   if (Object.hasOwn(explain, c)) return explain[c];
+  if (s.pending || s.editor || s.pager) return "";
   const first = c.replace(/^sudo +/, "").split(" ")[0];
   return commands.includes(c) ? run(s, "man " + first) : "";
 }
@@ -611,11 +659,29 @@ function render() {
     if (s.editor.writing) $("#writeName").focus();
     else if (innerWidth > 650) $("#edit").focus({ preventScroll: true });
   }
-  if (active === "term" && !s.editor) {
+  if (active === "term" && s.pager)
+    $("#readPage").focus({ preventScroll: true });
+  if (active === "term" && !s.editor && !s.pager) {
     $("#log").scrollTop = $("#log").scrollHeight;
     if (innerWidth > 650) $("#cmd").focus({ preventScroll: true });
   }
   if (msg) $("#msg").scrollIntoView({ block: "nearest" });
+}
+function bonusRead(path, method) {
+  const file = "Belgeler/Ders Notu.txt";
+  if (
+    path !== file ||
+    !s.files[file]?.trim() ||
+    s.files[file] !== s.files["Ders Notu.txt"] ||
+    s.modes?.[file] !== 0o600
+  )
+    return;
+  s.bonusRead ??= {};
+  s.bonusRead[method] = true;
+  if (s.bonusRead.files && s.bonusRead.less) {
+    s.learned ??= {};
+    s.learned.permission = true;
+  }
 }
 function execute(line) {
   const p = prompt();
@@ -623,6 +689,7 @@ function execute(line) {
   if (!s.pending && line.trim())
     s.recent = [...(s.recent || []), line].slice(-35);
   const out = run(s, line);
+  if (s.pager) bonusRead(s.pager.path.replace(/^\/home\/ada\//, ""), "less");
   s.history.push(p + " " + line + (out ? "\n" + out : ""));
   s.history = s.history.slice(-35);
   cmd = "";
@@ -654,11 +721,45 @@ document.addEventListener("input", (e) => {
   }
   if (e.target.id === "cmd") {
     cmd = e.target.value;
-    $("#explain").textContent = explainLine(cmd.trim()) || "";
+    $("#explain").textContent = esc(explainLine(cmd.trim())) || "";
   }
 });
 document.addEventListener("keydown", (e) => {
   if (s.lab || s.setup || active !== "term") return;
+  if (s.pager && e.key === "q" && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    s.pager = null;
+    return render();
+  }
+  if (
+    e.target.id === "cmd" &&
+    e.ctrlKey &&
+    e.key.toLowerCase() === "c" &&
+    e.target.selectionStart === e.target.selectionEnd
+  ) {
+    e.preventDefault();
+    s.history.push(prompt() + " " + cmd + "^C");
+    s.history = s.history.slice(-35);
+    cmd = "";
+    s.pending = null;
+    historyCursor = null;
+    return render();
+  }
+  if (
+    e.target.id === "cmd" &&
+    e.key === "Tab" &&
+    !e.shiftKey &&
+    !s.pending &&
+    cmd.trim() &&
+    e.target.selectionStart === cmd.length
+  ) {
+    const suggestions = commands.filter((c) => c.startsWith(cmd));
+    if (suggestions.length === 1 && suggestions[0] !== cmd) {
+      e.preventDefault();
+      e.target.value = suggestions[0];
+      e.target.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
   if (s.editor && e.ctrlKey && ["o", "x"].includes(e.key.toLowerCase())) {
     e.preventDefault();
     if (!s.editor.writing)
@@ -707,6 +808,9 @@ document.addEventListener("click", (e) => {
       s.lab = a;
       delete s.returnMap;
       return render();
+    case "quitLess":
+      s.pager = null;
+      break;
     case "write":
       s.editor.writing = true;
       break;
@@ -767,6 +871,9 @@ document.addEventListener("click", (e) => {
           "Okuma iznin yok. Terminalde ls -l ile dosyanın izinlerini incele.";
       else {
         opened = a;
+        bonusRead(a, "files");
+        if (a === "Belgeler/Ders Notu.txt" && s.learned?.permission)
+          msg = "✓ Kopyayı iki yoldan okudun ve dosya izinlerini doğruladın.";
         if (a === "notum.txt" && s.restarted) s.read = true;
       }
       break;
@@ -881,6 +988,24 @@ window.addEventListener("resize", () => {
   pos = null;
   if ($(".window")) $(".window").removeAttribute("style");
 });
+function openBookmark() {
+  const hash = location.hash;
+  if (hash !== "#dersler" && hash !== "#gercek-ekranlar") return false;
+  if (hash === "#gercek-ekranlar") {
+    s.lab = "real";
+    s.returnMap = true;
+  } else {
+    s.lab = "map";
+    delete s.returnMap;
+  }
+  delete s.lastLab;
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
+}
+window.addEventListener("hashchange", () => {
+  if (openBookmark()) render();
+});
 paint();
+openBookmark();
 render();
 setInterval(clock, 10000);

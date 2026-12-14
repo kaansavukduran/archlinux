@@ -1,8 +1,8 @@
 # Arch Atölyesi
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
-**Ders haritası** kurulum penceresinin üstünde ve masaüstündeki derslerde bulunur. Buradan donanımını tanıyabilir ve 20 menülü Archinstall provasına geçebilirsin. Yan alıştırmaların kayıtları ana kurulumdan ayrıdır. [Sürüm günlüğü](CHANGELOG.md)
 
+**2.0 beta 1** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -21,11 +21,21 @@
 
 **Ekrandaki bir sözcüğü ilk kez mi görüyorsun?** Sorunun altındaki mavi açıklamayı aç. Örneğin UEFI, güç düğmesine bastığında bilgisayarın nereden başlayacağını belirleyen programdır. Komuta dokununca yazı kutusu dolar. **Çalıştır** dediğinde aynı adımda cevabı okuyabilirsin. Saat kontrolünde hangi sözcüğün saatin eşitlendiğini gösterdiğini bul. Disk listesinde ad, boyut ve modele bakarak örnek kurulum diskini seç. Yanlış seçimde nedenini göreceksin. Ders için dış bağlantıları açman gerekmez.
 
+## Kurulumdan sonra
+
+- **Ders haritası** kurulum penceresinin üstünde ve masaüstündeki rehberde bulunur. Dört gerçek ekranı incele, 20 menülü Archinstall provasını kendi sıranla dene. Yan alıştırmalar ayrı bilgisayarlarda çalışır. Geri dönünce ana dersin kaldığı yerden devam eder.
+- **Terminal** içinde Komutları keşfet bölümüne bak. Dosya izinleri çalışmasında boşluklu bir adla not yaz, nano ile kaydet, Belgeler’e kopyala ve izinleri denetle. Kopyayı hem less ile hem Dosyalar içinde aç.
+- **Günlük kullanım** yedi deney içerir. **Sorunu bul ve çöz** ile sekiz arızayı ve ikinci örneklerini dene. **Elle kurulum ve kurtarma** dört senaryoyu açar. Ardından dört ince ayar ve üç depolama deneyi gelir.
+- **Bağımsız sınav** iki farklı bilgisayarda 28’er görev verir. Bir sonraki sınavın diskleri ve dosya adları değişebilir. Sınavda yardım almak o turu alıştırmaya dönüştürür.
+- **İlerleme özetim** ile bu cihazın başarı listesini indir, yazdır veya başka bir cihazın özetini ekle. Kişisel dosyalar ve puanlar aktarılmaz. Bu özet çalışma durumunu geri yüklemez.
+
+## Kayıt ve güvenlik
+
 Önceki sürümün kayıtları korunur. Ara verirsen sayfayı yenilediğinde kaldığın yerden devam edersin. Farklı USB yolunu denemek için **Baştan başla** seçeneğini kullan. Oturum açtıysan **Uygulamalar > Arch Kurulumu > Kurulumu baştan başlat** yolunu izle.
 
-Bu bağımsız eğitim simülasyonu gerçek Arch Linux çalıştırmaz. Cihazın disklerine, ağına veya paketlerine erişmez. Kurulum adımları özetlenmiştir. Donanım seçimleri eğitim önerisi verir. Üç oturum, panel düzeninin temsili örnekleridir. Komut yorumlayıcısı yalnızca alıştırmalardaki söz dizimini ve sınırlı bir ev klasörünü destekler. Komut örnekleri için terminalde `help` yaz. Gerçek kurulum için [güncel ArchWiki](https://wiki.archlinux.org/title/Installation_guide) ve doğrulanmış bir yedek gerekir.
+Bu bağımsız eğitim simülasyonu gerçek Arch Linux çalıştırmaz. Cihazın disklerine, ağına veya paketlerine erişmez. Kurulum adımları özetlenmiştir. Donanım seçimleri eğitim önerisi verir. Üç oturum, panel düzeninin temsili örnekleridir. Komut yorumlayıcısı yalnızca alıştırmalardaki söz dizimini ve örnek dosya sistemini destekler. Komut örnekleri için terminalde `help` yaz. Gerçek kurulum için [güncel ArchWiki](https://wiki.archlinux.org/title/Installation_guide) ve doğrulanmış bir yedek gerekir.
 
-İlerleme, sanal notlar ve son komutlar tarayıcının yerel depolama alanında saklanır. Parola veya özel bilgi yazma. Site verilerini temizlemek veya gizli pencereyi kapatmak kaydı silebilir. Uygulamalar > Hakkında > Çalışmayı sıfırla ile sıfırdan başla.
+İlerleme, sanal notlar ve son komutlar tarayıcının yerel depolama alanında saklanır. Parola veya özel bilgi yazma. Site verilerini temizlemek veya gizli pencereyi kapatmak kaydı silebilir. Uygulamalar > Hakkında > Çalışmayı sıfırla ile sıfırdan başlayabilirsin.
 
 ## Geliştirme
 
@@ -36,4 +46,4 @@ node --test
 python -m http.server 3090 -d site
 ```
 
-[Yerel masaüstünü aç](http://localhost:3090/). Tarayıcı testi için Python Playwright ve Chromium bulunan ikinci terminalde `python tests/flow.py` çalıştır. Canlı testi aynı komutun sonuna site adresini ekleyerek çalıştırabilirsin. GitHub Actions, main dalında model testleri ve sözdizimi kontrolünden sonra sadece site klasörünü Pages'e gönderir.
+[Yerel masaüstünü aç](http://localhost:3090/). Tarayıcı testi için Python Playwright ve Chromium bulunan ikinci terminalde `python tests/flow.py` ve `python tests/academy.py http://localhost:3090/` çalıştır. Canlı testi aynı komutun sonuna site adresini ekleyerek çalıştırabilirsin. GitHub Actions, main dalında model testleri ve sözdizimi kontrolünden sonra sadece site klasörünü Pages'e gönderir.

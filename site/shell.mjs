@@ -100,6 +100,8 @@ function writable(s, p) {
 function readable(s, p) {
   if (isDir(s, p))
     return "Is a directory · Bu bir klasör. İçindekileri ls ile görebilirsin.";
+  if (ownedPrograms(s).some(([path]) => path === p))
+    return "Bu bir çalıştırılabilir program. Metin dosyası seç.";
   if (!isFile(s, p))
     return local(p) === note
       ? "No such file or directory · Önce 3. derste bir not yazıp kaydet."
@@ -135,6 +137,7 @@ function children(s, p) {
   return [
     ...systemDirs,
     ...Object.keys(systemFiles),
+    ...ownedPrograms(s).map(([path]) => path),
     ...s.dirs.map((k) => home + "/" + k),
     ...Object.keys(s.files).map((k) => home + "/" + k),
   ]
@@ -154,7 +157,8 @@ function ls(s, args) {
     dir = isDir(s, p);
   if (p === "/root")
     return "Permission denied · Bu klasör yöneticiye ait. Evine dönmek için cd ~ yaz.";
-  if (!dir && !isFile(s, p)) return missingDir;
+  if (!dir && !isFile(s, p) && !ownedPrograms(s).some(([path]) => path === p))
+    return missingDir;
   if (p === home) s.seen = true;
   const list = dir
     ? children(s, p)
@@ -167,8 +171,18 @@ function ls(s, args) {
       if (!options.includes("l")) return label;
       const owner = inHome(x) || x === home ? "ada" : "root";
       const d = isDir(s, x);
-      const rights = d ? (x === "/root" ? 0o700 : 0o755) : mode(s, local(x));
-      const bytes = d ? 4096 : new TextEncoder().encode(contents(s, x)).length;
+      const rights = d
+        ? x === "/root"
+          ? 0o700
+          : 0o755
+        : x.startsWith("/usr/bin/")
+          ? 0o755
+          : mode(s, local(x));
+      const bytes = d
+        ? 4096
+        : x.startsWith("/usr/bin/")
+          ? "…"
+          : new TextEncoder().encode(contents(s, x)).length;
       const size =
         options.includes("h") && bytes >= 1024
           ? (bytes / 1024).toFixed(1) + "K"
@@ -228,10 +242,86 @@ function chmod(s, bits, name) {
   (s.modes ??= {})[k] = n;
   return "";
 }
+// Only literal, regular home files can be renamed or removed. The course note
+// remains writable through its editor and cannot be removed by these exercises.
+function changeFile(s, cmd, args) {
+  const [source, target] = args;
+  if (
+    args.length !== (cmd === "rm" ? 1 : 2) ||
+    args.some((a) => !a || a.startsWith("-") || /[*?\[\]]/.test(a)) ||
+    args.some((a) => a.split("/").includes("..")) ||
+    source.endsWith("/.") ||
+    source.endsWith("/")
+  )
+    return cmd === "rm"
+      ? "Tek dosya adı yaz. Bu provada seçenekler, .. ve toplu silme kapalı."
+      : "Tek dosya ve bir hedef belirt. Örnek · mv deneme.txt Belgeler/";
+  const p = resolve(s, source);
+  const key = local(p);
+  if (validate(p)) return protectedPath;
+  if (key === note)
+    return "Bu provada ders notun korunuyor. Önce cp notum.txt deneme.txt ile bir kopya oluştur.";
+  if (!isFile(s, p))
+    return isDir(s, p)
+      ? "Bu alıştırma yalnızca dosyalarda çalışır."
+      : "Dosya bulunamadı. ls ile adını kontrol et.";
+  if (cmd === "rm") {
+    s.pending = { kind: "unlink", name: key };
+    return (
+      "Sanal dosya silinecek · " +
+      p +
+      "\nGerçekte rm sormadan silebilir. Bu provada silmek için y, vazgeçmek için Enter. [y/N]"
+    );
+  }
+  let dest = resolve(s, target);
+  if (isDir(s, dest)) dest = resolve(s, dest + "/" + base(p));
+  else if (target.endsWith("/")) return missingDir;
+  if (validate(dest)) return protectedPath;
+  if (!isDir(s, parent(dest))) return missingDir;
+  if (isFile(s, dest) || isDir(s, dest))
+    return "Hedef zaten var. Bu provada mv ile üzerine yazılmaz. Yeni bir ad seç.";
+  const next = local(dest);
+  s.files[next] = s.files[key];
+  if (Object.hasOwn(s.modes ?? {}, key)) s.modes[next] = s.modes[key];
+  dropFile(s, key);
+  return "";
+}
+function dropFile(s, key) {
+  delete s.files[key];
+  if (s.modes) delete s.modes[key];
+  if (key === "Projeler/notum.txt") s.copied = false;
+}
+function confirmUnlink(s, answer) {
+  if (!/^(y|n|yes|no|)$/i.test(answer))
+    return "Silmek için y, iptal için n yaz.";
+  const key = s.pending.name;
+  s.pending = null;
+  if (!/^y/i.test(answer)) return "Silme iptal edildi.";
+  const target = home + "/" + key;
+  if (
+    key === note ||
+    validate(target) ||
+    resolve(s, target) !== target ||
+    !isFile(s, target)
+  )
+    return "Dosya silinmedi.";
+  dropFile(s, key);
+  return "Sanal dosya silindi · " + target;
+}
 function files(s, cmd, args) {
   const [a, b] = args;
   const p = resolve(s, a);
   switch (cmd) {
+    case "mv":
+    case "rm":
+      return changeFile(s, cmd, args);
+    case "less": {
+      if (args.length !== 1) return "Örnek · less Belgeler/oku.txt";
+      const issue = readable(s, p);
+      if (issue) return issue;
+      s.pager = { path: p, text: contents(s, p) };
+      return "Salt okunur görünüm. Çıkmak için q.";
+    }
     case "pwd":
       if (args.length) break;
       if (p === home) s.located = true;
@@ -354,7 +444,47 @@ const localVersion = (s, k) =>
 const version = (s, k) => k + " " + localVersion(s, k);
 const unknown =
   "Bu provada paket adını tek tek yaz. Örnek · pacman -Ss firefox";
+// Representative paths only, not an exhaustive archive manifest.
+const programs = {
+  tree: ["tree"],
+  firefox: ["firefox"],
+  nano: ["nano", "rnano"],
+  pacman: ["pacman", "pacman-key", "pacman-conf"],
+  sudo: ["sudo", "visudo"],
+  networkmanager: ["NetworkManager", "nmcli", "nmtui"],
+  pipewire: ["pipewire", "pw-cli"],
+  "gnome-shell": ["gnome-shell"],
+  "xfce4-panel": ["xfce4-panel"],
+};
+function ownedPrograms(s) {
+  return s.packages.flatMap((pkg) =>
+    Object.hasOwn(programs, pkg)
+      ? programs[pkg].map((name) => ["/usr/bin/" + name, pkg])
+      : [],
+  );
+}
 function query(s, op, k) {
+  if (op === "-Qo") {
+    if (!k) return "Örnek · pacman -Qo /usr/bin/pacman";
+    const path = k.includes("/") ? resolve(s, k) : "/usr/bin/" + k;
+    const owner = ownedPrograms(s).find(([p]) => path === p)?.[1];
+    return owner
+      ? path + " is owned by " + version(s, owner)
+      : "error: No package owns " +
+          k +
+          " · Alıştırmadaki paket kayıtlarında eşleşme yok.";
+  }
+  if (op === "-Ql") {
+    if (k && !s.packages.includes(k))
+      return "error: package " + k + " was not found";
+    const rows = ownedPrograms(s)
+      .filter(([, pkg]) => !k || pkg === k)
+      .map(([p, pkg]) => pkg + " " + p);
+    return rows.length
+      ? rows.join("\n") + "\nÖrnek dosya listesi kısaltıldı."
+      : "Bu paketin dosya listesi provada yok.";
+  }
+
   const localDB = op.startsWith("-Q");
   const index = localDB
     ? s.packages.filter((x) => Object.hasOwn(catalog, x))
@@ -410,7 +540,7 @@ function query(s, op, k) {
 function pacman(s, asRoot, args) {
   const [op, k] = args;
   if (args.length > 2) return unknown;
-  if (["-Ss", "-Si", "-Qs", "-Qi", "-Q", "-Qq"].includes(op))
+  if (["-Ss", "-Si", "-Qs", "-Qi", "-Q", "-Qq", "-Ql", "-Qo"].includes(op))
     return query(s, op, k);
   if (op === "-Sy")
     return "Kısmi yükseltme riski. Tam güncelleme için sudo pacman -Syu kullan.";
@@ -553,6 +683,66 @@ function diagnostics(s, cmd, args) {
       ? "connected     " + (wifi ? "Atolye" : "Wired connection 1")
       : "disconnected  --");
   if (cmd === "lsblk") return lsblk(s, args);
+  if (line === "free -h" || line === "free") {
+    const human = args[0] === "-h";
+    const swap = s.configuration?.swap === "yes";
+    return (
+      "      total   used   free shared buff/cache available\n" +
+      (human
+        ? "Mem:  7.8Gi  2.1Gi  3.5Gi  96Mi   2.2Gi      5.7Gi"
+        : "Mem:  8178892 2202010 3670016 98304 2306866 5976882") +
+      "\nSwap: " +
+      (swap ? (human ? "4.0Gi  0B  4.0Gi" : "4194304 0 4194304") : "0  0  0") +
+      "\nÖrnek 8 GB bilgisayar. available yeni uygulamalara ayrılabilecek bellektir."
+    );
+  }
+  if (line === "ps")
+    return "  PID TTY      TIME CMD\n 1123 pts/0 00:00:00 bash\n 1199 pts/0 00:00:00 ps";
+  if (["ps aux", "ps -ef", "top", "top -b -n 1"].includes(line)) {
+    const session = {
+      GNOME: "gnome-shell",
+      Xfce: "xfce4-panel",
+      Plasma: "plasmashell",
+    }[s.configuration?.desktop || s.desktop];
+    const services = [
+      ["root", 1, "systemd"],
+      ["root", 427, "NetworkManager"],
+      ["ada", 960, session],
+      ["ada", 1123, "bash"],
+      ["ada", 1199, cmd],
+    ];
+    if (cmd === "top")
+      return (
+        "top · Tek anlık örnek. Gerçekte liste yenilenir, q ile çıkarsın.\n PID USER  %CPU  %MEM  COMMAND\n 960 ada    3.0   4.1  " +
+        session +
+        "\n1199 ada    0.3   0.1  top\n 427 root   0.0   0.2  NetworkManager"
+      );
+    return (
+      (line === "ps aux" ? "USER PID %CPU %MEM COMMAND" : "UID PID PPID CMD") +
+      "\n" +
+      services
+        .map(
+          ([user, pid, name]) =>
+            user +
+            " " +
+            pid +
+            " " +
+            (line === "ps aux"
+              ? pid === 960
+                ? "3.0 4.1"
+                : "0.0 0.1"
+              : pid === 1
+                ? "0"
+                : pid === 1199
+                  ? "1123"
+                  : "1") +
+            " " +
+            name,
+        )
+        .join("\n") +
+      "\nÖrnek çıktı kısaltıldı."
+    );
+  }
   if (["ip a", "ip addr", "ip address", "ip addr show"].includes(line))
     return (
       link + (s.online ? "\n    inet 192.168.1.24/24 scope global " + nic : "")
@@ -629,6 +819,10 @@ export const commands = [
   "ls -la /",
   "mkdir Deneme",
   "cp notum.txt Deneme/",
+  "less Belgeler/oku.txt",
+  "ps aux",
+  "top",
+  "free -h",
   "touch deneme.txt",
   "chmod 600 deneme.txt",
   "nano deneme.txt",
@@ -650,12 +844,21 @@ export const commands = [
   "pacman -Q tree",
   "tree",
   "sudo pacman -R tree",
+  "pacman -Ql pacman",
+  "pacman -Qo /usr/bin/pacman",
   "pacman -Si firefox",
   "pacman -Qs nano",
   "pacman -Qi linux",
   "uname -r",
 ];
 const guides = {
+  less: "less Belgeler/oku.txt dosyayı değiştirmeden açar. Ok tuşlarıyla kaydır, q ile kapat.",
+  mv: "mv deneme.txt ikinci.txt dosyayı yeniden adlandırır. Hedef bir klasörse dosya oraya taşınır. Gerçekte aynı adlı dosyanın üzerine yazılabilir.",
+  rm: "rm bir dosyayı siler. Gerçekte çoğu zaman onay sormaz ve çöp kutusuna göndermez. Bu provada yalnızca deneme dosyasıyla çalış ve önce adını doğrula.",
+  ps: "ps çalışan işleri listeler. PID her işin numarası. ps aux başka kullanıcıların işlerini de gösterir.",
+  top: "İşlemciyi en çok kullanan işleri incele. %CPU işlemci payı, %MEM bellek payıdır. Gerçekte q ile çıkarsın.",
+  free: "free -h geçici belleği okunaklı birimlerle gösterir. available kullanılabilir bellek, buff/cache gerektiğinde kısmen boşaltılabilen alandır.",
+
   whoami:
     "Geçerli kullanıcıyı gösterir. Kurulum USB’sinde yönetici root hesabındaydın. Şimdi günlük hesabın ada açık.",
   pwd: "Şu an bulunduğun klasörün adresini gösterir. /home/ada bu bilgisayardaki ev klasörün. Kısaca ~ diye yazılır.",
@@ -684,7 +887,7 @@ const guides = {
   chmod:
     "ls -l çıktısında ilk üç izin dosya sahibine aittir. r okuma, w yazma, x çalıştırma. chmod u-r deneme.txt okuma iznini kaldırır. chmod u+r deneme.txt geri verir. chmod 600 deneme.txt ile yalnızca sahibi okuyup yazabilir.",
   pacman:
-    "-Ss depoda arar. -Si depodaki paketin bilgilerini, -Qi kurulu paketin bilgilerini verir. -Q kurulu sürümü gösterir. -S kurar, -R kaldırır. -Syu tam güncelleme yapar. Yalnız değişiklik için yönetici izni gerekir.",
+    "-Ss depoda arar. -Si depodaki paketin bilgilerini, -Qi kurulu paketin bilgilerini verir. -Q kurulu sürümü gösterir. -Ql kurulu paketin dosyalarını, -Qo ise dosyanın hangi pakete ait olduğunu gösterir. -S kurar, -R kaldırır. -Syu tam güncelleme yapar. Yalnız değişiklik için yönetici izni gerekir.",
   nano: "nano deneme.txt bir metin dosyası açar. Gerçek nano içinde Ctrl+O, ardından Enter ile yazarsın. Ctrl+X ile çıkarsın.",
   lsblk:
     "Bağlı diskler ve bölümler. -f dosya sistemini, -o NAME,SIZE,MODEL ise ad, boyut ve modeli gösterir.",
@@ -740,6 +943,12 @@ function tokenize(line) {
 }
 export function run(s, input) {
   const line = input.trim();
+  if (s.pager) {
+    if (line !== "q") return "Okumayı bitirince q ile kapat.";
+    s.pager = null;
+    return "";
+  }
+  if (s.pending?.kind === "unlink") return confirmUnlink(s, line);
   if (s.pending) return confirmPackage(s, line);
   if (!line) return "";
   if (line.length > 512)
@@ -769,6 +978,9 @@ export function run(s, input) {
       "ls",
       "cd",
       "pwd",
+      "mv",
+      "rm",
+      "less",
       "cp",
       "cat",
       "touch",

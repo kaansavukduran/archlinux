@@ -1,0 +1,153 @@
+.transfer {
+  width: min(100%, 820px);
+  min-width: 0;
+  position: relative;
+  overflow-wrap: anywhere;
+  background: #fbfdff;
+  color: #162b47;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  box-shadow: var(--shadow);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.transfer .tr-top,
+.transfer .tr-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.transfer .tr-top {
+  padding: 12px clamp(12px, 3vw, 30px);
+  background: #102942;
+  color: white;
+  justify-content: space-between;
+}
+.transfer .tr-paper {
+  padding: clamp(15px, 4vw, 32px);
+}
+.transfer h1 {
+  font-size: clamp(24px, 4vw, 30px);
+  outline: none;
+}
+.transfer h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.transfer h3 {
+  font-size: 16px;
+  margin: 16px 0 6px;
+}
+.transfer button,
+.transfer input::file-selector-button {
+  min-height: 45px;
+  padding: 8px 13px;
+  display: inline-block;
+  border-radius: 8px;
+  border: 1px solid #adc2dd;
+  background: white;
+  color: #145baa;
+  font:
+    600 16px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.transfer .tr-buttons button:first-child {
+  background: #145baa;
+  color: white;
+  border-color: #145baa;
+}
+.transfer button:hover,
+.transfer input::file-selector-button:hover {
+  background: #e5f4ff;
+}
+.transfer .tr-buttons button:first-child:hover {
+  background: #0e447e;
+}
+.transfer .tr-label {
+  margin: 18px 0;
+  background: #eaf5f4;
+  padding: 13px 16px;
+  color: #17554e;
+}
+.transfer .tr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.transfer .tr-grid > *,
+.transfer .tr-import {
+  padding: 16px;
+  border: 1px solid #cadced;
+  border-radius: 9px;
+}
+.transfer ul {
+  padding-left: 20px;
+  margin: 0 0 8px;
+}
+.transfer .tr-import {
+  margin-top: 20px;
+}
+.transfer label,
+.transfer input {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  color: #2c4b68;
+}
+.transfer input::file-selector-button {
+  margin-right: 10px;
+}
+.transfer [data-tr="preview"]:not(:empty) {
+  padding: 14px;
+  background: #ebf4fa;
+  border-radius: 10px;
+}
+.transfer [role="status"]:not(:empty) {
+  margin-top: 15px;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .transfer .tr-grid {
+    grid-template-columns: 1fr;
+  }
+  .transfer .tr-buttons button {
+    width: 100%;
+  }
+}
+@media print {
+  body:has(.transfer) {
+    background: #fff;
+    overflow: visible;
+  }
+  body:has(.transfer) #wall,
+  body:has(.transfer) #bar,
+  body:has(.transfer) #warning,
+  .transfer .tr-buttons,
+  .transfer .tr-top,
+  .transfer .tr-import {
+    display: none !important;
+  }
+  .setup.studying #desk:has(.transfer) {
+    display: block;
+    padding: 0;
+    min-height: auto;
+  }
+  .transfer {
+    background: white;
+    overflow: visible;
+    box-shadow: none;
+    width: 100%;
+    font-size: 11pt;
+  }
+  .transfer li,
+  .transfer h2,
+  .transfer h3 {
+    break-inside: avoid;
+  }
+  .transfer .tr-paper {
+    padding: 0;
+  }
+}

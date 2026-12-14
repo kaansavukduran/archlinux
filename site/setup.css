@@ -898,3 +898,25 @@ body.setup {
 .hashList .option span {
   min-width: 0;
 }
+.signature button {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+  text-align: left;
+  line-height: 1.45;
+  background: white;
+  border: 1px solid #95b4d3;
+  color: #124778;
+}
+.signature button:hover {
+  background: #d5eafd;
+}
+.signature code {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.signature .signResult {
+  font-weight: 600;
+  color: #12436c;
+}

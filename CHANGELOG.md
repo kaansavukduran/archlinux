@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.0 beta 1 · Bağımsız sınav ve ilerleme özeti
+
+Dizüstü ve masaüstü sınavlarında 28’er görev var. Hedef her birinde en az 85 puan, tüm bölümlerden puan, yardım almadan bitirme ve kritik hata yapmama. Sanal makineye geçiş kontrol listesi kişisel beyana dayanır. Görev özetini indirip başka cihazda birleştirebilirsin. Kişisel dosyalar, komutlar ve sınav puanları taşınmaz. Dört ince ayar deneyi, üç depolama görevi ve terminalde dosya izni çalışması eklendi. Pilot ve tam sanal makine kurulumları bekliyor.
+
 ## 1.5 · Elle kurulum, kurtarma ve gerçek ekranlar
 
 Dört senaryoda ext4, Btrfs, değişen donanımla kurulum ve açılış kaydı kurtarma çalışılabilir. Beş ek açılış ve Wi-Fi alıştırması bulunur. ISO denetiminde örneğin 64 karakteri karşılaştırılır. QEMU’da doğruladığımız kurulum kalıbından alınmış dört ekranı açıp büyütebilir, hangi satırı nasıl okuyacağını deneyebilirsin. Tam kurulum ve masaüstleri simülasyondur.

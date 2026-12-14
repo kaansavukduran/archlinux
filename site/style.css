@@ -823,3 +823,16 @@ code {
   white-space: normal;
   max-width: 100%;
 }
+.console.less {
+  overflow-wrap: anywhere;
+  display: block;
+}
+.console.less pre {
+  max-height: 34vh;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.console.less span {
+  background: #c3e5ee;
+  color: #102339;
+}

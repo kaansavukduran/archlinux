@@ -1,0 +1,309 @@
+.exam {
+  position: relative;
+  width: min(100%, 900px);
+  min-width: 0;
+  background: #fbfdff;
+  color: #172d48;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 15px 60px #05182e4d;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+.exam *,
+.exam *::before,
+.exam *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.exam .ex-content {
+  padding: clamp(15px, 3vw, 34px);
+}
+.exam h1 {
+  font-size: clamp(23px, 3vw, 30px);
+  margin: 0 0 12px;
+  line-height: 1.23;
+  letter-spacing: -0.025em;
+}
+.exam h1:focus {
+  outline: none;
+}
+.exam h2 {
+  font-size: 20px;
+  margin: 0 0 5px;
+}
+.exam p {
+  color: #3d5371;
+  margin: 0 0 15px;
+}
+.exam a,
+.exam summary {
+  color: #105dae;
+  text-underline-offset: 3px;
+}
+.exam summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 650;
+}
+.exam .ex-top,
+.exam .ex-meta,
+.exam .ex-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.exam .ex-top {
+  background: #102844;
+  color: white;
+  padding: 10px clamp(12px, 3vw, 32px);
+}
+.exam .ex-top button {
+  background: #254766;
+  color: #edf8ff;
+  border-color: #547186;
+}
+.exam button,
+.exam input[type="text"],
+.exam select {
+  border-radius: 8px;
+  min-height: 46px;
+  border: 1px solid #a9c4de;
+  background: #fff;
+  color: #154a80;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  padding: 9px 13px;
+  font:
+    600 1em/1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.exam input[type="text"],
+.exam select {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  cursor: text;
+  color: #182e4c;
+  font-weight: 400;
+}
+.exam input[type="text"] {
+  font:
+    16px/1.5 ui-monospace,
+    monospace;
+}
+.exam select {
+  cursor: pointer;
+  font-size: 16px;
+}
+.exam button:hover {
+  background: #e1f0ff;
+  color: #12375c;
+}
+.exam .ex-primary {
+  background: #145bae;
+  color: white;
+  border-color: #145bae;
+}
+.exam .ex-primary:hover {
+  background: #084481;
+  color: white;
+}
+.exam .ex-danger {
+  color: #8c2b14;
+  background: #fff4e7;
+  border-color: #ca6a46;
+}
+.exam .ex-danger:hover {
+  background: #ffe7c9;
+  color: #78240c;
+}
+.exam :focus-visible {
+  outline: 3px solid #d17610;
+  outline-offset: 2px;
+}
+.exam .ex-grid,
+.exam .ex-stage {
+  display: grid;
+  gap: clamp(14px, 3vw, 30px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.exam .ex-grid {
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.exam .ex-grid section {
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+  background: #eff6ff;
+  border: 1px solid #c6d9ed;
+  border-radius: 10px;
+  padding: 17px;
+}
+.exam .ex-grid b {
+  margin-top: auto;
+  color: #355272;
+  font-size: 14px;
+}
+.exam .ex-meta,
+.exam .ex-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: #45617c;
+}
+.exam progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #0b846b;
+  margin: 10px 0 20px;
+}
+.exam pre {
+  margin: 0 0 12px;
+  border-radius: 8px;
+  padding: 14px;
+  font:
+    15px/1.6 ui-monospace,
+    monospace;
+  color: #def5ff;
+  background: #112740;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exam code {
+  color: #12557a;
+  font:
+    15px/1.5 ui-monospace,
+    monospace;
+}
+.exam .ex-ok,
+.exam .ex-warn,
+.exam .ex-info {
+  white-space: pre-wrap;
+  padding: 12px 15px;
+  border-left: 4px solid #15765d;
+  background: #e3f6ed;
+  color: #0d5143;
+  border-radius: 5px;
+  margin: 0 0 12px;
+}
+.exam .ex-warn {
+  border-color: #ba5b1a;
+  background: #fff0dd;
+  color: #763510;
+}
+.exam .ex-info {
+  border-color: #2b67a0;
+  background: #e3f1ff;
+  color: #1b4264;
+}
+.exam .ex-ok b,
+.exam .ex-vm b,
+.exam fieldset b {
+  display: block;
+  margin: 0 0 4px;
+}
+.exam .ex-actions {
+  justify-content: flex-start;
+  margin: 10px 0;
+}
+.exam .ex-pick {
+  display: grid;
+  gap: 8px;
+}
+.exam .ex-pick button {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.exam .ex-pick .ex-hash {
+  font:
+    15px/1.6 ui-monospace,
+    monospace;
+}
+.exam label {
+  display: block;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.exam legend {
+  font-weight: 650;
+}
+.exam fieldset {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.exam fieldset label,
+.exam .ex-vm label {
+  justify-content: flex-start;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+  border: 1px solid #bacedf;
+  background: white;
+  border-radius: 8px;
+  padding: 10px;
+  font-weight: 400;
+}
+.exam input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: #145bae;
+  cursor: pointer;
+}
+.exam fieldset label:has(:checked) {
+  background: #fff4e7;
+  border-color: #d48442;
+}
+.exam .ex-vm label:has(:checked) {
+  border-color: #14725c;
+  background: #eaf7f2;
+}
+.exam .ex-line {
+  padding: 10px 0;
+  border-top: 1px solid #d2e1ed;
+}
+.exam .ex-line p {
+  margin: 4px 0 0;
+}
+@media (max-width: 760px) {
+  .exam .ex-grid,
+  .exam .ex-stage {
+    grid-template-columns: 1fr;
+  }
+  .exam .ex-stage {
+    gap: 4px;
+  }
+  .exam .ex-top,
+  .exam .ex-meta {
+    font-size: 14px;
+  }
+  .exam .ex-grid section {
+    padding: 13px;
+  }
+  .exam button.ex-primary,
+  .exam button.ex-danger {
+    width: 100%;
+  }
+  .exam progress {
+    margin-bottom: 12px;
+  }
+  .exam pre,
+  .exam .ex-pick .ex-hash {
+    font-size: 14px;
+    padding: 11px;
+  }
+}

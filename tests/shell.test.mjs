@@ -177,3 +177,80 @@ test("İpuçları ve aygıtlar seçilen profile uyar, eski bekleyen paket işlem
   assert.match(run(s, "man chmod"), /okuma/);
   assert.match(run(s, "ls --help"), /gizli/);
 });
+
+test("Paket dosyası, sahibi ve dizin içeriği kurulumla birlikte değişir", () => {
+  const s = fresh();
+  assert.match(run(s, "pacman -Qo /usr/bin/pacman"), /owned by pacman /);
+  assert.match(run(s, "pacman -Ql tree"), /not found/);
+  assert.match(run(s, "pacman -Qo /usr/bin/tree"), /No package/);
+  run(s, "sudo pacman -S tree");
+  run(s, "y");
+  assert.match(run(s, "pacman -Ql tree"), /tree \/usr\/bin\/tree/);
+  assert.match(run(s, "pacman -Qo /usr/bin/tree"), /owned by tree /);
+  assert.match(run(s, "ls /usr/bin"), /tree/);
+  run(s, "sudo pacman -R tree");
+  run(s, "y");
+  assert.doesNotMatch(run(s, "ls /usr/bin"), /tree/);
+  assert.match(run(s, "pacman -Qo /usr/bin/tree"), /No package/);
+  assert.match(run(s, "pacman -Qo Belgeler/oku.txt"), /No package/);
+});
+
+test("Taşımada içerik ve izin korunur, silmek tek dosya ve açık onay gerektirir", () => {
+  const s = fresh();
+  save(s, "Korunur");
+  run(s, 'cp notum.txt "A B.txt"');
+  run(s, 'chmod 600 "A B.txt"');
+  assert.equal(run(s, 'mv "A B.txt" Belgeler/'), "");
+  assert.equal(run(s, 'cat "Belgeler/A B.txt"'), "Korunur");
+  assert.match(run(s, "ls -l Belgeler"), /-rw-------/);
+  assert.match(run(s, 'rm "Belgeler/A B.txt"'), /y\/N/);
+  run(s, "");
+  assert.equal(run(s, 'cat "Belgeler/A B.txt"'), "Korunur");
+  run(s, 'rm "Belgeler/A B.txt"');
+  run(s, "n");
+  assert.equal(run(s, 'mv "Belgeler/A B.txt" son.txt'), "");
+  for (const cmd of [
+    "rm notum.txt",
+    "rm Belgeler",
+    "rm son.txt notum.txt",
+    "rm -r Belgeler",
+    "rm /etc/fstab",
+    "rm *",
+    "rm son.txt/",
+    "rm son.txt/.",
+    "rm olmayan/../son.txt",
+    "mv son.txt notum.txt",
+    "mv notum.txt başka",
+    "mv son.txt /etc/deneme",
+    "mv Belgeler /tmp",
+    "rm ../ada/notum.txt",
+  ]) {
+    const old = structuredClone(s);
+    assert.ok(run(s, cmd), cmd);
+    assert.deepEqual(s, old, cmd);
+  }
+  run(s, "rm son.txt");
+  assert.ok(run(s, "ls"));
+  assert.ok(s.pending);
+  run(s, "y");
+  assert.ok(!Object.hasOwn(s.files, "son.txt"));
+  assert.ok(!Object.hasOwn(s.modes, "son.txt"));
+  assert.equal(s.files["notum.txt"], "Korunur");
+});
+
+test("less salt okunur, q ile çıkılır. Sistem örnekleri okunabilir", () => {
+  const s = fresh();
+  save(s, "A\nB");
+  run(s, "less notum.txt");
+  assert.deepEqual(s.pager, { path: "/home/ada/notum.txt", text: "A\nB" });
+  run(s, "mkdir kapalı");
+  assert.ok(!s.dirs.includes("kapalı"));
+  run(s, "q");
+  assert.equal(s.pager, null);
+  run(s, "chmod u-r notum.txt");
+  assert.match(run(s, "less notum.txt"), /Permission denied/);
+  assert.equal(s.pager, null);
+  assert.match(run(s, "ps aux"), /PID/);
+  assert.match(run(s, "top"), /CPU/);
+  assert.match(run(s, "free -h"), /available/);
+});
