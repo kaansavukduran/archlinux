@@ -1,3 +1,5 @@
+import { mountClinic } from "./clinic.mjs";
+import { mountDaily } from "./daily.mjs";
 import { version } from "./version.mjs";
 import { route } from "./setup.mjs";
 import { mountHardware } from "./hardware.mjs";
@@ -12,6 +14,16 @@ const tracks = {
     mountInstaller,
     "Archinstall 4.5 · Serbest prova",
     "Ağı denetle, diski işaretle, kullanıcı ve masaüstü seç. Menüde istediğin sırayla ilerle. F1 ile yardımı açabilirsin.",
+  ],
+  daily: [
+    mountDaily,
+    "Günlük kullanım",
+    "Oturum değiştir. Plasma, GNOME ve Xfce ile belgelerini düzenle, sıkıştır ve yedekten aç. Paket kaynağı seç ve ayarlarını geri al.",
+  ],
+  clinic: [
+    mountClinic,
+    "Sorunu bul ve çöz",
+    "Ağ, hizmetler, disk, yedek, güncelleme ve oturum sorunlarını çöz. Önce ipuçlarıyla çalış, sonra farklı bilgisayarda kendini dene.",
   ],
 };
 function record(s, id, value) {
@@ -30,6 +42,8 @@ function progress(s, id) {
       .filter(Boolean)
       .join(" · ");
   if (id === "installer") return n ? "✓ Prova tamamlandı" : "";
+  if (id === "daily" || id === "clinic")
+    return n + " / " + (id === "daily" ? 7 : 8) + " görev";
   return n ? n + " görev tamamlandı" : "";
 }
 export function showAcademy(s, save, render, desktop) {

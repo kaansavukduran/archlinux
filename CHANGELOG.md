@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 1.4 · Günlük kullanım ve sorun çözme
+
+Yedi günlük kullanım deneyi ve sekiz arıza alıştırması eklendi. İki oturum arasında geçerken notunu koru. Plasma, GNOME ve Xfce örneklerinde belgeyle çalış, arşivle ve yedeğini aç. Depo, AUR, Flatpak, günlük süzme ve ayarları dene. Bağlantı, ağ geçidi, DNS, hizmet, disk, yedek, bakım veya oturum sorununu çöz ve ikinci örnekte yardımsız tekrarla.
+
 ## 1.3 · Aynı dosyaya üç yoldan ulaş
 
 Terminal, Dosyalar ve Not Defteri aynı ev klasörünü ve dosya izinlerini kullanıyor. nano deneme.txt ile yaz, Ctrl+O ve Enter ile kaydet, Ctrl+X ile çık. Terminalde komutları keşfet, man ls ile kısa dersi aç ve ↑ ile son komutu çağır. Bu kabuk eğitim amaçlı sınırlı komutlar tanır. Yeni sanal kurulumda ders başarılarının listesi ve notlar kalır, eski sistemin paketleri ve açık işlemleri taşınmaz.

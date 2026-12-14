@@ -1,0 +1,292 @@
+.clinic {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: clamp(0.35rem, 2vw, 1.2rem);
+  box-sizing: border-box;
+  position: relative;
+  color: #142d4a;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.clinic .cl-sheet {
+  background: #fbfdff;
+  border-radius: 17px;
+  box-shadow: 0 16px 46px #06182f55;
+  border: 1px solid #c5d8ee;
+  overflow: hidden;
+  padding: 0 clamp(0.85rem, 3vw, 2rem) 1.25rem;
+}
+.clinic .cl-row,
+.clinic .cl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.clinic .cl-row {
+  justify-content: space-between;
+}
+.clinic h1,
+.clinic h2,
+.clinic p {
+  margin: 0.5rem 0;
+  line-height: 1.45;
+}
+.clinic h1 {
+  font-size: clamp(1.4rem, 3.4vw, 1.85rem);
+}
+.clinic h2 {
+  font-size: 1.13rem;
+}
+.clinic p {
+  color: #334f6e;
+}
+.clinic small {
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+.clinic progress {
+  display: block;
+  width: 100%;
+  height: 0.7rem;
+  accent-color: #0b7560;
+  margin: 0.45rem 0 1rem;
+}
+.clinic button,
+.clinic input,
+.clinic select,
+.clinic summary,
+.clinic a {
+  min-height: 44px;
+  font: inherit;
+  border-radius: 0.5rem;
+}
+.clinic button,
+.clinic a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.35;
+  max-width: 100%;
+  text-align: left;
+}
+.clinic button,
+.clinic select,
+.clinic input[type="text"] {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #97b3d2;
+  background: white;
+  color: #134e97;
+  font-weight: 600;
+}
+.clinic button:hover {
+  background: #dfedff;
+}
+.clinic button.cl-primary,
+.clinic li button {
+  background: #1259ac;
+  color: white;
+  border-color: #1259ac;
+}
+.clinic button.cl-primary:hover,
+.clinic li button:hover {
+  background: #0a427f;
+}
+.clinic a {
+  color: #104f97;
+  text-underline-offset: 3px;
+}
+.clinic .cl-top {
+  border-bottom: 1px solid #c8dbef;
+  padding: 0.65rem 0;
+}
+.clinic .cl-top button {
+  border: 0;
+  background: none;
+  padding: 0.3rem;
+}
+.clinic .cl-top button:hover {
+  text-decoration: underline;
+}
+.clinic .cl-safe {
+  font-size: 0.9rem;
+  color: #4a6078;
+  margin: 0.6rem 0 1rem;
+}
+.clinic ol {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+.clinic li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-top: 1px solid #c8dbef;
+  padding: 1rem 0;
+}
+.clinic li > div {
+  flex: 1 1 20rem;
+}
+.clinic li small {
+  color: #126855;
+  font-weight: 700;
+}
+.clinic li h2 {
+  margin: 0.12rem 0;
+}
+.clinic li p {
+  margin: 0;
+}
+.clinic .cl-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+  margin: 1rem 0;
+}
+.clinic .cl-instructions {
+  align-self: start;
+}
+.clinic .cl-task,
+.clinic .cl-success {
+  padding: 0.95rem;
+  border-radius: 0.6rem;
+  background: #eaf3ff;
+}
+.clinic .cl-success {
+  background: #dff6eb;
+  color: #095242;
+}
+.clinic .cl-task h2,
+.clinic .cl-success h2 {
+  margin-top: 0;
+}
+.clinic .cl-terminal {
+  border-radius: 0.6rem;
+  padding: 1rem;
+  background: #102337;
+  color: #e5f0fd;
+  margin-bottom: 0.85rem;
+}
+.clinic .cl-terminal small,
+.clinic .cl-terminal p,
+.clinic .cl-note {
+  color: #bbd1e7;
+}
+.clinic .cl-log {
+  font:
+    0.95rem/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  padding: 0.55rem 0 0;
+  white-space: pre-wrap;
+}
+.clinic .cl-log span {
+  display: block;
+  color: #84edcf;
+}
+.clinic .cl-log pre {
+  margin: 0.4rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.clinic .cl-prior {
+  margin: 0.5rem 0;
+  border-block: 1px solid #435e7a;
+}
+.clinic summary {
+  cursor: pointer;
+  padding: 0.6rem 0;
+  color: #b0dcff;
+}
+.clinic .cl-prior[open] {
+  padding-bottom: 0.7rem;
+}
+.clinic .cl-command {
+  display: block;
+  width: 100%;
+  font:
+    600 0.98rem/1.5 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  background: #e1efff;
+  overflow-wrap: anywhere;
+}
+.clinic form {
+  margin: 0.8rem 0 0;
+}
+.clinic form > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.clinic input[type="text"] {
+  min-width: 0;
+  flex: 1 1 13rem;
+  color: #153351;
+  font:
+    1rem/1.5 ui-monospace,
+    monospace;
+}
+.clinic form button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  justify-content: center;
+}
+.clinic fieldset {
+  border: 1px solid #a4bfdc;
+  padding: 0.7rem;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.clinic fieldset label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: start;
+  gap: 0.5rem;
+}
+.clinic input[type="checkbox"] {
+  width: 1.2rem;
+  accent-color: #145aa8;
+}
+.clinic .cl-error:not(:empty) {
+  color: #7d3400;
+  padding: 0.7rem;
+  background: #ffedd1;
+  border-radius: 0.5rem;
+}
+.clinic .cl-bottom {
+  border-top: 1px solid #c8dbef;
+  padding-top: 0.7rem;
+}
+.clinic :focus-visible {
+  outline: 3px solid #d37310;
+  outline-offset: 2px;
+}
+.clinic h1:focus,
+.clinic h2:focus {
+  outline: none;
+}
+@media (max-width: 740px) {
+  .clinic .cl-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+  .clinic .cl-task,
+  .clinic .cl-success,
+  .clinic .cl-terminal {
+    padding: 0.8rem;
+  }
+  .clinic .cl-log {
+    font-size: 0.9rem;
+  }
+  .clinic .cl-top button {
+    padding: 0.15rem;
+  }
+}

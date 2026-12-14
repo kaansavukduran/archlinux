@@ -1,0 +1,354 @@
+.dailylab {
+  width: min(100%, 930px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  background: #fcfdff;
+  color: #142d4b;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  isolation: isolate;
+}
+.dailylab .dyhead,
+.dailylab .dytitle,
+.dailylab .dypanel,
+.dailylab .dypath,
+.dailylab .dyrow,
+.dailylab .dyfold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dailylab .dyhead,
+.dailylab .dytitle,
+.dailylab .dypanel {
+  justify-content: space-between;
+}
+.dailylab .dyhead {
+  padding: 10px 24px;
+  color: white;
+  background: #102641;
+}
+.dailylab .dyinner {
+  padding: clamp(16px, 3vw, 30px);
+}
+.dailylab .dypath {
+  color: #315679;
+  font-size: 15px;
+  border-bottom: 1px solid #cedbea;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+.dailylab h1 {
+  font-size: clamp(23px, 2.4vw, 29px);
+  line-height: 1.22;
+  margin-bottom: 0.4em;
+}
+.dailylab h1:focus {
+  outline: none;
+}
+.dailylab h2 {
+  font-size: 20px;
+  margin: 12px 0 4px;
+  line-height: 1.3;
+}
+.dailylab p {
+  margin: 6px 0 12px;
+  color: #354d65;
+}
+.dailylab button {
+  font-size: 15px;
+  padding: 9px 13px;
+  min-height: 44px;
+  max-width: 100%;
+  line-height: 1.4;
+  border: 1px solid #9eb5ce;
+  background: white;
+  color: #1d416b;
+  text-align: left;
+}
+.dailylab button:hover {
+  background: #e4f2ff;
+}
+.dailylab button[aria-pressed="true"],
+.dailylab button.dyprimary {
+  background: #0f5ea9;
+  border-color: #0f5ea9;
+  color: white;
+}
+.dailylab button.dyprimary:hover {
+  background: #154376;
+}
+.dailylab .dyhead button,
+.dailylab .dypanel button {
+  color: #fff;
+  background: #ffffff18;
+  border-color: #ffffff77;
+}
+.dailylab .dyhead button:hover,
+.dailylab .dypanel button:hover {
+  background: #ffffff32;
+}
+.dailylab .dylist,
+.dailylab .dysplit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.dailylab .dylist button {
+  display: flex;
+  justify-content: start;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 19px;
+  border-radius: 10px;
+  min-height: 116px;
+}
+.dailylab .dylist b {
+  font-size: 18px;
+  color: #10519a;
+}
+.dailylab .dylist span {
+  font-weight: 400;
+  color: #384d69;
+}
+.dailylab .dynote,
+.dailylab #dyresult:not(:empty),
+.dailylab .dywon {
+  padding: 12px 14px;
+  border-radius: 6px;
+  border-left: 4px solid #2977b4;
+  color: #153e6a;
+  background: #e6f3ff;
+  margin: 14px 0;
+}
+.dailylab #dyresult:not(:empty) {
+  color: #744518;
+  background: #fff2dc;
+  border-color: #bf6c12;
+}
+.dailylab .dywon {
+  color: #065845;
+  background: #d9f7f1;
+  border-color: #00735c;
+}
+.dailylab small {
+  display: block;
+  font-size: 14px;
+  color: #304b6a;
+  margin: 7px 0;
+}
+.dailylab .dywork {
+  min-height: 260px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  background: linear-gradient(
+    130deg,
+    #1c6c89,
+    #185b8f 62%,
+    #e5a55a 62%,
+    #efcb98
+  );
+}
+.dailylab .dydaily-gnome {
+  background: linear-gradient(33deg, #2d4376, #324889 60%, #725395 61%);
+}
+.dailylab .dydaily-xfce {
+  background: linear-gradient(
+    160deg,
+    #38537d 40%,
+    #294d70 41%,
+    #2f577e 70%,
+    #112c4e 71%
+  );
+}
+.dailylab .dypanel {
+  padding: 6px 12px;
+  background: #102338;
+}
+.dailylab .dydaily-gnome .dypanel {
+  background: #121417;
+}
+.dailylab .dydaily-xfce .dypanel {
+  background: #26394b;
+}
+.dailylab .dyempty {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  color: white;
+  font-size: 25px;
+  font-weight: 600;
+  text-shadow: 0 2px 4px #0009;
+}
+.dailylab .dyempty small {
+  color: white;
+}
+.dailylab .dybox {
+  margin: 12px 0;
+  background: white;
+  border: 1px solid #b1c6d9;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.dailylab .dywork .dybox {
+  margin: 15px;
+  box-shadow: 0 4px 14px #131e3577;
+}
+.dailylab .dytitle {
+  padding: 6px 14px;
+  background: #e2edf9;
+  border-bottom: 1px solid #c4d6e8;
+}
+.dailylab .dybody {
+  padding: 14px;
+}
+.dailylab .dybody button,
+.dailylab .dysplit button {
+  margin: 3px;
+}
+.dailylab .dybody button {
+  max-width: calc(100% - 6px);
+}
+.dailylab .dyurl {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  font-size: 14px;
+}
+.dailylab .dyfiles {
+  min-height: 80px;
+  margin: 9px 0;
+  padding: 10px 0;
+  border-top: 1px solid #d2e0ec;
+  border-bottom: 1px solid #d2e0ec;
+}
+.dailylab .dypaper {
+  margin: auto auto 12px;
+  background: #f9f8f1;
+  padding: 20px;
+  max-width: 380px;
+  border: 1px solid #dbd8cd;
+  text-align: center;
+}
+.dailylab label {
+  display: block;
+  margin: 12px 0 7px;
+  color: #314a6b;
+  font-weight: 600;
+}
+.dailylab input {
+  display: block;
+  width: 100%;
+  border: 1px solid #7a93ad;
+  border-radius: 6px;
+  min-height: 44px;
+  margin: 6px 0;
+  font-weight: 400;
+  padding: 10px;
+  background: white;
+}
+.dailylab pre,
+.dailylab .dyexample button,
+.dailylab input[data-draft="draftCmd"] {
+  font-family: ui-monospace, monospace;
+}
+.dailylab pre {
+  color: #e5f1ff;
+  background: #12273d;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.dailylab .dyexample button {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: #123558;
+  background: #eaf4ff;
+}
+.dailylab .dydevice {
+  color: #17334e;
+  background: #eef4fc;
+  border: 1px solid #becfdf;
+  padding: 18px;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+.dailylab .dydevice.dark-mode {
+  background: #142e49;
+  color: white;
+}
+.dailylab summary {
+  padding: 12px 0;
+  min-height: 44px;
+}
+.dailylab .dybody:focus,
+.dailylab .dywon:focus,
+.dailylab #dyresult:focus,
+.dailylab pre:focus {
+  outline: 2px solid #2771a2;
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  .dailylab .dyinner {
+    padding: 14px;
+  }
+  .dailylab .dyhead {
+    padding: 8px 12px;
+  }
+  .dailylab .dylist,
+  .dailylab .dysplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dailylab .dylist button {
+    min-height: 90px;
+    gap: 5px;
+    padding: 12px;
+  }
+  .dailylab button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .dailylab .dywork .dybox {
+    margin: 8px;
+  }
+  .dailylab .dybody {
+    padding: 9px;
+  }
+  .dailylab .dytitle,
+  .dailylab .dypanel {
+    padding: 5px 8px;
+  }
+  .dailylab .dyfold {
+    gap: 4px;
+  }
+  .dailylab pre {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .dailylab .dybody button {
+    margin: 3px 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .dailylab .dybody button {
+    width: 100%;
+    max-width: 100%;
+    margin: 3px 0;
+  }
+  .dailylab .dyhead strong {
+    font-size: 14px;
+  }
+}

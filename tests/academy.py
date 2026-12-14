@@ -37,6 +37,16 @@ with sync_playwright() as p:
   fits()
   click('[data-ai=exit]')
   fits()
+  for dest,attr,choice in [("daily","daily","open-daily-session"),("clinic","lab","clinic-wifi")]:
+   lab(dest)
+   fits()
+   shot(dest)
+   click(f'[data-{attr}="{choice}"]')
+   page.reload()
+   fits()
+   shot(dest+'detail')
+   click(f'[data-{attr}=exit]')
+   fits()
   lab("return")
   assert 'Adım 2' in page.inner_text('.counter')
   assert not errors,errors

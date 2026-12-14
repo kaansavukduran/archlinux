@@ -148,7 +148,7 @@ function guide() {
     "</p>" +
     (ok
       ? done() === lessons.length
-        ? prime("Tüm dersleri bitirdin ✓", "open:list")
+        ? prime("Günlük kullanıma geç →", "lab:map")
         : prime("Sonraki ders →", "next")
       : prime(l.action + " →", "open:" + l.app)) +
     "</div>" +
@@ -391,7 +391,8 @@ function settings() {
     "</div><p>" +
     desktops[desktopPreview] +
     "</p>" +
-    prime("Düzeni uygula", "apply")
+    prime("Düzeni uygula", "apply") +
+    btn("Gerçekte oturum nasıl değiştirilir?", "lab:daily")
   );
 }
 function care() {
@@ -401,7 +402,8 @@ function care() {
       "Örnek duyuru • Bu güncelleme için ek işlem gerekmiyor.\nBilgisayarın • Yedek kopya açıldı. Diskte yeterli boş alan var.",
     ) +
     "<p><code>sudo</code> yönetici izni ister. <code>pacman</code> programları kurup güncelleyen araçtır. <code>-Syu</code> ile güncel listeyi alır ve birlikte çalışan parçaları bir arada güncellersin.</p>" +
-    prime("Kontrol ettim, terminali aç", "review")
+    prime("Kontrol ettim, terminali aç", "review") +
+    btn("Bir sorun olursa ne yaparım?", "lab:clinic")
   );
 }
 const tips = [
