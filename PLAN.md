@@ -19,6 +19,8 @@ Bu belge hedefin tamamını tarif eder. [README](README.md) o anda denenebilen k
 | Görsel dil | Özgün manzara, belirgin uygulama simgeleri, sade pencere yüzeyleri, sistem yazısı ve komutlarda eş aralıklı yazı. | Resmî dağıtım kimliğini taklit etme |
 | Güven | Tarayıcı simülasyonu açıkça adlandırılır. Gerçek disk, parola, kimlik ve cihaz izni istenmez. | Tarayıcının her donanımı doğru algıladığı varsayımı |
 
+**Kurulumda anlama kontrolü.** Öğrenci güç düğmesi, UEFI ve USB sırasını görür. İlk komutunu çalıştırmadan önce terminalin ne yaptığını öğrenir. Açılış, bağlantı, saat ve disk çıktısı bir sonraki adıma geçmeden yorumlanır. Yanlış seçimde ilgili satır açıklanır. Kendi aygıtındaki bilgilerin örnekten farklı olabileceği hatırlatılır. Teknik belgelere girmeden ders tamamlanabilir.
+
 **Örnek ders.** “Bir arkadaşın sana bir not bıraktı. Bilgisayar kapanınca kaybolmasın.” Öğrenci bir not yazar. Kayıttan önce ve sonra bellekte ve diskte kalanları karşılaştırır. Dosyalar'da bulur, terminalde okur. Bir sonraki denemede adı ve konumu değişir. “Kaydet”e basmış olmak tek başına yeterli sayılmaz. Kontrol, doğru yerde doğru içeriğin yeniden açılmasıdır. Boş notta neden kaydedilmediğini açıkla, yazdığını koru.
 
 **Her dersin sözleşmesi.** Ön koşul, tek beceri, görünen başlangıç durumu, örnek, serbest giriş, beklenen sistem değişikliği, en az bir yaygın hata, üç kademeli yardım (nereye bak, neyi karşılaştır, örnek çözüm), güvenli sıfırlama, farklı örnekle bağımsız tekrar, kaynak ve doğrulama tarihi. Yardımlı çözüm “birlikte yaptım” olarak ayrılır. Başarı hızla ölçülmez. Üst üste giriş zorunluluğu yok.

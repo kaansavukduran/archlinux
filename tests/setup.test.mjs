@@ -1,12 +1,21 @@
+import { readings } from "../site/teaching.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fresh, save } from "../site/model.mjs";
 import { start, route, choose, back, applySetup } from "../site/setup.mjs";
 function advance(flow, to, answers = {}) {
-  for (let n = 0; n < 70; n++) {
+  for (let n = 0; n < 90; n++) {
     const item = route(flow)[flow.index];
     if (item?.id === to || (!item && to === "done")) return;
     assert.ok(item);
+    if (flow.reading) {
+      const options = readings[item.id].options;
+      assert.equal(
+        choose(flow, options?.find((o) => !o[2])[0] ?? "continue"),
+        "",
+      );
+      continue;
+    }
     const value =
       answers[item.id] ?? item.command ?? item.options.find((x) => !x[2])[0];
     assert.equal(choose(flow, value), "", item.id);

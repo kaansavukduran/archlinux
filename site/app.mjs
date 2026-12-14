@@ -370,11 +370,11 @@ function settings() {
 }
 function care() {
   return (
-    '<h1>Güncellemeden önce</h1><p>Arch, paketleri sürekli yeniler. Gerçek sistemde önce <a href="https://archlinux.org/news/" target="_blank" rel="noopener">Arch haberlerini</a> kontrol et. Bu alıştırmanın örnek durumunu incele.</p>' +
+    '<h1>Güncellemeden önce</h1><p>Bazen güncellemeden önce bir ayar değiştirmen gerekir. Arch ekibi bunu <a href="https://archlinux.org/news/" target="_blank" rel="noopener">haberler sayfasında</a> duyurur. “Manual intervention” başlıkta geçiyorsa kendin yapman gereken bir iş var. Bu provanın duyurusunu aşağıda okuyabilirsin.</p>' +
     notice(
-      "Örnek sistem • Yedek doğrulandı. 18 GiB boş alan var. Özel işlem gerektiren duyuru yok.",
+      "Örnek duyuru • Bu güncelleme için ek işlem gerekmiyor.\nBilgisayarın • Yedek kopya açıldı. Diskte yeterli boş alan var.",
     ) +
-    "<p>Sadece paket listesini yenilemek uyumsuzluğa yol açabilir. Tam yükseltme için <code>sudo pacman -Syu</code> kullan.</p>" +
+    "<p><code>sudo</code> yönetici izni ister. <code>pacman</code> programları kurup güncelleyen araçtır. <code>-Syu</code> ile güncel listeyi alır ve birlikte çalışan parçaları bir arada güncellersin.</p>" +
     prime("Kontrol ettim, terminali aç", "review")
   );
 }
@@ -418,11 +418,11 @@ function term() {
     esc(cmd) +
     '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Komut"><button>Çalıştır</button></form></div><div id="explain">' +
     (s.pending
-      ? "İşlem özetini oku. y kabul eder, n vazgeçer."
+      ? "Bilgisayar “[Y/n]” ile devam edeyim mi diye soruyor. y (yes) onaylar, n (no) iptal eder."
       : explain[cmd.trim()] ||
         (s.step === 8 && !hint
           ? "Komutunu yaz ve Çalıştır’a bas."
-          : "Bir komut seç veya kendin yaz. Ardından Çalıştır’a bas.")) +
+          : "Aşağıdaki bir komuta dokununca burada ne işe yaradığını okuyabilirsin. Sonra Çalıştır’a bas.")) +
     '</div><div class="chips">' +
     (s.pending
       ? btn("Onayla (y)", "reply:y") + btn("İptal (n)", "reply:n")

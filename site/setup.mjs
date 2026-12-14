@@ -1,3 +1,4 @@
+import { readings } from "./teaching.mjs";
 export const start = () => ({ index: 0, answers: {} });
 export const phases = [
   "Hazırlık",
@@ -46,7 +47,7 @@ export function route(flow) {
   step(
     "os",
     "Şu anda hangi işletim sistemini kullanıyorsun?",
-    "Kurulum USB’sini hazırlayacağın bilgisayarı seç. Seçimine göre doğru aracı kullanıp USB’den Arch Linux kuracaksın.",
+    "Bilgisayarındaki programları çalıştıran ana yazılıma işletim sistemi denir. Arch Linux da bunlardan biri. Önce onu taşıyacak USB belleği hazırlayalım. Emin değilsen Windows ile prova yapabilirsin.",
     "Arch Atölyesi",
     Object.entries(osNames),
   );
@@ -54,23 +55,23 @@ export function route(flow) {
     "hardware",
     "Arch’ı hangi bilgisayara kuracaksın?",
     mac
-      ? "Mac’te başka bir bilgisayar için USB hazırlayabilirsin. Standart Arch ISO’su Apple Silicon işlemcili Mac’te doğrudan açılmaz."
-      : "Bu provada kurulum hedefi 64 bit bir bilgisayar. UEFI, bilgisayarı açıp sistemi başlatan yazılım. Boş bir diske kurulum yapacağız.",
-    "Örnek hedef • UEFI / 8 GB RAM",
+      ? "Mac’i USB hazırlamak için kullanacağız. Arch’ı başka bir bilgisayara kuracağız. Standart sürüm Apple Silicon işlemcili Mac’te doğrudan açılmaz. Prova için Intel veya AMD seç."
+      : "Arch, Windows gibi bir işletim sistemi. Birazdan bir USB bellekle boş bilgisayarı çalıştıracağız. Bu örnekte iki bilgisayardan birini seç. Emin değilsen Intel ile başlayabilirsin.",
+    "Örnek bilgisayarlar • 8 GB bellek",
     [
       ["intel", "Intel x86-64 • Dahili grafik"],
       ["amd", "AMD x86-64 • Radeon grafik"],
       [
         "other",
         "ARM, 32 bit veya bilmiyorum",
-        "Standart ISO için x86-64 gerekir. Emin değilsen gerçek kuruluma geçme. Prova için örnek Intel veya AMD bilgisayarı seç.",
+        "Bu Arch sürümü x86-64 türünde bir işlemci ister. Emin değilsen gerçek kuruluma geçme. Prova için örnek Intel veya AMD bilgisayarı seç.",
       ],
     ],
   );
   step(
     "backup",
     "Önce verilerini koru",
-    "Örnek bilgisayarda iki disk var. Fotoğrafların olduğu 512 GB diske dokunmayacağız. Gerçek cihazda yedeği başka bir ortamdan açıp doğrula. Windows şifreliyse kurtarma anahtarını da güvenli bir yerde tut.",
+    "Bilgisayarda iki disk var. Fotoğraflar 512 GB diskte, 128 GB disk ise boş. Arch’ı boş olana kuracağız. Yanlışlıkla silinen fotoğrafları geri getirebilmek için önce başka yerdeki kopyayı açıp kontrol et.",
     "Yedek kontrolü",
     [
       ["checked", "Yedek kopyayı aç ve doğrula"],
@@ -84,7 +85,7 @@ export function route(flow) {
   step(
     "download",
     "Arch Linux sitesine git",
-    "ISO, bilgisayarı başlatabilen bir disk kalıbıdır. Resmî indirme sayfasında HTTP Direct Downloads bölümünü bul ve bir indirme sunucusu seç. Bu tarayıcı provasında gerçek indirme yapılmaz.",
+    "Boş bilgisayarı çalıştırmak için Arch’ın kurulum dosyasını alacağız. Bu dosyaya ISO denir. Aşağıdaki örnek sayfada doğrudan indirme anlamına gelen HTTP Direct Downloads satırını seç. Başka bir siteye geçmene gerek yok.",
     "archlinux.org/download/",
     [
       ["mirror", "HTTP Direct Downloads → Bir sunucu seç"],
@@ -99,7 +100,7 @@ export function route(flow) {
   step(
     "iso",
     "Kurulum kalıbını indir",
-    "YYYY.MM.DD yerine sürüm tarihi gelir. Sonu .iso ile biten x86_64 dosyasını seç. Yanındaki .sig dosyası imza doğrulamasında kullanılır.",
+    "Dosya adlarının en sonuna bak. Bilgisayarı başlatacak olanın sonu .iso ile biter. YYYY.MM.DD yerine gerçek sitede yıl, ay ve gün görürsün.",
     "Index of /archlinux/iso/latest/",
     [
       [
@@ -123,8 +124,7 @@ export function route(flow) {
   step(
     "verify",
     "İndirme sağlam mı?",
-    (win ? "PowerShell" : "Terminal") +
-      " içinde indirilen dosyanın bulunduğu klasörde bu komutu gerçek dosya adıyla çalıştırırsın. Resmî sayfadaki SHA256 ile tüm karakterleri karşılaştır. Burada örnekler kısaltıldı. Dosyanın kaynağını ayrıca PGP imzasıyla doğrula.",
+    "İndirirken tek bir parça bile değişirse dosyanın kontrol kodu değişir. Burada iki kısa örnek var. Resmî değerle harfi harfine aynı olanı bul. Gerçekte 64 karakterin hepsini karşılaştırırsın.",
     "SHA256 • Örnek karşılaştırma",
     [
       [
@@ -134,14 +134,14 @@ export function route(flow) {
       ],
       ["match", "89f1…64b0"],
     ],
-    { sample: hash + "\nResmî değer   89f1…64b0" },
+    { sample: "Resmî değer   89f1…64b0", hash },
   );
   group = 1;
   if (win) {
     step(
       "tool",
       "Rufus’u aç",
-      "Örnek Windows bilgisayarımız 64 bit. rufus.ie adresinde İndir bölümüne gir. Taşınabilir sürümü açmak yeterli, kurulum sihirbazı yok. Dosyanın yayıncısını kontrol et.",
+      "ISO’yu bir fotoğraf gibi USB’ye kopyalarsan bilgisayar onu nasıl başlatacağını bilemez. Rufus bu dosyayı açılışa uygun biçimde yazar. Örnek bilgisayar için Windows x64 satırını seç.",
       "rufus.ie • İndir",
       [
         ["portable", "Windows x64 • Taşınabilir .exe"],
@@ -230,7 +230,7 @@ export function route(flow) {
     step(
       "layout",
       "UEFI için ayarları seç",
-      "Bu örnekte hedef modern bir UEFI bilgisayar. Bölüm düzeninde GPT seç. Kalıcı alanı sıfırda, diğer biçim seçeneklerini varsayılanda bırak. BAŞLAT’a basınca yazma kipi sorulabilir.",
+      "Bilgisayarı açınca önce UEFI adlı program çalışır. Sistemi nereden başlatacağını o bulur. GPT ise diskteki alanların yerini gösteren haritadır. Bu bilgisayar için GPT ve UEFI yazan satırı seç.",
       "Rufus • Sürücü özellikleri",
       [
         ["gpt", "GPT • UEFI (CSM yok) → BAŞLAT"],
@@ -248,7 +248,7 @@ export function route(flow) {
     step(
       "mode",
       "Yazma kipini belirle",
-      "ISOHybrid sorusu çıkarsa bu provada DD seç. Kalıp USB’ye olduğu gibi yazılır, kalıbın kendi bölüm düzeni kullanılır. Varsayılan ISO modu da çalışabilir. USB açılmazsa ArchWiki DD ile yeniden yazmayı önerir.",
+      "ISOHybrid sorusu çıkarsa bu provada DD seç. Kalıp USB’ye olduğu gibi yazılır, kalıbın kendi bölüm düzeni kullanılır. Varsayılan ISO modu da çalışabilir. Örneğin USB açılmazsa DD ile yeniden yazmayı deneyebilirsin.",
       "Rufus • ISOHybrid",
       [
         ["dd", "DD Yansıması modunda Yaz"],
@@ -298,14 +298,14 @@ export function route(flow) {
   step(
     "power",
     "USB’yi hedef bilgisayara tak",
-    "Hedef bilgisayar kapalıyken belleği tak. Bu örnekte UEFI hazır ve Secure Boot kapalı. Resmî kurulum ortamı Secure Boot ile açılmaz. Gerçekte firmware ayarlarını değiştirmeden önce yedek ve kurtarma anahtarını kontrol et.",
+    "Hazırladığımız bellek şimdi Arch’ı taşıyor. Kapalı bilgisayara takıp açacağız. İlk çalışan program UEFI, nereden başlayacağını arayacak. Bu örnekte güvenli açılış ayarı hazır. Kendi cihazında ayar değiştirme.",
     "Hedef PC • " + (a.hardware === "amd" ? "AMD" : "Intel") + " x86-64",
     [["on", "USB’yi tak ve güç düğmesine bas"]],
   );
   step(
     "key",
     "Açılış menüsünü aç",
-    "Açılışta bu bilgisayarın gösterdiği Boot Menu tuşuna bas. Üreticiye göre F12, F11, Esc veya başka bir tuş olabilir.",
+    "Boot Menu “açılış menüsü” demek. Bilgisayarı bu sefer USB’den açmak için kullanacağız. Örnek ekranda “Press F12” yazıyor. Burada F12 satırına dokunabilirsin. Başka bilgisayarlarda tuş değişebilir.",
     "POST • Press F12 for Boot Menu",
     [
       [
@@ -319,7 +319,7 @@ export function route(flow) {
   step(
     "boot",
     "USB’den başlat",
-    "Hangi aygıttan açılacağını seçiyorsun. UEFI ile başlayan ATOLYE satırını seçip Enter’a bas.",
+    "UEFI, bilgisayarın içindeki açılış programı. Şimdi “Nereden başlayayım?” diye soruyor. Arch için ayırdığımız disk boş, kurulum dosyalarıysa ATOLYE adlı bellekte. Listede adını ve 16 GB bilgisini bul.",
     "Boot Menu",
     [
       [
@@ -334,7 +334,7 @@ export function route(flow) {
   step(
     "medium",
     "Kurulum ortamına gir",
-    "İlk satır USB’deki geçici Linux sistemini başlatır. Henüz iç diske bir şey yazılmaz.",
+    "Install medium, “kurulum ortamı” demek. İlk satır, USB’nin içindeki Linux’u geçici olarak çalıştırır. Bilgisayara Arch kurabilmek için önce bu geçici sistemi açıyoruz.",
     "Arch Linux • UEFI",
     [
       ["live", "Arch Linux install medium (x86_64, UEFI)"],
@@ -354,14 +354,14 @@ export function route(flow) {
   command(
     "uefi",
     "İlk terminalin açıldı",
-    "root@archiso, USB’de yönetici olarak çalıştığını gösterir. # işaretini yazma. Komutu kendin yaz veya örneğe dokunup Enter’a bas. Çıktı 64 ise 64 bit UEFI ile açıldın.",
+    "Siyah pencereye terminal denir. Buraya yazdığın isteğe komut diyoruz. UEFI, bilgisayarı başlatan programdı. Şimdi hangi biçimde açıldığını soracağız. cat ile başlayan komut yalnızca bilgi okur.",
     "cat /sys/firmware/efi/fw_platform_size",
     "64",
   );
   step(
     "network",
     "İnternete nasıl bağlanacaksın?",
-    "Kurucu paketleri internetten alır. Kablo kullanıyorsan genellikle bağlantı otomatik kurulur. Kablosuz bağlantı için iwctl aracını deneyebilirsin.",
+    "USB bilgisayarı açtı ama kuracağımız programların hepsi içinde yok. Kalanları indirmek için internete bağlanalım. Kabloyu seçebilir veya Wi-Fi ile kablosuz bağlanmayı deneyebilirsin.",
     "archiso • Network",
     [
       ["wired", "Ethernet kablosunu tak"],
@@ -381,35 +381,35 @@ export function route(flow) {
     wi(
       "device",
       "Kablosuz aygıtı bul",
-      "Aygıt adı bilgisayara göre değişir. Burada wlan0 kullanacağız.",
+      "Bilgisayarın içinde Wi-Fi sinyallerini alan bir parça var. Ağ aracı ona hangi adı vermiş? device list ile bağlı parçaların adlarını görelim.",
       "device list",
       "Name       Powered\nwlan0      on",
     );
     wi(
       "scan",
       "Yakındaki ağları tara",
-      "Tarama bitince yeni satır gelir.",
+      "Bir önceki satırda bulduğumuz wlan0 adlı parçadan çevredeki ağları aramasını isteyelim. Komutun sonundaki scan, “tara” demek.",
       "station wlan0 scan",
       "",
     );
     wi(
       "networks",
       "Ağ listesini gör",
-      "Atolye adlı deneme ağını bul.",
+      "Tarama bitti. Şimdi get-networks ile bulunan ağların adlarını ekrana yazdıralım. Evde bu listede kendi modeminin adını arardın.",
       "station wlan0 get-networks",
       "Atolye      psk     ****",
     );
     wi(
       "connect",
       "Atolye ağına katıl",
-      "Gerçekte parola sorulursa kendi cihazında girersin. Burada deneme parolası otomatik sağlanır.",
+      "connect, “bağlan” demek. Komutun sonuna listede gördüğümüz ağın adını yazıyoruz. Bu provada parola hazır. Kendi parolanı yazma.",
       "station wlan0 connect Atolye",
       "Connected",
     );
     wi(
       "exit",
       "Terminale dön",
-      "Bağlantı açık kalır.",
+      "Şu an komutları ağ aracı okuyor. exit ile onu kapatalım ki sıradaki sorumuzu Linux’a sorabilelim. Wi-Fi bağlantın açık kalacak.",
       "exit",
       "root@archiso ~ #",
     );
@@ -417,28 +417,28 @@ export function route(flow) {
   command(
     "ping",
     "Bağlantıyı sına",
-    "ping, sunucudan yanıt ister. -c 3 ile üç kez dener. Yanıt gelmezse bağlantıyı ve ad çözümlemeyi kontrol et.",
+    "Bir ağa bağlanmak internete çıkabildiğin anlamına gelmez. ping komutuyla Arch’ın bilgisayarına üç kısa mesaj göndereceğiz. Bakalım kaçına cevap gelecek.",
     "ping -c 3 archlinux.org",
     "3 packets transmitted, 3 received, 0% packet loss",
   );
   command(
     "time",
     "Saati kontrol et",
-    "Paket imzalarının denetlenmesi için sistem saati doğru olmalı. Eşitleme tamamlanınca “yes” görünür.",
+    "Bilgisayar tarihi yanlışsa indirdiğin dosyaları henüz geçerli değil veya süresi dolmuş sanabilir. timedatectl ile saatin internetten ayarlanıp ayarlanmadığını okuyacağız.",
     "timedatectl",
     "System clock synchronized: yes\nNTP service: active",
   );
   command(
     "lsblk",
-    "Diskleri önceden tanı",
-    "lsblk, diskleri ve boyutlarını listeler. Kurulum için 128 GB boş diski arıyoruz. Gerçekte model, boyut ve içerik birlikte kontrol edilir.",
+    "Diskleri nasıl ayırt ederiz?",
+    "Fotoğrafların olduğu diske yanlışlıkla yazmayalım. lsblk, bilgisayara bağlı diskleri ve USB bellekleri gösterir. Hiçbir şeyi değiştirmez. Komutu çalıştırınca çıkan listeyi birlikte okuyacağız.",
     "lsblk -o NAME,SIZE,MODEL",
-    "sda       512G  ARSIV\nsdb        16G  ATOLYE USB\nnvme0n1   128G  BOS-SSD",
+    "NAME      SIZE  MODEL\nsda       512G  ARSIV\nsdb        16G  ATOLYE USB\nnvme0n1   128G  BOS-SSD",
   );
   command(
     "archinstall",
     "Kurulum menüsünü aç",
-    "Arch’ın rehberli kurulum aracını aç. Seçenekler sürüme göre değişebilir. Burada Archinstall 4.5’in menü sırasını izliyoruz.",
+    "archinstall, USB’nin içinde hazır gelen kurulum programının adı. Adını aşağıdaki koyu renkli pencereye yazıp çalıştırınca bir seçenek listesi açılır. Bu listeye menü denir. Programı açmak diski silmez.",
     "archinstall",
     "",
   );
@@ -448,14 +448,14 @@ export function route(flow) {
   menu(
     "language",
     "Menü dilini belirle",
-    "Kurucunun diliyle kurulan sistemin dili ayrı ayarlardır. İngilizce menü adlarını eşleştirmek için burada English kullanacağız. Gerçek menüde oklarla gezip Enter ile açar, çoklu seçimlerde boşlukla işaretlersin.",
+    "Kurulum programı açıldı. Her satır ayrı bir ayarı açıyor. İlk satır kurulum sorularının dilini belirler. English, İngilizce demek. Prova ekranında her satırın altına Türkçesini de yazdık.",
     "Archinstall language",
     [["en", "English • Menü dili"]],
   );
   menu(
     "locale",
     "Türkçe ayarlarını seç",
-    "Keyboard layout tuş düzenini, Locale language tarih ve dil biçimini, UTF-8 ise Türkçe karakterlerin gösterimini belirler.",
+    "Sistemin Türkçe harfleri ve tarihleri nasıl göstereceğini seçiyoruz. Türkçe Q klavye için trq ile başlayan satırı seç. UTF-8, ş ve ğ gibi harfleri saklama biçimidir.",
     "Locales",
     [
       ["tr", "trq • tr_TR.UTF-8 • UTF-8"],
@@ -465,7 +465,7 @@ export function route(flow) {
   menu(
     "mirror",
     "Paket kaynağını seç",
-    "Aynalar aynı paketleri sunan indirme sunucularıdır. Çalışan varsayılan listeyi koruyabilir veya yakındaki bir bölgeyi seçebilirsin.",
+    "Programları kurmaya hazır dosya grupları halinde indiririz. Bunlara paket denir. Paketleri gönderen bilgisayarlar aynı dosyaların kopyasını tutar. Bu yüzden onlara “ayna” denir. İlk denemede hazır listeyi koruyabilirsin.",
     "Mirrors and repositories",
     [
       ["default", "Varsayılan aynaları koru"],
@@ -475,7 +475,7 @@ export function route(flow) {
   menu(
     "partition",
     "Diski nasıl hazırlayacaksın?",
-    "Bu yol bir diskin tamamını kullanır. Sadece boş ve silinebilir bir disk için otomatik düzeni seç. Windows’u aynı diskte korumak istiyorsan bu yolu gerçek bilgisayarında uygulama.",
+    "Diski, açılış dosyaları ve sistem için ayrı alanlara böleceğiz. Her alana bölüm denir. İlk seçenek bunu otomatik yapar ve tüm diski kullanır. Windows veya fotoğrafların aynı diskteyse bu yöntemi uygulama.",
     "Disk configuration › Partitioning",
     [
       ["auto", "Use a best-effort default partition layout"],
@@ -489,7 +489,7 @@ export function route(flow) {
   menu(
     "disk",
     "Boş diski seç",
-    "Bu kez USB’ye yazmıyoruz. lsblk çıktısındaki BOS-SSD modelini ve 128 GB kapasiteyi eşleştir. Gerçek bilgisayarda adlar farklı olabilir.",
+    "USB yalnızca kurulumu başlattı. Şimdi Arch’ın kalacağı iç diski seçiyoruz. Listede birlikte bulduğumuz nvme0n1 burada /dev/nvme0n1 olarak görünüyor. Modeli ve boyutu da kontrol et.",
     "Select disks for the installation",
     [
       [
@@ -532,7 +532,7 @@ export function route(flow) {
   menu(
     "swap",
     "Bellek dolarsa ne olsun?",
-    "zram, belleğin bir kısmını sıkıştırarak ek alan sağlar. Bu örnekte etkinleştir. Hazırda bekletme için ayrıca plan gerekir.",
+    "Açık uygulamalar RAM denen geçici alanı kullanır. Çok uygulama açarsan burası dolabilir. zram, az kullanılan verileri sıkıştırıp yer açmaya yardım eder. Örnekte Yes ile açabilirsin.",
     "Swap",
     [
       ["yes", "Swap on zram → Yes"],
@@ -542,7 +542,7 @@ export function route(flow) {
   menu(
     "loader",
     "Açılış programını seç",
-    "Önyükleyici, bilgisayar açıldığında Linux çekirdeğini yükler. Bu UEFI örneğinde systemd-boot kullanacağız.",
+    "USB’yi çıkardığımızda Arch nasıl başlayacak? UEFI, iç diskteki küçük bir açılış programını çalıştıracak. Linux’u başlatan bu programa önyükleyici denir. Burada systemd-boot kullanacağız.",
     "Bootloader",
     [
       ["systemd", "Systemd-boot"],
@@ -556,7 +556,7 @@ export function route(flow) {
   menu(
     "kernel",
     "Linux çekirdeğini seç",
-    "Çekirdek, donanımla programlar arasındaki temel katmandır. İlk kurulumda standart linux paketini seç. Ek aygıt yazılımı gerektirmeyen bu örnekte Additional firmware varsayılanlarını koru.",
+    "Bir uygulama “dosyamı kaydet” dediğinde diske erişimi çekirdek yönetir. Arch’ın kullandığı çekirdeğin adı Linux. Burada standart linux seçeneğini kullanacağız.",
     "Kernels",
     [
       ["linux", "linux • Standart çekirdek"],
@@ -591,7 +591,7 @@ export function route(flow) {
   menu(
     "sudo",
     "Yönetici iznini ayarla",
-    "sudo ile gerekli olduğunda yönetici yetkisi alabilirsin. Bu provada ayrı root parolası ayarlamadığımız için ada hesabına sudo yetkisi ver.",
+    "Yeni program kurmak gibi işler için özel izin gerekir. Bu izne yönetici yetkisi denir. “Yes” seçince ada, sudo komutuyla bu izni alabilecek. Diğer işlerini normal kullanıcı olarak yapacak.",
     'Should "ada" be a superuser (sudo)?',
     [
       ["yes", "Yes → Confirm and exit"],
@@ -605,7 +605,7 @@ export function route(flow) {
   menu(
     "profile",
     "Grafik arayüzü ekle",
-    "Arch kendiliğinden bir masaüstü seçmez. Pencereler ve uygulama menüsü istiyorsan Profile bölümünde Type satırını açıp Desktop seç.",
+    "Şu ana kadar yazıyla çalıştık. Pencereleri ve uygulama simgelerini de istiyoruz. Bunları birlikte kuran hazır seçime profil denir. Type, profil türünü sorar. Desktop masaüstü demektir.",
     "Profile › Type",
     [
       [
@@ -639,7 +639,7 @@ export function route(flow) {
     "Görüntü sürücüsünü seç",
     "Örnekte " +
       (a.hardware === "amd" ? "AMD Radeon" : "Intel dahili grafik") +
-      " var. Açık kaynaklı sürücüleri kullan. Gerçekte NVIDIA veya hibrit kart için tam modeli kontrol et.",
+      " var. Sürücü, Linux’un bu parçaya görüntü çizdirmesini sağlar. Bu kart için All open-source seçeneği uygun. Başka bir bilgisayarda önce kartın modelini öğren.",
     "Profile › Graphics driver",
     [
       ["open", "All open-source"],
@@ -715,7 +715,7 @@ export function route(flow) {
   menu(
     "confirm",
     "Son kez diski doğrula",
-    "Gerçek kurulumda onaydan sonra hedef disk silinebilir. Sadece BOS-SSD adlı boş sanal diski onayla. Yanlışsa Geri ile düzelt.",
+    "WIPE silinecek, KEEP korunacak demek. Fotoğrafların olduğu ARSIV’in yanında KEEP yazıyor mu? Yalnızca boş BOS-SSD silinecekse onayla. Gerçek bilgisayarda emin değilsen dur.",
     "Confirm configuration",
     [["yes", "Yes • Sanal diske kur"]],
     {
@@ -847,9 +847,21 @@ function summary(a) {
 export function choose(f, value) {
   const item = route(f)[f.index];
   if (!item) return "Prova bitti.";
-  if (item.command) {
+  if (f.reading === item.id) {
+    const lesson = readings[item.id];
+    const options = lesson.options ?? [["continue", lesson.next]];
+    const answer = options.find(([key]) => key === value);
+    if (!answer) return "Önce bilgisayarın verdiği cevabı okuyalım.";
+    if (answer[2]) return answer[2];
+    delete f.reading;
+    value = item.command;
+  } else if (item.command) {
     if (value.trim().replace(/\s+/g, " ") !== item.command)
-      return "Komutu örnekle karşılaştır. Baştaki istemi yazma. İstersen komuta dokunarak girişe aktar.";
+      return "Yazdığın komut bu adımla eşleşmedi. Başındaki # işaretini yazma. Yukarıdaki örneğe dokunup “Çalıştır”ı seçebilirsin.";
+    if (readings[item.id]) {
+      f.reading = item.id;
+      return "";
+    }
     value = item.command;
   } else {
     const option = item.options.find((o) => o[0] === value);
@@ -861,6 +873,10 @@ export function choose(f, value) {
   return "";
 }
 export function back(f) {
+  if (f.reading) {
+    delete f.reading;
+    return;
+  }
   if (f.index === 0 || f.answers.confirm) return;
   f.index--;
   delete f.answers[route(f)[f.index].id];

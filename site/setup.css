@@ -261,6 +261,7 @@ body.setup {
   padding: 9px 16px;
 }
 .black .option {
+  transition: none;
   background: #192b42;
   border: 1px solid #456384;
   color: #e4f1ff;
@@ -488,6 +489,7 @@ body.setup {
   margin-bottom: 10px;
 }
 .globalMenu button {
+  transition: none;
   padding: 5px 6px;
   min-height: 34px;
   display: flex;
@@ -587,4 +589,213 @@ body.setup {
   #inputLine label {
     flex: 0 0 100%;
   }
+}
+.gloss,
+.firstHelp {
+  font-size: 15px;
+  margin: 10px 0 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.gloss summary,
+.firstHelp summary {
+  color: #15569e;
+  cursor: pointer;
+  padding: 9px 0;
+  font-size: 15px;
+  min-height: 42px;
+  line-height: 1.5;
+  margin: 0;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+}
+.gloss dl {
+  margin: 4px 0 10px;
+}
+.gloss dt {
+  font-weight: 700;
+  color: #193452;
+}
+.gloss dd {
+  margin: 1px 0 9px;
+  color: #384f6a;
+}
+.gloss small {
+  font-size: 14px;
+  color: #49627b;
+  display: block;
+  margin-top: 8px;
+}
+.firstHelp p {
+  margin: 5px auto;
+  font-size: 15px;
+}
+.gloss code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pathway,
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #eaf3fc;
+  border-radius: 10px;
+  padding: 12px 10px;
+  font-size: 14px;
+  color: #264c72;
+}
+.pathway {
+  justify-content: space-evenly;
+}
+.pathway span {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.pathway b {
+  color: #33668c;
+  font-size: 19px;
+}
+.remember b {
+  display: block;
+}
+.remember svg {
+  width: 36px;
+  height: 36px;
+}
+.example {
+  margin: 0;
+  font-size: 15px;
+}
+.example button {
+  background: #213c5c;
+  word-break: break-all;
+  text-align: left;
+  justify-content: flex-start;
+  color: #e2f4ff;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+}
+#inputLine label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  font-size: 14px;
+}
+#practice {
+  width: 100%;
+  padding: 10px 8px;
+  border-radius: 5px;
+  min-height: 44px;
+}
+#practice::placeholder {
+  color: #b2c1d5;
+}
+#inputLine button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  background: #92d5ff;
+  color: #102c4c;
+  font: 650 16px system-ui;
+  width: 100%;
+  padding: 10px 14px;
+}
+#inputLine button:hover {
+  background: #c2e7ff;
+}
+#inputLine button span {
+  font: 14px monospace;
+}
+.resultBoard {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.resultBoard .logline {
+  margin: 0;
+  color: #99eed2;
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.resultBoard strong {
+  font: 600 16px/1.45 system-ui;
+}
+.resultBoard .option {
+  font: 15px/1.4 system-ui;
+}
+.resultBoard .diskLine {
+  display: grid;
+  grid-template-columns: 1fr 0.76fr 1.12fr;
+  align-items: center;
+  gap: 4px;
+  font: 14px/1.45 monospace;
+  text-align: left;
+  padding: 10px 8px;
+}
+.resultBoard .headings {
+  color: #a8dafe;
+  padding-block: 1px;
+}
+@media (max-width: 480px) {
+  .setup #desk {
+    padding: 10px;
+  }
+  .work {
+    padding: 16px;
+  }
+  .screen {
+    padding: 12px;
+  }
+  .instruction p {
+    line-height: 1.45;
+  }
+  .instruction {
+    margin-bottom: 10px;
+  }
+  .gloss {
+    margin-top: 4px;
+  }
+  .resultBoard .diskLine {
+    font-size: 13px;
+    padding: 6px 4px;
+  }
+}
+
+.translate {
+  justify-content: flex-start;
+  margin: 3px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  cursor: pointer;
+  color: #c5e5fa;
+}
+.translate input {
+  width: 18px;
+  height: 18px;
+  accent-color: #87caff;
+  margin: 0;
+}
+.globalMenu small {
+  display: block;
+  color: #abcfee;
+  font: 13px/1.35 system-ui;
+}
+.globalMenu [aria-current] small {
+  color: #143653;
+}
+.globalMenu:has(#translate:not(:checked)) small {
+  display: none;
+}
+.globalMenu button {
+  align-items: start;
 }

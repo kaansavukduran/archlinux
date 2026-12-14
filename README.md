@@ -17,6 +17,8 @@
 5. Bölüm oluşturma, paket yükleme ve açılış günlüğünü incele. Yeniden başlat, USB’yi çıkar ve ada hesabıyla oturum aç.
 6. Ağını denetle, masaüstünü öğren, not kaydet, terminali kullan, güncelleme yap ve ilk programını kur.
 
+**Ekrandaki bir sözcüğü ilk kez mi görüyorsun?** Sorunun altındaki mavi açıklamayı aç. Örneğin UEFI, güç düğmesine bastığında bilgisayarın nereden başlayacağını belirleyen programdır. Komuta dokununca yazı kutusu dolar. **Çalıştır** dediğinde aynı adımda cevabı okuyabilirsin. Saat kontrolünde hangi sözcüğün saatin eşitlendiğini gösterdiğini bul. Disk listesinde ad, boyut ve modele bakarak örnek kurulum diskini seç. Yanlış seçimde nedenini göreceksin. Ders için dış bağlantıları açman gerekmez.
+
 Önceki sürümün kayıtları korunur. Ara verirsen sayfayı yenilediğinde kaldığın yerden devam edersin. Farklı USB yolunu denemek için **Baştan başla** seçeneğini kullan. Oturum açtıysan **Uygulamalar > Arch Kurulumu > Kurulumu baştan başlat** yolunu izle.
 
 Bu bağımsız eğitim simülasyonu gerçek Arch Linux çalıştırmaz. Cihazın disklerine, ağına veya paketlerine erişmez. Kurulum adımları özetlenmiştir. Donanım seçimleri eğitim önerisi verir. Üç oturum, panel düzeninin temsili örnekleridir. Komut yorumlayıcısı yalnızca alıştırmalardaki söz dizimini ve sınırlı bir ev klasörünü destekler. Komut örnekleri için terminalde `help` yaz. Gerçek kurulum için [güncel ArchWiki](https://wiki.archlinux.org/title/Installation_guide) ve doğrulanmış bir yedek gerekir.

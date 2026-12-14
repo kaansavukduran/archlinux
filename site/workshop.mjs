@@ -1,3 +1,4 @@
+import { lessonNotes, readings } from "./teaching.mjs";
 import { route, phases, choose, back, applySetup, osNames } from "./setup.mjs";
 import { icon } from "./art.mjs";
 const $ = (q) => document.querySelector(q);
@@ -62,6 +63,7 @@ const globalItems = [
   ["summary", "Install"],
   [null, "Abort"],
 ];
+let showTranslations = true;
 function mainMenu(item, f) {
   const i = globalItems.findIndex(([id]) => id === item.id);
   if (i < 0 || f.inside === item.id) return "";
@@ -82,7 +84,7 @@ function mainMenu(item, f) {
     extras: a.extras === "nano" ? "nano" : "default",
     zone: "Istanbul",
   };
-  return `<div class="globalMenu"><div class="instructionLine">Şimdi <strong>${globalItems[i][1]}</strong> satırını aç. Ok tuşlarını ve Enter’ı da kullanabilirsin.</div>${globalItems.map(([k, name], j) => `<button data-section="${j}" ${j === i ? 'aria-current="step"' : ""}><span>${name}</span><span>${j === i ? "↵" : j < i && k ? "✓ " + values[k] : ""}</span></button>`).join("")}</div>`;
+  return `<div class="globalMenu"><div class="instructionLine">“${menuNames[i]}” için <strong>${globalItems[i][1]}</strong> satırına dokun. Bilgisayarda oklar ve Enter da çalışır.<label class="translate"><input type="checkbox" id="translate" ${showTranslations ? "checked" : ""}> Türkçe anlamları göster</label></div>${globalItems.map(([k, name], j) => `<button data-section="${j}" ${j === i ? 'aria-current="step"' : ""}><span><span lang="en">${name}</span><small>${menuNames[j]}</small></span><span>${j === i ? "↵" : j < i && k ? "✓ " + values[k] : ""}</span></button>`).join("")}</div>`;
 }
 function toolPanel(item, f) {
   const a = f.answers;
@@ -126,21 +128,106 @@ function toolPanel(item, f) {
     "</b></div>"
   );
 }
-function controls(item, f, prev) {
+function dictionary(item, answers, source) {
+  const notes = lessonNotes(item, answers);
+  const heading =
+    {
+      hardware: "İşlemci, UEFI ve RAM nedir?",
+      verify: "Kontrol kodunu nerede bulurum?",
+      power: "UEFI ve Secure Boot nedir?",
+      layout: "UEFI, GPT ve CSM nedir?",
+      boot: "UEFI nerede? Diğer iki satır ne?",
+      uefi: "Komut ve root@archiso ne demek?",
+      lsblk: "Komutu parça parça açıkla",
+      archinstall: "Program nerede? # ne demek?",
+      fs: "ext4 ve /home nedir?",
+      user: "Kullanıcı hesabı nedir?",
+      kernel: "Çekirdek ne yapar?",
+      encrypt: "EFI ve şifreleme nedir?",
+    }[item.id] || "Bu ekrandaki kelimeleri açıkla";
+  const hashHelp = item.hash
+    ? "<p>Gerçek indirmede <b>archlinux.org/download/</b> sayfasında “Checksums and signatures” başlığının altında SHA256 satırını bulursun. İndirdiğin dosyanın olduğu klasörde " +
+      (answers.os === "win" ? "PowerShell" : "Terminal") +
+      " açılır. Aşağıdaki örnekte üç noktanın yerine dosyadaki tarih gelir. Bu provada bunları yapman gerekmiyor.</p><code>" +
+      item.hash +
+      "</code>"
+    : "";
+  return `<details class="gloss"><summary>${heading}</summary><dl>${notes.map(([word, meaning]) => `<dt>${word}</dt><dd>${meaning}</dd>`).join("")}</dl>${hashHelp}<small>İstersen yeni sekmede <a target="_blank" rel="noopener" href="${source}">${item.url ? "resmî siteyi" : "teknik belgeyi"}</a> inceleyebilirsin. Bu ders için gerekmez.</small></details>`;
+}
+function resultBoard(item) {
+  const r = readings[item.id];
+  const isDisk = item.id === "lsblk";
+  const output = isDisk
+    ? ""
+    : `<pre class="logline">${item.output || item.prompt}</pre>`;
+  const options = r.options || [["continue", r.next]];
+  const pick = options
+    .map(
+      ([key, label]) =>
+        `<button class="option ${isDisk ? "diskLine" : ""}" data-pick="${key}">${
+          isDisk
+            ? label
+                .split("|")
+                .map((v) => "<span>" + v + "</span>")
+                .join("")
+            : "<span>" + label + '</span><b aria-hidden="true">›</b>'
+        }</button>`,
+    )
+    .join("");
+  const columns = isDisk
+    ? '<div class="diskLine headings"><span>NAME<br>Ad</span><span>SIZE<br>Boyut</span><span>MODEL<br>Model</span></div>'
+    : "";
+  return `<div class="resultBoard">${output}${r.question ? "<strong>" + r.question + "</strong>" : ""}${columns}${pick}</div>`;
+}
+const menuNames = [
+  "Kurucunun dili",
+  "Klavye ve bölge",
+  "İndirme sunucuları",
+  "Disk ayarları",
+  "Takas alanı",
+  "Açılış programı",
+  "Çekirdekler",
+  "Ek aygıt yazılımı",
+  "Bilgisayar adı",
+  "Kullanıcı ve parola",
+  "Kurulacak sistem türü",
+  "Uygulamalar",
+  "Ağ ayarları",
+  "Paket yöneticisi",
+  "Ek programlar",
+  "Saat dilimi",
+  "Otomatik saat ayarı",
+  "Ayarları kaydet",
+  "Kur",
+  "Vazgeç",
+];
+function visual(item, f) {
+  if (f.reading) return "";
+  if (
+    ["boot", "power", "layout", "uefi", "loader", "remove"].includes(item.id)
+  ) {
+    const internal = ["loader", "remove"].includes(item.id);
+    return `<div class="pathway" aria-label="Açılış sırası"><span>${icon("power")}Güç</span><b>→</b><span>${icon("pc")}UEFI</span><b>→</b><span>${icon(internal ? "files" : "install")}${internal ? "İç disk" : "USB"}</span></div>`;
+  }
+  if (item.id === "archinstall" || item.id === "disk")
+    return (
+      '<div class="remember">' +
+      icon("pc") +
+      "<span><b>Bulduğumuz disk</b>nvme0n1 · 128 GB · BOS-SSD</span></div>"
+    );
+  return "";
+}
+function controls(item, f) {
+  if (f.reading) return resultBoard(item);
   const menu = mainMenu(item, f);
   if (menu) return menu;
   let part = illustration(item.id) + toolPanel(item, f);
-  const prompt =
-    prev?.command && prev.output
-      ? "$ " + prev.command + "\n" + prev.output
-      : "";
-  if (prompt) part += '<pre class="logline">' + prompt + "</pre>";
   if (item.sample && item.id !== "layout")
     part += "<pre>" + item.sample + "</pre>";
   if (item.command)
     return (
       part +
-      `<form id="inputLine"><label for="practice">${item.prompt}</label><input id="practice" aria-label="Komut" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100"><button>Enter ↵</button></form><div class="example">Örneği satıra aktar<button id="copy">${item.command}</button></div>`
+      `<div class="example"><span>1. Aşağıdaki komuta dokun. Satıra yerleşecek. İstersen kendin de yazabilirsin.</span><button id="copy" aria-label="Komutu satıra yerleştir: ${item.command}">${item.command}</button></div><form id="inputLine"><label for="practice"><span>${item.prompt}</span><input id="practice" aria-label="Komut" placeholder="Komut satırı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100"></label><button>2. Çalıştır <span>Enter ↵</span></button></form>`
     );
   if (item.id === "login")
     part +=
@@ -167,6 +254,7 @@ function content(item, f, rows) {
     "https://archinstall.archlinux.page/installing/guided.html",
     "https://wiki.archlinux.org/title/General_recommendations",
   ];
+  const result = f.reading ? readings[item.id] : null;
   const klass =
     item.id === "login"
       ? "login"
@@ -189,12 +277,14 @@ function content(item, f, rows) {
              `<button data-pick="${k}">${osIcon(k)}<strong>${name}</strong><span>${{ win: "Rufus", mac: "balenaEtcher", ubuntu: "Disk Kalıbı Yazıcısı" }[k]} <b>→</b></span></button>`,
          )
          .join("")}</div>
+ <details class="firstHelp"><summary>Hangisini seçeyim? USB bellek nedir?</summary><p>${lessonNotes(item, answers)[2][1]}</p><p>${lessonNotes(item, answers)[1][1]} Hangi sistemi seçersen altındaki programı kullanarak USB belleği hazırlayacaksın.</p></details>
  <div class="safe">${icon("install")} Bu bir prova. Gerçek dosyalarına ve disklerine dokunulmaz.</div></div>`
      : `<div class="work">
  <div class="instruction"><div class="counter">${osNames[answers.os]} &nbsp; / &nbsp; Adım ${index + 1} / ${rows.length}</div>
- <h1 tabindex="-1">${item.title}</h1><p>${item.help}</p>
- <a target="_blank" rel="noopener" href="${item.url || links[item.group]}">${item.url ? "Resmî siteyi aç" : "Kaynak belge"}</a></div>
- <div class="display ${klass}"><div class="caption">${mainMenu(item, f) ? "Archinstall • Main menu" : item.screen}</div><div class="screen">${controls(item, f, rows[index - 1])}<div role="alert" id="oops"></div></div></div></div>
+ <h1 tabindex="-1">${result?.title || item.title}</h1><p>${result?.explain || item.help}</p>
+ ${visual(item, f)}
+ ${dictionary(item, answers, item.url || links[item.group])}</div>
+ <div class="display ${klass}"><div class="caption">${result ? "Komutun cevabı" : item.command ? "Terminal · USB’den çalışan Linux" : mainMenu(item, f) ? "Archinstall • Ana menü" : item.screen}</div><div class="screen">${controls(item, f)}<div role="alert" id="oops"></div></div></div></div>
  <div class="under">${!answers.confirm ? '<button id="prev">← Geri</button>' : "<span>Kurulum onaylandı</span>"}<span>Yalnızca sanal bilgisayar</span><button id="restart">Baştan başla</button></div>`
  }
  </div>`;
@@ -208,6 +298,10 @@ export function presentSetup(f, s, advance, restart, complete) {
     item = rows[f.index];
   desk.innerHTML = content(item, f, rows);
   window.scrollTo(0, 0);
+  if ($("#translate"))
+    $("#translate").onchange = (e) => {
+      showTranslations = e.currentTarget.checked;
+    };
   const buttons = Array.from(
     desk.querySelectorAll("[data-pick], [data-section]"),
   );
@@ -231,7 +325,13 @@ export function presentSetup(f, s, advance, restart, complete) {
       } else {
         const name = globalItems.find(([id]) => id === item.id)[1];
         $("#oops").textContent =
-          "Bu provada menüyü sırayla dolduruyoruz. Şimdi " +
+          "Bu satırın anlamı “" +
+          menuNames[Number(button.dataset.section)] +
+          "”. Şimdi " +
+          menuNames[
+            globalItems.findIndex(([id]) => id === item.id)
+          ].toLocaleLowerCase("tr") +
+          " için " +
           name +
           " seçeneğini aç.";
         $("#oops").scrollIntoView({ block: "nearest" });
@@ -263,10 +363,12 @@ export function presentSetup(f, s, advance, restart, complete) {
       )
         restart();
     };
-  if (item.command) {
+  if (item.command && !f.reading) {
     $("#copy").onclick = () => {
       $("#practice").value = item.command;
-      $("#practice").focus();
+      $("#oops").textContent = "";
+      $("#inputLine button").focus({ preventScroll: true });
+      $("#inputLine").scrollIntoView({ block: "nearest" });
     };
     $("#inputLine").onsubmit = (e) => {
       e.preventDefault();
@@ -274,7 +376,7 @@ export function presentSetup(f, s, advance, restart, complete) {
     };
   }
   if (f.index) $(".instruction h1").focus({ preventScroll: true });
-  if (innerWidth >= 800 && buttons.length && item.group >= 2)
+  if (innerWidth >= 800 && buttons.length && item.group >= 2 && !f.reading)
     (
       desk.querySelector('[aria-current="step"][data-section]') || buttons[0]
     ).focus({ preventScroll: true });

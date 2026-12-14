@@ -35,7 +35,15 @@ with sync_playwright() as p:
   for ix,key in enumerate(steps):
    assert not page.locator('.shortcuts').count()
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,key)
-   if page.locator('.globalMenu').count():click('.globalMenu [aria-current]')
+   if page.locator('.globalMenu').count():
+    if key=='en':
+     gloss=page.locator('.globalMenu [aria-current] small')
+     assert gloss.is_visible() and 'dili' in gloss.inner_text()
+     click('#translate')
+     assert not gloss.is_visible()
+     click('#translate')
+     assert gloss.is_visible()
+    click('.globalMenu [aria-current]')
    if key=='stick':
     pick('photos')
     assert page.locator('#oops').inner_text()
@@ -47,8 +55,31 @@ with sync_playwright() as p:
     page.fill('#practice','hata')
     page.press('#practice','Enter')
     assert page.locator('#oops').inner_text()
+    result={'cat':'bits','ping':'ok','timedatectl':'yes','lsblk':'nvme0n1'}
+    command=page.locator('#copy').inner_text().split()[0]
+    if command in ('cat','lsblk','archinstall'):
+     click('.gloss summary')
+     assert {'cat':'çipte','lsblk':'sütun','archinstall':'yönetici'}[command] in page.locator('.gloss dl').inner_text()
+     click('.gloss summary')
+    if command=='archinstall':
+     page.reload()
+     assert '128 GB' in page.locator('.remember').inner_text()
+     click('#prev')
+     assert page.locator('#copy').inner_text().startswith('lsblk')
+     click('#copy')
+     click('#inputLine button')
+     pick('nvme0n1')
     click('#copy')
-    page.press('#practice','Enter')
+    assert page.input_value('#practice')==page.locator('#copy').inner_text()
+    assert not page.locator('#oops').inner_text()
+    click('#inputLine button')
+    if command!='archinstall':
+     if command=='lsblk':
+      pick('sda')
+      assert 'fotoğraf' in page.locator('#oops').inner_text()
+      page.reload()
+      assert page.locator('.resultBoard').count()
+     pick(result.get(command,'continue'))
    else:pick(key)
   assert page.locator('body').get_attribute('class')==desktop
   if w==1340:
