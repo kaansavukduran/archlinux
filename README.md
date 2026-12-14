@@ -1,6 +1,8 @@
 # Arch Atölyesi
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
+**Ders haritası** kurulum penceresinin üstünde ve masaüstündeki derslerde bulunur. Buradan donanımını tanıyabilir ve 20 menülü Archinstall provasına geçebilirsin. Yan alıştırmaların kayıtları ana kurulumdan ayrıdır. [Sürüm günlüğü](CHANGELOG.md)
+
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 

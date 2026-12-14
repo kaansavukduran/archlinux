@@ -1,0 +1,330 @@
+.ai45 {
+  --ai-base: #101c2d;
+  --ai-line: #405873;
+  --ai-dim: #b3cde6;
+  --ai-hi: #a6dfff;
+  --ai-ok: #91efd0;
+  width: min(100%, 1060px);
+  min-width: 0;
+  border-radius: 14px;
+  border: 1px solid #b4c8dd;
+  background: #f6faff;
+  color: #183653;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font:
+    15px/1.48 system-ui,
+    sans-serif;
+  text-align: left;
+  outline: none;
+}
+.ai45 .aihead,
+.ai45 .aistatus,
+.ai45 .aikeys,
+.ai45 form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ai45 .aihead {
+  background: #132a47;
+  color: white;
+  padding: 9px 14px;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 650;
+}
+.ai45 .aihead small {
+  color: #b4d6ed;
+  margin-left: 5px;
+  font-weight: 500;
+}
+.ai45 button {
+  border: 1px solid var(--ai-line);
+  border-radius: 5px;
+  padding: 7px 12px;
+  background: #213955;
+  font:
+    600 14px/1.4 system-ui,
+    sans-serif;
+  color: white;
+  gap: 4px;
+  min-height: 40px;
+  max-width: 100%;
+  text-align: center;
+  transition: none;
+}
+.ai45 button:hover {
+  background: #335878;
+}
+.ai45 button:focus-visible,
+.ai45 input:focus-visible,
+.ai45 pre:focus-visible {
+  outline: 2px solid #ffb75a;
+  outline-offset: -2px;
+}
+.ai45 .aistatus {
+  padding: 10px 20px 8px;
+  gap: 4px;
+}
+.ai45 .aistatus span {
+  color: #455f78;
+  margin-left: auto;
+  font-size: 14px;
+}
+.ai45 .aihint {
+  margin: 0 20px 10px;
+  border-left: 3px solid #1684cb;
+  background: #e3f0fd;
+  padding: 8px 12px;
+  color: #17395e;
+}
+.ai45 .aitui {
+  background: var(--ai-base);
+  color: #ecf5ff;
+  padding: 14px;
+  margin: 0 18px;
+  border: 1px solid #314a67;
+  border-radius: 7px;
+  font:
+    15px/1.45 ui-monospace,
+    monospace;
+}
+.ai45 h1 {
+  font:
+    600 17px/1.42 ui-monospace,
+    monospace;
+  color: var(--ai-hi);
+  margin: 0 0 10px;
+}
+.ai45 .aidanger h1 {
+  color: #ffd29a;
+}
+.ai45 p {
+  margin: 8px 0;
+  font:
+    15px/1.48 system-ui,
+    sans-serif;
+  color: #d6e7f7;
+}
+.ai45 pre {
+  margin: 6px 0 10px;
+  font:
+    14px/1.52 ui-monospace,
+    monospace;
+  color: var(--ai-ok);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: min(34dvh, 335px);
+  overflow: auto;
+  padding: 0;
+}
+.ai45 .aigrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.ai45 .aigrid.aisplit {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+.ai45 .ailist {
+  min-width: 0;
+  overflow: auto;
+  max-height: clamp(190px, 51dvh, 570px);
+  padding: 4px;
+  border: 1px solid var(--ai-line);
+  scrollbar-color: #7b9ebb #18283b;
+}
+.ai45 .ailist button {
+  width: 100%;
+  justify-content: flex-start;
+  font:
+    14px/1.35 ui-monospace,
+    monospace;
+  text-align: left;
+  border-radius: 2px;
+  padding: 6px 8px;
+  background: transparent;
+  color: #e7f1ff;
+  border: 1px solid transparent;
+  gap: 9px;
+}
+.ai45 .ailist button:hover {
+  border-color: #8ebad5;
+}
+.ai45 .aicar {
+  font-size: 16px;
+  color: var(--ai-ok);
+  white-space: pre;
+  min-width: 10px;
+}
+.ai45 .ainame small {
+  display: block;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  color: var(--ai-dim);
+}
+.ai45 .aivalue {
+  margin-left: auto;
+  max-width: 44%;
+  font-size: 13px;
+  color: var(--ai-ok);
+}
+.ai45 .ailist [aria-current],
+.ai45 .ailist [aria-current]:hover {
+  background: var(--ai-hi);
+  color: #10263e;
+}
+.ai45 .ailist [aria-current] :is(.aicar, .aivalue, small) {
+  color: #153957;
+}
+.ai45 .aipreview {
+  background: #17293f;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--ai-line);
+}
+.ai45 .aipreview b {
+  color: var(--ai-hi);
+  font-size: 15px;
+}
+.ai45 .aipreview pre {
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: #e7f2fe;
+  max-height: 42dvh;
+}
+.ai45 .aikeys {
+  margin-top: 12px;
+}
+.ai45 .aikeys:empty {
+  display: none;
+}
+.ai45 .aikeys small {
+  font-size: 13px;
+  color: #d9ebff;
+}
+.ai45 .aikeys button[data-ai="enter"],
+.ai45 form button {
+  color: #0f273a;
+  background: var(--ai-hi);
+  margin-left: auto;
+}
+.ai45 .aikeys button[data-ai="enter"] small {
+  color: inherit;
+}
+.ai45 .aimsg {
+  background: #463321;
+  color: #ffe0ae;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-left: 3px solid #ffbe67;
+}
+.ai45 .aimarked {
+  font-size: 14px;
+  color: var(--ai-ok);
+}
+.ai45 input {
+  background: #081425;
+  color: white;
+  border: 1px solid #799cc1;
+  border-radius: 5px;
+  min-height: 44px;
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  padding: 8px 12px;
+}
+.ai45 input::placeholder {
+  color: #adc6e2;
+}
+.ai45 input[data-search] {
+  width: 100%;
+  margin: 0 0 10px;
+}
+.ai45 .aifoot {
+  font-size: 13px;
+  color: #41607e;
+  padding: 10px 20px 14px;
+}
+@media (max-width: 760px) {
+  .ai45 .aigrid.aisplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai45 .aipreview {
+    padding: 8px 10px;
+  }
+  .ai45 .aipreview pre {
+    max-height: 19dvh;
+    margin-bottom: 0;
+  }
+  .ai45 .aihead {
+    padding: 8px;
+  }
+  .ai45 .aihead span {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
+    font-size: 15px;
+  }
+  .ai45 .aihead small {
+    display: inline;
+  }
+  .ai45 .aihead button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .ai45 button {
+    min-height: 44px;
+  }
+  .ai45 .aistatus {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .ai45 .aistatus span {
+    margin-left: 0;
+    font-size: 13px;
+  }
+  .ai45 .aihint {
+    margin: 0 8px 8px;
+    font-size: 14px;
+    padding: 7px 9px;
+  }
+  .ai45 .aitui {
+    margin: 0 6px;
+    padding: 9px;
+  }
+  .ai45 .ailist {
+    max-height: clamp(150px, 39dvh, 360px);
+  }
+  .ai45 .aisplit .ailist {
+    max-height: clamp(132px, 31dvh, 330px);
+  }
+  .ai45 .ailist button {
+    font-size: 14px;
+    padding: 7px 5px;
+    gap: 6px;
+  }
+  .ai45 .aikeys {
+    gap: 5px;
+  }
+  .ai45 .aikeys button {
+    font-size: 14px;
+    min-width: 42px;
+    padding: 6px;
+    flex: 1;
+  }
+  .ai45 .aikeys small {
+    display: none;
+  }
+  .ai45 .aifoot {
+    padding: 9px 12px 12px;
+  }
+  .ai45 pre {
+    font-size: 13px;
+  }
+}

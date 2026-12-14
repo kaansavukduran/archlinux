@@ -1,0 +1,310 @@
+.hwlab {
+  width: min(100%, 930px);
+  min-width: 0;
+  isolation: isolate;
+  background: #fcfdff;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  color: #142d4b;
+  overflow-wrap: anywhere;
+}
+.hwlab .hwtop,
+.hwlab .hwtabs,
+.hwlab .hwgroup,
+.hwlab .hwcap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hwlab .hwtop,
+.hwlab .hwcap {
+  justify-content: space-between;
+}
+.hwlab .hwtop {
+  padding: 10px 24px;
+  color: white;
+  background: #102641;
+}
+.hwlab .hwtop b {
+  font-size: 18px;
+}
+.hwlab .hwtabs {
+  background: #edf3f8;
+  border-bottom: 1px solid #ceddeb;
+  padding: 10px 22px;
+}
+.hwlab button {
+  background: white;
+  border: 1px solid #a9bfd5;
+  padding: 9px 13px;
+  color: #18466e;
+  min-height: 44px;
+  font-size: 15px;
+  text-align: left;
+  max-width: 100%;
+  line-height: 1.4;
+}
+.hwlab button:hover {
+  background: #e4f3ff;
+}
+.hwlab button[aria-pressed="true"],
+.hwlab button.hwgo {
+  color: #fff;
+  border-color: #10569e;
+  background: #105aa8;
+}
+.hwlab button.hwgo:hover {
+  background: #0e4d90;
+}
+.hwlab .hwgo {
+  margin: 6px 0;
+}
+.hwlab .hwtop button {
+  background: #203f61;
+  color: #fff;
+  border-color: #7390ae;
+}
+.hwlab .hwtop button:hover {
+  background: #325479;
+}
+.hwlab .hwgroup {
+  margin-bottom: 12px;
+}
+.hwlab .hwinner {
+  padding: clamp(16px, 3vw, 34px);
+}
+.hwlab p {
+  margin: 6px 0 14px;
+  color: #354d65;
+}
+.hwlab h1 {
+  margin-bottom: 8px;
+  outline: none;
+  font-size: clamp(23px, 2.4vw, 30px);
+}
+.hwlab h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+.hwlab .hwpath {
+  font-size: 15px;
+}
+.hwlab .hwgood,
+.hwlab .hwwarn,
+.hwlab .hwquestion,
+.hwlab #hwmsg:not(:empty) {
+  border-left: 4px solid;
+  background: #e7f2ff;
+  color: #163f6e;
+  border-color: #3077b9;
+  padding: 11px 14px;
+  margin: 14px 0;
+  border-radius: 5px;
+}
+.hwlab .hwquestion p {
+  margin: 3px 0 0;
+}
+.hwlab .hwwarn,
+.hwlab #hwmsg:not(:empty) {
+  background: #fff3da;
+  color: #6f3c00;
+  border-color: #c27913;
+}
+.hwlab .hwgood {
+  color: #075749;
+  border-color: #00735c;
+  background: #daf7f1;
+}
+.hwlab li {
+  margin: 4px 0 4px 14px;
+}
+.hwlab .hwmock,
+.hwlab .hwlabbox {
+  margin: 12px 0;
+  border-radius: 10px;
+  border: 1px solid #b6c8d9;
+  background: white;
+  overflow: hidden;
+}
+.hwlab .hwcap {
+  padding: 10px 16px;
+  background: #1d4a76;
+  font-weight: 700;
+  color: white;
+}
+.hwlab .hwcap small {
+  font-weight: 500;
+}
+.hwlab .hwmac .hwcap {
+  background: #465366;
+}
+.hwlab .hwubuntu .hwcap {
+  background: #4b253e;
+}
+.hwlab .hwsplit {
+  display: grid;
+  grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+}
+.hwlab .hwside,
+.hwlab .hwdata {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 6px;
+  min-width: 0;
+}
+.hwlab .hwside {
+  background: #eef3f8;
+}
+.hwlab .hwside button {
+  justify-content: start;
+  font-size: 14px;
+}
+.hwlab .hwdata button {
+  width: 100%;
+  border-radius: 4px;
+  justify-content: space-between;
+  padding: 8px 10px;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-weight: 400;
+  color: #24394f;
+}
+.hwlab .hwdata button span,
+.hwlab .hwdata button b {
+  max-width: 100%;
+}
+.hwlab .hwdata button.hwcorrect {
+  background: #e5f7ef;
+  border-color: #18836a;
+}
+.hwlab .hwdata strong {
+  padding: 0 5px;
+  font-size: 15px;
+}
+.hwlab summary {
+  min-height: 44px;
+  line-height: 1.5;
+  padding: 10px 0;
+}
+.hwlab .hwform {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.hwlab small {
+  display: block;
+  font-size: 14px;
+}
+.hwlab label {
+  display: block;
+  min-width: 0;
+  margin-bottom: 8px;
+  color: #254361;
+  font-weight: 650;
+}
+.hwlab select {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  min-height: 44px;
+  margin-top: 5px;
+  color: #152e49;
+}
+.hwlab dt {
+  font-weight: bold;
+  color: #16497c;
+}
+.hwlab dd {
+  margin: 2px 0 12px;
+}
+.hwlab .hwlabbox {
+  padding: 16px;
+}
+.hwlab .hwpreview,
+.hwlab .hwmeters {
+  padding: 16px;
+  background: #e8f1fc;
+  border-radius: 6px;
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.hwlab .hwmeters meter {
+  width: 100%;
+}
+.hwlab .hwdisk {
+  display: grid;
+  grid-template-columns: 1fr 3fr 1fr;
+  gap: 3px;
+  margin: 18px 0;
+}
+.hwlab .hwdisk span {
+  text-align: center;
+  background: #21639e;
+  color: white;
+  padding: 14px 2px;
+  font-size: 14px;
+  border-radius: 4px;
+}
+.hwlab .hwdisk span:nth-child(2) {
+  background: #4f417b;
+}
+.hwlab .hwdisk span:last-child {
+  background: #e8f0f9;
+  color: #152e49;
+  border: 1px dashed #74869a;
+}
+@media (max-width: 640px) {
+  .hwlab .hwtop,
+  .hwlab .hwtabs {
+    padding: 8px 11px;
+    gap: 5px;
+  }
+  .hwlab .hwtop b {
+    font-size: 16px;
+  }
+  .hwlab .hwinner {
+    padding: 14px;
+  }
+  .hwlab .hwside,
+  .hwlab .hwdata {
+    padding: 8px;
+  }
+  .hwlab .hwtabs button,
+  .hwlab .hwtop button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .hwlab .hwtabs button {
+    flex: 1 1 70px;
+    text-align: center;
+  }
+  .hwlab button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .hwlab .hwsplit,
+  .hwlab .hwform {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hwlab .hwside {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .hwlab .hwside button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .hwlab .hwdata button {
+    font-size: 14px;
+  }
+  .hwlab .hwlabbox {
+    padding: 12px;
+  }
+}

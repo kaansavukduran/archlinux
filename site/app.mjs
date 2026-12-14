@@ -1,3 +1,4 @@
+import { showAcademy } from "./academy.mjs";
 import { start, upgrade } from "./setup.mjs";
 import { presentSetup } from "./workshop.mjs";
 import { fresh, save, boot, run, lessons, commands } from "./model.mjs";
@@ -22,6 +23,7 @@ if (!s.setupVersion) {
 }
 upgrade(s);
 function restartSetup() {
+  delete s.suggested;
   s.setup = start();
   render();
 }
@@ -121,7 +123,8 @@ function guide() {
     );
   return (
     '<div class="lessonbar">' +
-    btn(icon("list") + "Tüm dersler", "open:list", "small") +
+    btn(icon("list") + "Ders haritası", "lab:map", "small") +
+    btn("Tüm dersler", "open:list", "small") +
     "<span>Masaüstü · " +
     (s.step + 1) +
     " / " +
@@ -159,6 +162,7 @@ function guide() {
 }
 function lessonList() {
   return (
+    btn("Ders haritası ve alıştırmalar", "lab:map") +
     "<h1>Masaüstü dersleri</h1><p>" +
     done() +
     " / " +
@@ -479,6 +483,7 @@ function clock() {
 }
 function render() {
   persist();
+  if (s.lab) return showAcademy(s, persist, render, show);
   if (s.setup)
     return presentSetup(s.setup, s, render, restartSetup, finishSetup, persist);
   $("#desk").setAttribute("aria-label", "Sanal masaüstü");
@@ -573,6 +578,7 @@ document.addEventListener("submit", (e) => {
   execute($("#cmd").value);
 });
 document.addEventListener("input", (e) => {
+  if (s.lab) return;
   if (e.target.matches("textarea")) {
     s.draft = e.target.value;
     persist();
@@ -584,11 +590,16 @@ document.addEventListener("input", (e) => {
   }
 });
 document.addEventListener("click", (e) => {
+  if (s.lab) return;
   const el = e.target.closest("[data-act]");
   if (!el) return;
   const [id, a] = el.dataset.act.split(":");
   msg = "";
   switch (id) {
+    case "lab":
+      s.lab = a;
+      delete s.returnMap;
+      return render();
     case "open":
       return show(a);
     case "close":

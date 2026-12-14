@@ -270,7 +270,7 @@ function controls(item, f) {
       .join("")
   );
 }
-function content(item, f, rows) {
+function content(item, f, rows, s) {
   const { index, answers } = f;
   const links = [
     "https://wiki.archlinux.org/title/Installation_guide",
@@ -292,7 +292,7 @@ function content(item, f, rows) {
         ? "black"
         : answers.os;
   return `<div class="build">
- <div class="brand">${icon("menu")} Arch Atölyesi <small>Prova · ${version}</small></div>
+ <div class="brand">${icon("menu")} Arch Atölyesi <small>Prova · ${version}</small><button class="mapOpen" data-act="lab:map">Ders haritası</button></div>
  <ol aria-label="Kurulum aşamaları">${phases.map((t, i) => `<li class="${i < item.group ? "passed" : i === item.group ? "now" : ""}" ${i === item.group ? 'aria-current="step"' : ""}><b>${i < item.group ? "✓" : i + 1}</b> ${t}</li>`).join("")}</ol>
  ${
    !index
@@ -310,6 +310,8 @@ function content(item, f, rows) {
  <div class="instruction"><div class="counter">${osNames[answers.os]} &nbsp; / &nbsp; Adım ${index + 1} / ${rows.length}</div>
  <h1 tabindex="-1">${drill?.[0] || result?.title || item.title}</h1><p>${drill?.[1] || result?.explain || item.help}</p>
  ${visual(item, f)}
+ ${item.id === "hardware" ? '<button class="labLink" data-act="lab:hardware">Bilgisayarımın özelliklerini nasıl bulurum? →</button>' + (s.suggested ? "<p>" + (s.suggested.route === "eligible" ? "Örnek hedefin " + (s.suggested.cpu === "amd" ? "AMD" : "Intel") + " işlemcili. Aşağıdan bu profili seçebilirsin." : "Bu hedef için yalnızca prova öneriliyor. Aşağıda bir örnek seç.") + "</p>" : "") : ""}
+ ${["archinstall", "language"].includes(item.id) ? '<button class="labLink" data-act="lab:installer">Serbest prova · 20 menüyü kendin dene →</button>' : ""}
  ${dictionary(item, answers, item.url || links[item.group])}</div>
  <div class="display ${klass}"><div class="caption">${result ? "Komutun cevabı" : item.command ? "Terminal · USB’den çalışan Linux" : mainMenu(item, f) ? "Archinstall • Ana menü" : item.screen}</div><div class="screen">${controls(item, f)}<div role="alert" id="oops"></div></div></div></div>
  <div class="under">${!answers.confirm ? '<button id="prev">← Geri</button>' : "<span>Kurulum onaylandı</span>"}<span>Yalnızca sanal bilgisayar</span><button id="restart">Baştan başla</button></div>`
@@ -323,7 +325,7 @@ export function presentSetup(f, s, advance, restart, complete, persist) {
   desk.setAttribute("aria-label", "Arch Linux kurulum provası");
   const rows = route(f),
     item = rows[f.index];
-  desk.innerHTML = content(item, f, rows);
+  desk.innerHTML = content(item, f, rows, s);
   window.scrollTo(0, 0);
   if ($("#translate"))
     $("#translate").onchange = (e) => {
