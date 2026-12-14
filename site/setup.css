@@ -799,3 +799,83 @@ body.setup {
 .globalMenu button {
   align-items: start;
 }
+.globalMenu {
+  display: block;
+}
+.menuRows {
+  display: grid;
+  position: relative;
+  grid-template-rows: repeat(10, auto);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 4px;
+  max-height: min(46dvh, 470px);
+  overflow: auto;
+  overscroll-behavior: auto;
+  scrollbar-color: #729ac1 #172638;
+}
+.menuRows button {
+  min-height: 44px;
+}
+.menuRows button:focus-visible {
+  outline-offset: -2px;
+}
+.screen > svg {
+  width: 100%;
+  height: 110px;
+  background: #d6eafb;
+  border-radius: 10px;
+}
+.screen blockquote {
+  margin: 0;
+  padding: 12px;
+  background: #fff;
+  border-left: 4px solid #016c93;
+}
+.configRead {
+  font-size: 14px;
+  line-height: 1.35 !important;
+  color: #a9e4ff;
+}
+@media (max-width: 640px) {
+  .menuRows {
+    display: flex;
+    flex-direction: column;
+    max-height: clamp(134px, 30dvh, 330px);
+  }
+  .menuRows button {
+    width: 100%;
+    font-size: 14px;
+    flex: none;
+    min-height: 50px;
+  }
+  .translate {
+    min-height: 36px;
+  }
+  .instructionLine {
+    font-size: 14px;
+    margin: 0;
+  }
+  .build:has(.globalMenu) .work {
+    padding: 10px 12px;
+  }
+  .build:has(.globalMenu) .instruction p {
+    font-size: 15px;
+  }
+  .build:has(.globalMenu) .gloss summary {
+    min-height: 34px;
+    padding: 5px 0;
+  }
+  .build:has(.globalMenu) .caption {
+    display: none;
+  }
+  .build:has(.globalMenu) .screen {
+    padding: 8px;
+  }
+  .build:has(.globalMenu) .brand {
+    display: none;
+  }
+  .build:has(.globalMenu) h1 {
+    font-size: 21px;
+  }
+}

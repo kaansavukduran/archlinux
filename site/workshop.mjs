@@ -1,3 +1,5 @@
+import { version } from "./version.mjs";
+import { safeguard } from "./safety.mjs";
 import { lessonNotes, readings } from "./teaching.mjs";
 import { route, phases, choose, back, applySetup, osNames } from "./setup.mjs";
 import { icon } from "./art.mjs";
@@ -55,15 +57,15 @@ const globalItems = [
   ["profile", "Profile"],
   ["audio", "Applications"],
   ["manager", "Network configuration"],
-  ["extras", "Pacman"],
-  [null, "Additional packages"],
+  ["pacman", "Pacman"],
+  ["extras", "Additional packages"],
   ["zone", "Timezone"],
-  [null, "Automatic time sync (NTP)"],
+  ["ntp", "Automatic time sync (NTP)"],
   [null, "Save configuration"],
   ["summary", "Install"],
   [null, "Abort"],
 ];
-let showTranslations = true;
+
 function mainMenu(item, f) {
   const i = globalItems.findIndex(([id]) => id === item.id);
   if (i < 0 || f.inside === item.id) return "";
@@ -81,10 +83,12 @@ function mainMenu(item, f) {
     profile: a.desktop,
     audio: "PipeWire",
     manager: "NetworkManager",
-    extras: a.extras === "nano" ? "nano" : "default",
+    pacman: "Default",
+    extras: a.extras === "zip" ? "zip" : "—",
+    ntp: "Yes",
     zone: "Istanbul",
   };
-  return `<div class="globalMenu"><div class="instructionLine">“${menuNames[i]}” için <strong>${globalItems[i][1]}</strong> satırına dokun. Bilgisayarda oklar ve Enter da çalışır.<label class="translate"><input type="checkbox" id="translate" ${showTranslations ? "checked" : ""}> Türkçe anlamları göster</label></div>${globalItems.map(([k, name], j) => `<button data-section="${j}" ${j === i ? 'aria-current="step"' : ""}><span><span lang="en">${name}</span><small>${menuNames[j]}</small></span><span>${j === i ? "↵" : j < i && k ? "✓ " + values[k] : ""}</span></button>`).join("")}</div>`;
+  return `<div class="globalMenu"><div class="instructionLine">“${menuNames[i]}” için <strong>${globalItems[i][1]}</strong> satırına dokun. Bilgisayarda oklar ve Enter da çalışır.<label class="translate"><input type="checkbox" id="translate" ${f.translate !== false ? "checked" : ""}> Türkçe anlamları göster</label></div><div class="menuRows">${globalItems.map(([k, name], j) => `<button data-section="${j}" ${j === i ? 'aria-current="step"' : ""}><span><span lang="en">${name}</span><small>${menuNames[j]}</small></span><span>${j === i ? "↵" : j < i && k ? "✓ " + values[k] : ""}</span></button>`).join("")}</div></div>`;
 }
 function toolPanel(item, f) {
   const a = f.answers;
@@ -154,7 +158,8 @@ function dictionary(item, answers, source) {
     : "";
   return `<details class="gloss"><summary>${heading}</summary><dl>${notes.map(([word, meaning]) => `<dt>${word}</dt><dd>${meaning}</dd>`).join("")}</dl>${hashHelp}<small>İstersen yeni sekmede <a target="_blank" rel="noopener" href="${source}">${item.url ? "resmî siteyi" : "teknik belgeyi"}</a> inceleyebilirsin. Bu ders için gerekmez.</small></details>`;
 }
-function resultBoard(item) {
+function resultBoard(item, f) {
+  const order = f.order || [0, 1, 2];
   const r = readings[item.id];
   const isDisk = item.id === "lsblk";
   const output = isDisk
@@ -168,6 +173,7 @@ function resultBoard(item) {
           isDisk
             ? label
                 .split("|")
+                .map((_, ix, group) => group[order[ix]])
                 .map((v) => "<span>" + v + "</span>")
                 .join("")
             : "<span>" + label + '</span><b aria-hidden="true">›</b>'
@@ -175,7 +181,16 @@ function resultBoard(item) {
     )
     .join("");
   const columns = isDisk
-    ? '<div class="diskLine headings"><span>NAME<br>Ad</span><span>SIZE<br>Boyut</span><span>MODEL<br>Model</span></div>'
+    ? '<div class="diskLine headings">' +
+      order
+        .map(
+          (i) =>
+            "<span>" +
+            ["NAME<br>Ad", "SIZE<br>Boyut", "MODEL<br>Model"][i] +
+            "</span>",
+        )
+        .join("") +
+      "</div>"
     : "";
   return `<div class="resultBoard">${output}${r.question ? "<strong>" + r.question + "</strong>" : ""}${columns}${pick}</div>`;
 }
@@ -218,7 +233,18 @@ function visual(item, f) {
   return "";
 }
 function controls(item, f) {
-  if (f.reading) return resultBoard(item);
+  if (f.reading) return resultBoard(item, f);
+  const drill = safeguard(item.id, f);
+  if (drill)
+    return (
+      (drill[3] || "") +
+      drill[2]
+        .map(
+          ([key, label]) =>
+            `<button class="option" data-pick="${key}">${label}</button>`,
+        )
+        .join("")
+    );
   const menu = mainMenu(item, f);
   if (menu) return menu;
   let part = illustration(item.id) + toolPanel(item, f);
@@ -254,6 +280,7 @@ function content(item, f, rows) {
     "https://archinstall.archlinux.page/installing/guided.html",
     "https://wiki.archlinux.org/title/General_recommendations",
   ];
+  const drill = safeguard(item.id, f);
   const result = f.reading ? readings[item.id] : null;
   const klass =
     item.id === "login"
@@ -265,7 +292,7 @@ function content(item, f, rows) {
         ? "black"
         : answers.os;
   return `<div class="build">
- <div class="brand">${icon("menu")} Arch Atölyesi <small>Kurulum simülasyonu</small></div>
+ <div class="brand">${icon("menu")} Arch Atölyesi <small>Prova · ${version}</small></div>
  <ol aria-label="Kurulum aşamaları">${phases.map((t, i) => `<li class="${i < item.group ? "passed" : i === item.group ? "now" : ""}" ${i === item.group ? 'aria-current="step"' : ""}><b>${i < item.group ? "✓" : i + 1}</b> ${t}</li>`).join("")}</ol>
  ${
    !index
@@ -281,7 +308,7 @@ function content(item, f, rows) {
  <div class="safe">${icon("install")} Bu bir prova. Gerçek dosyalarına ve disklerine dokunulmaz.</div></div>`
      : `<div class="work">
  <div class="instruction"><div class="counter">${osNames[answers.os]} &nbsp; / &nbsp; Adım ${index + 1} / ${rows.length}</div>
- <h1 tabindex="-1">${result?.title || item.title}</h1><p>${result?.explain || item.help}</p>
+ <h1 tabindex="-1">${drill?.[0] || result?.title || item.title}</h1><p>${drill?.[1] || result?.explain || item.help}</p>
  ${visual(item, f)}
  ${dictionary(item, answers, item.url || links[item.group])}</div>
  <div class="display ${klass}"><div class="caption">${result ? "Komutun cevabı" : item.command ? "Terminal · USB’den çalışan Linux" : mainMenu(item, f) ? "Archinstall • Ana menü" : item.screen}</div><div class="screen">${controls(item, f)}<div role="alert" id="oops"></div></div></div></div>
@@ -289,7 +316,7 @@ function content(item, f, rows) {
  }
  </div>`;
 }
-export function presentSetup(f, s, advance, restart, complete) {
+export function presentSetup(f, s, advance, restart, complete, persist) {
   const desk = $("#desk");
   document.body.className = "setup";
   $("#bar").innerHTML = "";
@@ -300,11 +327,22 @@ export function presentSetup(f, s, advance, restart, complete) {
   window.scrollTo(0, 0);
   if ($("#translate"))
     $("#translate").onchange = (e) => {
-      showTranslations = e.currentTarget.checked;
+      f.translate = e.currentTarget.checked;
+      persist();
     };
   const buttons = Array.from(
     desk.querySelectorAll("[data-pick], [data-section]"),
   );
+  const rowsBox = $(".menuRows");
+  const target = rowsBox?.querySelector("[aria-current]");
+  const center = (el) => {
+    if (rowsBox)
+      rowsBox.scrollTop =
+        el.offsetTop - (rowsBox.clientHeight - el.offsetHeight) / 2;
+  };
+  if (target) center(target);
+  if ($("#translate"))
+    $("#translate").addEventListener("change", () => center(target));
   const pick = (value) => {
     const error = choose(f, value);
     if (error) {
@@ -313,6 +351,7 @@ export function presentSetup(f, s, advance, restart, complete) {
       return;
     }
     delete f.inside;
+    delete f.typed;
     if (f.index === route(f).length && applySetup(f, s)) return complete();
     advance();
   };
@@ -334,13 +373,18 @@ export function presentSetup(f, s, advance, restart, complete) {
           " için " +
           name +
           " seçeneğini aç.";
+        center(target);
         $("#oops").scrollIntoView({ block: "nearest" });
       }
     };
     button.onkeydown = (e) => {
-      const dir = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: -1, ArrowRight: 1 }[
-        e.key
-      ];
+      const jump = rowsBox && innerWidth > 640 ? 10 : 1;
+      const dir = {
+        ArrowDown: 1,
+        ArrowUp: -1,
+        ArrowLeft: -jump,
+        ArrowRight: jump,
+      }[e.key];
       if (!dir) return;
       e.preventDefault();
       buttons[
@@ -350,6 +394,7 @@ export function presentSetup(f, s, advance, restart, complete) {
   }
   if ($("#prev"))
     $("#prev").onclick = () => {
+      delete f.typed;
       if (f.inside) delete f.inside;
       else back(f);
       advance();
@@ -363,9 +408,31 @@ export function presentSetup(f, s, advance, restart, complete) {
       )
         restart();
     };
+  $(".build").onkeydown = (e) => {
+    if (e.repeat && e.key === "Enter") {
+      e.preventDefault();
+      return;
+    }
+    if (
+      e.key === "Escape" &&
+      $("#prev") &&
+      (f.inside || f.check || f.reading)
+    ) {
+      e.preventDefault();
+      $("#prev").click();
+    }
+  };
   if (item.command && !f.reading) {
+    $("#practice").value = f.typed || "";
+    $("#practice").oninput = (e) => {
+      f.typed = e.target.value;
+      persist();
+    };
+
     $("#copy").onclick = () => {
       $("#practice").value = item.command;
+      f.typed = item.command;
+      persist();
       $("#oops").textContent = "";
       $("#inputLine button").focus({ preventScroll: true });
       $("#inputLine").scrollIntoView({ block: "nearest" });
@@ -376,7 +443,13 @@ export function presentSetup(f, s, advance, restart, complete) {
     };
   }
   if (f.index) $(".instruction h1").focus({ preventScroll: true });
-  if (innerWidth >= 800 && buttons.length && item.group >= 2 && !f.reading)
+  if (
+    innerWidth >= 800 &&
+    buttons.length &&
+    item.group >= 2 &&
+    !f.reading &&
+    item.id !== "confirm"
+  )
     (
       desk.querySelector('[aria-current="step"][data-section]') || buttons[0]
     ).focus({ preventScroll: true });

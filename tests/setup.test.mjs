@@ -16,6 +16,22 @@ function advance(flow, to, answers = {}) {
       );
       continue;
     }
+    if (item.id === "backup" || item.id === "confirm") {
+      const keys =
+        item.id === "backup"
+          ? [
+              "external",
+              "photo",
+              "note",
+              "red",
+              "restore",
+              "compare",
+              "checked",
+            ]
+          : ["no", "unmark", "inspect", "identified", "yes"];
+      for (const k of keys) assert.equal(choose(flow, k), "");
+      continue;
+    }
     const value =
       answers[item.id] ?? item.command ?? item.options.find((x) => !x[2])[0];
     assert.equal(choose(flow, value), "", item.id);

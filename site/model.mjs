@@ -257,6 +257,11 @@ export function run(s, input) {
     s.searched = true;
     return "extra/tree 2.2.1-1\n    Klasör ağacını gösterir.";
   }
+  if (cmd === "pacman -Ss firefox") return "extra/firefox   Web tarayıcısı";
+  if (/^pacman -Ss( |$)/.test(cmd))
+    return "Arama için yönetici izni gerekmez. Bu örnekte firefox veya tree arayabilirsin.";
+  if (c === "cp" && a && b && !Object.hasOwn(s.files, local))
+    return "Kaynak dosya bulunamadı. pwd ve ls ile klasörünü kontrol et.";
   if (cmd === "pacman -Q") return s.packages.join("\n");
   if (cmd === "pacman -Q tree") {
     if (!s.packages.includes("tree"))

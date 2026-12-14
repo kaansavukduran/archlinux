@@ -469,6 +469,20 @@ const notes = {
       "Yeni sistemde kablolu bağlantıları ve Wi-Fi ağlarını yönetir. Kurulum USB’sinde çalışan ağ aracı, yeni sisteme kendiliğinden kurulmaz.",
     ],
   ],
+  pacman: [
+    pkg,
+    [
+      "Pacman",
+      "Arch’ın paket yöneticisi. Programları bağımlı oldukları parçalarla birlikte kurar.",
+    ],
+  ],
+  ntp: [
+    [
+      "NTP",
+      "Ağ üzerinden saat eşitleme yöntemidir. Örneğin saat birkaç dakika geri kalırsa internetten düzeltebilir.",
+    ],
+    service,
+  ],
   extras: [
     pkg,
     [
@@ -494,8 +508,8 @@ const notes = {
   ],
   confirm: [
     [
-      "WIPE ve KEEP",
-      "WIPE yazan diskin içeriği silinir. KEEP yazan diskin içeriği korunur. Gerçek kurulumda adlar farklı olabilir. Hangi disk olduğundan emin değilsen onaylama.",
+      "device, wipe ve partitions",
+      "device, diskin adresini belirtir. wipe değeri true ise o diskin mevcut düzeni silinir. partitions, bölümleri gösterir. Gerçek kurulumda adlar farklı olabilir. Hangi disk olduğundan emin değilsen onaylama.",
     ],
     disk,
   ],
@@ -664,7 +678,7 @@ export const readings = {
   lsblk: {
     title: "Üç aygıtı birbirinden ayır",
     explain:
-      "Her satır ayrı bir disk veya bellek. Ortadaki 128G, 128 GB demek. Başta bu boyuttaki diski boş ayırmıştık. Gerçek bilgisayarda ad ve boyut, diskin boş olduğunu kanıtlamaz.",
+      "Her satır ayrı bir disk veya bellek. SIZE (boyut) sütununda 128G, 128 GB demek. Başta bu boyuttaki diski boş ayırmıştık. Gerçek bilgisayarda ad ve boyut, diskin boş olduğunu kanıtlamaz.",
     question: "Arch’ı kuracağımız diskin satırına dokun.",
     options: [
       [

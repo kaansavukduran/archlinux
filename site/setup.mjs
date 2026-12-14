@@ -1,3 +1,4 @@
+import { gate } from "./safety.mjs";
 import { readings } from "./teaching.mjs";
 export const start = () => ({ index: 0, answers: {} });
 export const phases = [
@@ -130,7 +131,7 @@ export function route(flow) {
       [
         "bad",
         "89f1…64be",
-        "Son iki karakter farklı. Böyle bir dosyayı kullanma, yeniden indir.",
+        "Son karakter farklı. Böyle bir dosyayı kullanma, yeniden indir.",
       ],
       ["match", "89f1…64b0"],
     ],
@@ -681,12 +682,19 @@ export function route(flow) {
     ],
   );
   menu(
+    "pacman",
+    "Paket yöneticisini tanı",
+    "Pacman, program kuran ve güncelleyen araç. Bu alan onun çalışma ayarları içindir. Ek programları bir sonraki menüden seçeceğiz.",
+    "Pacman",
+    [["defaults", "Varsayılan ayarları koru"]],
+  );
+  menu(
     "extras",
     "Ek paketlere karar ver",
-    "Pacman paket yöneticisidir. Varsayılan ayarlarını koru. Additional packages alanına istersen terminalde metin düzenlemek için nano ekle. Programları masaüstü açıldıktan sonra da kurabilirsin.",
-    "Pacman › Additional packages",
+    "Additional packages, ayrıca istediğin programları soruyor. Masaüstü profili nano metin düzenleyicisini zaten içeriyor. İstersen dosya sıkıştırmak için zip ekle. Sonradan da program kurabilirsin.",
+    "Additional packages",
     [
-      ["nano", "nano → Enter"],
+      ["zip", "zip → Enter"],
       ["empty", "Boş bırak → Enter"],
     ],
   );
@@ -695,7 +703,14 @@ export function route(flow) {
     "Saati ayarla",
     "Türkiye için Europe/Istanbul seç. Automatic time sync (NTP) internetten saati düzeltir.",
     "Timezone",
-    [["tr", "Europe/Istanbul → NTP: Yes"]],
+    [["tr", "Europe/Istanbul"]],
+  );
+  menu(
+    "ntp",
+    "Saati güncel tut",
+    "Saat dilimi nerede olduğunu, otomatik eşitleme ise saatin doğru kalmasını sağlar. İnternetteki saat kaynaklarını kullanmak için Yes seç.",
+    "Automatic time sync (NTP)",
+    [["sync", "Yes · Otomatik eşitle"]],
   );
   menu(
     "summary",
@@ -715,13 +730,9 @@ export function route(flow) {
   menu(
     "confirm",
     "Son kez diski doğrula",
-    "WIPE silinecek, KEEP korunacak demek. Fotoğrafların olduğu ARSIV’in yanında KEEP yazıyor mu? Yalnızca boş BOS-SSD silinecekse onayla. Gerçek bilgisayarda emin değilsen dur.",
-    "Confirm configuration",
+    "Seçilen aygıtları kontrol et.",
+    "Configuration preview",
     [["yes", "Yes • Sanal diske kur"]],
-    {
-      sample:
-        "WIPE   /dev/nvme0n1   BOS-SSD   128 GB\nKEEP   /dev/sda       ARSIV     512 GB",
-    },
   );
   step(
     "mount",
@@ -746,7 +757,7 @@ export function route(flow) {
         desktop +
         " / " +
         greeter +
-        (a.extras === "nano" ? " / nano" : "") +
+        (a.extras === "zip" ? " / nano / zip" : " / nano") +
         "\nSetting up user ada … OK",
     },
   );
@@ -841,12 +852,14 @@ function summary(a) {
     "Locale   " +
       (a.locale === "tr" ? "tr_TR" : "en_US") +
       " • Europe/Istanbul",
-    "zram     " + a.swap + "    " + (a.extras === "nano" ? "+ nano" : ""),
+    "zram     " + a.swap + "    " + (a.extras === "zip" ? "+ zip" : ""),
   ].join("\n");
 }
 export function choose(f, value) {
   const item = route(f)[f.index];
   if (!item) return "Prova bitti.";
+  const check = gate(item.id, f, value);
+  if (check !== undefined) return check;
   if (f.reading === item.id) {
     const lesson = readings[item.id];
     const options = lesson.options ?? [["continue", lesson.next]];
@@ -856,7 +869,20 @@ export function choose(f, value) {
     delete f.reading;
     value = item.command;
   } else if (item.command) {
-    if (value.trim().replace(/\s+/g, " ") !== item.command)
+    const line = value.trim().replace(/\s+/g, " ");
+    if (item.id === "lsblk") {
+      const fields =
+        line
+          .match(/^lsblk (?:-o |--output[= ])([A-Za-z,]+)$/)?.[1]
+          ?.toUpperCase()
+          .split(",") || [];
+      const order = fields.map((field) =>
+        ["NAME", "SIZE", "MODEL"].indexOf(field),
+      );
+      if (order.length !== 3 || new Set(order).size !== 3 || order.includes(-1))
+        return "lsblk tek başına da çalışır. Bu görevde ad, boyut ve modeli birlikte okuyacağız. -o sonrasında NAME,SIZE,MODEL sütunlarını virgülle ayır.";
+      f.order = order;
+    } else if (line !== item.command)
       return "Yazdığın komut bu adımla eşleşmedi. Başındaki # işaretini yazma. Yukarıdaki örneğe dokunup “Çalıştır”ı seçebilirsin.";
     if (readings[item.id]) {
       f.reading = item.id;
@@ -872,7 +898,39 @@ export function choose(f, value) {
   f.index++;
   return "";
 }
+export function upgrade(s) {
+  if (!s.setup || s.setupVersion >= 3) return;
+  const f = s.setup,
+    steps = route(f);
+  const old = steps.filter((t) => !["pacman", "ntp"].includes(t.id));
+  const id = old[f.index]?.id;
+  if (id) {
+    f.index = steps.findIndex((t) => t.id === id);
+    for (const [k, v] of [
+      ["pacman", "defaults"],
+      ["ntp", "sync"],
+    ])
+      if (f.index > steps.findIndex((t) => t.id === k)) f.answers[k] = v;
+    if (f.answers.extras === "nano") f.answers.extras = "empty";
+  }
+  s.setupVersion = 3;
+}
 export function back(f) {
+  if (f.check) {
+    f.check = {
+      external: null,
+      photo: "external",
+      note: "photo",
+      red: "note",
+      restore: "red",
+      compare: "restore",
+      no: null,
+      unmark: "no",
+      inspect: "unmark",
+      identified: "inspect",
+    }[f.check];
+    return;
+  }
   if (f.reading) {
     delete f.reading;
     return;
@@ -911,7 +969,8 @@ export function applySetup(f, s) {
       { Plasma: "plasma-desktop", GNOME: "gnome-shell", Xfce: "xfce4-panel" }[
         a.desktop
       ],
-      ...(a.extras === "nano" ? ["nano"] : []),
+      "nano",
+      ...(a.extras === "zip" ? ["zip"] : []),
     ]),
   ];
   s.pending = null;

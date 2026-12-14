@@ -743,3 +743,34 @@ code {
     visibility: hidden;
   }
 }
+#cmd {
+  border: 1px solid #84aaca;
+  background: #0a1728;
+  min-height: 44px;
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 16px;
+  min-width: 0;
+}
+#shell button {
+  min-height: 44px;
+  color: #102c4c;
+  background: #92d5ff;
+}
+@media (max-width: 640px) {
+  #shell label {
+    flex-basis: 100%;
+  }
+  #shell input {
+    width: 100%;
+  }
+  .console {
+    padding: 10px;
+  }
+  #log {
+    height: clamp(90px, 20dvh, 210px);
+  }
+  .body:has(.console) {
+    padding: 10px;
+  }
+}

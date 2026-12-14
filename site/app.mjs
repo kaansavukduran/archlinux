@@ -1,4 +1,4 @@
-import { start } from "./setup.mjs";
+import { start, upgrade } from "./setup.mjs";
 import { presentSetup } from "./workshop.mjs";
 import { fresh, save, boot, run, lessons, commands } from "./model.mjs";
 import { paint, icon } from "./art.mjs";
@@ -16,10 +16,11 @@ try {
 } catch {}
 // Keep the original browser data. Earlier releases had no interactive first boot.
 if (!s.setupVersion) {
-  s.setupVersion = 2;
+  s.setupVersion = 3;
   s.setup = start();
   s.step = 0;
 }
+upgrade(s);
 function restartSetup() {
   s.setup = start();
   render();
@@ -111,6 +112,13 @@ function show(a) {
 function guide() {
   const l = current(),
     ok = l.done(s);
+  if ([3, 5, 8].includes(s.step) && !s.files["notum.txt"])
+    return (
+      '<div class="intro"><div><h1>Önce notunu oluştur</h1><p>Bu derste notum.txt dosyasını kullanacağız. Üçüncü derste bir satır yazıp kaydet. Sonra Tüm dersler içinden bu derse dönebilirsin.</p>' +
+      prime("3. derse dön", "lesson:2") +
+      btn("Tüm dersler", "open:list") +
+      "</div></div>"
+    );
   return (
     '<div class="lessonbar">' +
     btn(icon("list") + "Tüm dersler", "open:list", "small") +
@@ -472,7 +480,7 @@ function clock() {
 function render() {
   persist();
   if (s.setup)
-    return presentSetup(s.setup, s, render, restartSetup, finishSetup);
+    return presentSetup(s.setup, s, render, restartSetup, finishSetup, persist);
   $("#desk").setAttribute("aria-label", "Sanal masaüstü");
   document.body.className = s.desktop;
   $("#bar").innerHTML =
@@ -687,7 +695,7 @@ document.addEventListener("click", (e) => {
           "Bu tarayıcıdaki tüm atölye notları, ders ilerlemesi ve ayarlar silinsin mi?",
         )
       ) {
-        s = { ...fresh(), setupVersion: 2, setup: start() };
+        s = { ...fresh(), setupVersion: 3, setup: start() };
         stack = [];
         cmd = "";
         return show("guide");
@@ -701,7 +709,7 @@ document.addEventListener("pointerdown", (e) => {
   if (
     max ||
     innerWidth <= 650 ||
-    !e.target.closest("header") ||
+    !e.target.closest(".window header") ||
     e.target.closest("button")
   )
     return;

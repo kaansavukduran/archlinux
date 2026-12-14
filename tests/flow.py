@@ -31,7 +31,7 @@ with sync_playwright() as p:
   steps+='write eject on f12 usb live @'.split()+[net]
   if net=='wifi':steps+=['@']*6
   steps+='@ @ @ @ en tr default auto nvme0n1 ext4 none yes systemd linux arch ada yes desktop'.split()
-  steps+=[desktop]+'open default pipewire nm nano tr install yes progress progress progress reboot ssd linux ready login'.split()
+  steps+=[desktop]+'open default pipewire nm defaults zip tr sync install yes progress progress progress reboot ssd linux ready login'.split()
   for ix,key in enumerate(steps):
    assert not page.locator('.shortcuts').count()
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,key)
@@ -44,6 +44,12 @@ with sync_playwright() as p:
      click('#translate')
      assert gloss.is_visible()
     click('.globalMenu [aria-current]')
+   if key=="checked":
+    for v in ['external','photo','note','red','restore','compare']:pick(v)
+   if key=='yes' and page.locator('.configRead').count():
+    pick('danger')
+    assert 'fotoğraf' in page.inner_text('#oops')
+    for v in ['no','unmark','inspect','identified']:pick(v)
    if key=='stick':
     pick('photos')
     assert page.locator('#oops').inner_text()
