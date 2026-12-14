@@ -14,4 +14,13 @@
 - [Arch Linux indirmeleri](https://archlinux.org/download/), [USB hazırlama](https://wiki.archlinux.org/title/USB_flash_installation_medium) ve [kurulum rehberi](https://wiki.archlinux.org/title/Installation_guide).
 - [Rufus](https://rufus.ie/tr/) ve [balenaEtcher](https://etcher.balena.io/) indirme seçenekleri.
 - [Archinstall 4.5 ana menüsü](https://github.com/archlinux/archinstall/blob/4.5/archinstall/lib/global_menu.py), [kurulum sırası](https://github.com/archlinux/archinstall/blob/4.5/archinstall/scripts/guided.py) ve [masaüstü profilleri](https://github.com/archlinux/archinstall/tree/4.5/archinstall/default_profiles/desktops).
-- Ürün adları ve temsili sistem simgeleri yalnızca seçenekleri tanıtmak içindir. Atölye hiçbir sağlayıcının resmî uygulaması değildir. Örnek ekranlar, simgeler ve eğitim kodu bu proje için yazıldı. Kurucu kodu, haricî simge paketi veya ekran görüntüsü dağıtılmıyor.
+- Ürün adları ve temsili sistem simgeleri yalnızca seçenekleri tanıtmak içindir. Atölye hiçbir sağlayıcının resmî uygulaması değildir. Örnek ekranlar, simgeler ve eğitim kodu bu proje için yazıldı. Kurucu kodu ve haricî simge paketi dağıtılmıyor.
+
+
+## Gerçek Arch ekranları
+
+14 Aralık 2026’da bu proje için alınan dört özgün QEMU ekran kaydı, `site/real-*.png`. Kaynak [Arch Linux 2026.12.01 x86-64 kalıbı](https://archive.archlinux.org/iso/2026.12.01/), Linux 7.3.6-arch1-2 ve [Archinstall 4.5](https://github.com/archlinux/archinstall/tree/4.5). Görsellerdeki programların adları ve çıktıları ilgili projelere aittir.
+
+- [Sürüm kaydı](https://archlinux.org/releng/releases/2026.12.01/) ile karşılaştırılan SHA256 değeri `f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468`.
+- ISO’nun ayrı imzası doğrulandı. [Arch indirme sayfası](https://archlinux.org/download/) üzerinden karşılaştırılan imzacı anahtarı `3E80 CA1A 8B89 F69C BA57 D98A 76A5 EF90 5444 9A5C`. Yerel anahtar halkasında imzacının kimliğine ayrıca güven verilmedi.
+- QEMU ve OVMF, boş 74 GiB VirtIO disk ve sanal DVD kullanıldı. İlk terminal, UEFI ve disk sorguları, ana menü ve eksik ayarlara odaklanma gösterilir. `archinstall --offline --dry-run` ağ ön kontrollerini atlar. Kurulum başlatılmadı. Masaüstü ekranları eğitim için oluşturulmuş temsillerdir.

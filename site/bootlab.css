@@ -1,0 +1,139 @@
+.bootlab {
+  width: min(100%, 740px);
+  background: #fbfdff;
+  color: #162d49;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font:
+    16px/1.48 system-ui,
+    sans-serif;
+}
+.bootlab .bootbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: #122844;
+  color: white;
+  font-size: 15px;
+}
+.bootlab button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #b1c6df;
+  background: white;
+  border-radius: 7px;
+  color: #164e87;
+  font:
+    600 15px/1.4 system-ui,
+    sans-serif;
+  transition: none;
+}
+.bootlab .bootbar button {
+  background: #1c395d;
+  border-color: #4c6787;
+  color: white;
+}
+.bootlab .bootbar button:hover {
+  background: #295580;
+}
+.bootlab .bootbody {
+  padding: 20px clamp(15px, 4vw, 32px);
+}
+.bootlab nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bootlab nav button {
+  width: min(17%, 60px);
+  padding: 4px;
+  font-size: 14px;
+}
+.bootlab button:hover {
+  background: #e5f3ff;
+}
+.bootlab nav [aria-current] {
+  background: #175cae;
+  border-color: #175cae;
+  color: white;
+}
+.bootlab h1 {
+  font-size: clamp(23px, 5vw, 29px);
+  line-height: 1.22;
+  margin: 16px 0 8px;
+  outline: none;
+}
+.bootlab p {
+  margin: 8px 0 14px;
+  color: #384f69;
+}
+.bootlab .bootterm {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #101c2c;
+  margin: 14px 0;
+  color: #ace4ff;
+  font:
+    15px/1.5 ui-monospace,
+    monospace;
+}
+.bootlab .bootterm div {
+  padding: 8px 14px;
+  background: #1e3653;
+}
+.bootlab pre {
+  color: #a1f4da;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: inherit;
+  padding: 16px;
+}
+.bootlab .bootchoices {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bootlab .bootchoices button {
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+}
+.bootlab .bootchoices button:after {
+  content: "›";
+  margin-left: auto;
+  font-size: 20px;
+}
+.bootlab [role="alert"]:not(:empty) {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #fff2d9;
+  border-left: 4px solid #cc8128;
+  color: #714018;
+}
+.bootlab small {
+  display: block;
+  margin-top: 15px;
+  font-size: 13px;
+  color: #47607d;
+}
+@media (max-width: 500px) {
+  .bootlab .bootterm {
+    font-size: 13px;
+  }
+  .bootlab pre {
+    padding: 12px 10px;
+  }
+  .bootlab .bootbar {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .bootlab .bootbody {
+    padding-top: 13px;
+  }
+}

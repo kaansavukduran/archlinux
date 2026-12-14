@@ -116,7 +116,7 @@ function toolPanel(item, f) {
     );
   if (a.os === "ubuntu")
     return (
-      '<div class="fields"><span>Image to Restore</span><b>archlinux-…-x86_64.iso</b><span>Destination</span><b>' +
+      '<div class="fields"><span>Image to Restore</span><b>archlinux-2026.12.01-x86_64.iso</b><span>Destination</span><b>' +
       (a.usb ? "ATOLYE (16 GB)" : "USB seç ↓") +
       "</b></div>"
     );
@@ -124,7 +124,9 @@ function toolPanel(item, f) {
     '<div class="fields"><span>Aygıt</span><b>' +
     (a.usb ? "ATOLYE (16 GB)" : "USB seç ↓") +
     "</b><span>Önyükleme seçimi</span><b>" +
-    (a.source ? "archlinux-…-x86_64.iso" : "Disk ya da ISO yansıması") +
+    (a.source
+      ? "archlinux-2026.12.01-x86_64.iso"
+      : "Disk ya da ISO yansıması") +
     "</b><span>Bölüm düzeni</span><b>" +
     (a.layout ? "GPT" : "Seçilmedi") +
     "</b><span>Hedef sistem</span><b>" +
@@ -152,7 +154,7 @@ function dictionary(item, answers, source) {
   const hashHelp = item.hash
     ? "<p>Gerçek indirmede <b>archlinux.org/download/</b> sayfasında “Checksums and signatures” başlığının altında SHA256 satırını bulursun. İndirdiğin dosyanın olduğu klasörde " +
       (answers.os === "win" ? "PowerShell" : "Terminal") +
-      " açılır. Aşağıdaki örnekte üç noktanın yerine dosyadaki tarih gelir. Bu provada bunları yapman gerekmiyor.</p><code>" +
+      " açılır. Aşağıdaki komutta dosya adını kendi indirdiğin sürüme göre yazarsın. Resmî değer de aynı sürümden olmalı. Küçük ve büyük harfler aynı değeri gösterir. Ayrıca imzayı doğrulamak gerekir.</p><code>" +
       item.hash +
       "</code>"
     : "";
@@ -248,6 +250,8 @@ function controls(item, f) {
   const menu = mainMenu(item, f);
   if (menu) return menu;
   let part = illustration(item.id) + toolPanel(item, f);
+  if (item.id === "verify")
+    return `<div class="hashList"><pre>${item.sample}</pre>${item.options.map(([k, label], index) => '<button class="option" data-pick="' + k + '"><span><b>Sonuç ' + (index + 1) + "</b><br>" + label + "</span></button>").join("")}</div>`;
   if (item.sample && item.id !== "layout")
     part += "<pre>" + item.sample + "</pre>";
   if (item.command)
@@ -280,6 +284,14 @@ function content(item, f, rows, s) {
     "https://archinstall.archlinux.page/installing/guided.html",
     "https://wiki.archlinux.org/title/General_recommendations",
   ];
+  const example = {
+    uefi: "welcome",
+    lsblk: "lsblk",
+    archinstall: "menu",
+    language: "menu",
+    summary: "missing",
+    confirm: "missing",
+  }[item.id];
   const drill = safeguard(item.id, f);
   const result = f.reading ? readings[item.id] : null;
   const klass =
@@ -312,6 +324,8 @@ function content(item, f, rows, s) {
  ${visual(item, f)}
  ${item.id === "hardware" ? '<button class="labLink" data-act="lab:hardware">Bilgisayarımın özelliklerini nasıl bulurum? →</button>' + (s.suggested ? "<p>" + (s.suggested.route === "eligible" ? "Örnek hedefin " + (s.suggested.cpu === "amd" ? "AMD" : "Intel") + " işlemcili. Aşağıdan bu profili seçebilirsin." : "Bu hedef için yalnızca prova öneriliyor. Aşağıda bir örnek seç.") + "</p>" : "") : ""}
  ${["archinstall", "language"].includes(item.id) ? '<button class="labLink" data-act="lab:installer">Serbest prova · 20 menüyü kendin dene →</button>' : ""}
+ ${["key", "network"].includes(item.id) ? '<button class="labLink" data-act="lab:bootlab">Benim ekranım farklıysa ne yaparım? →</button>' : ""}
+ ${example ? '<button class="labLink" data-act="real:' + example + '">Gerçek Arch ekranında nasıl görünüyor? →</button>' : ""}
  ${dictionary(item, answers, item.url || links[item.group])}</div>
  <div class="display ${klass}"><div class="caption">${result ? "Komutun cevabı" : item.command ? "Terminal · USB’den çalışan Linux" : mainMenu(item, f) ? "Archinstall • Ana menü" : item.screen}</div><div class="screen">${controls(item, f)}<div role="alert" id="oops"></div></div></div></div>
  <div class="under">${!answers.confirm ? '<button id="prev">← Geri</button>' : "<span>Kurulum onaylandı</span>"}<span>Yalnızca sanal bilgisayar</span><button id="restart">Baştan başla</button></div>`

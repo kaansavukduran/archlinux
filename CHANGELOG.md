@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 1.5 · Elle kurulum, kurtarma ve gerçek ekranlar
+
+Dört senaryoda ext4, Btrfs, değişen donanımla kurulum ve açılış kaydı kurtarma çalışılabilir. Beş ek açılış ve Wi-Fi alıştırması bulunur. ISO denetiminde örneğin 64 karakteri karşılaştırılır. QEMU’da doğruladığımız kurulum kalıbından alınmış dört ekranı açıp büyütebilir, hangi satırı nasıl okuyacağını deneyebilirsin. Tam kurulum ve masaüstleri simülasyondur.
+
 ## 1.4 · Günlük kullanım ve sorun çözme
 
 Yedi günlük kullanım deneyi ve sekiz arıza alıştırması eklendi. İki oturum arasında geçerken notunu koru. Plasma, GNOME ve Xfce örneklerinde belgeyle çalış, arşivle ve yedeğini aç. Depo, AUR, Flatpak, günlük süzme ve ayarları dene. Bağlantı, ağ geçidi, DNS, hizmet, disk, yedek, bakım veya oturum sorununu çöz ve ikinci örnekte yardımsız tekrarla.

@@ -696,6 +696,13 @@ document.addEventListener("click", (e) => {
   const [id, a] = el.dataset.act.split(":");
   msg = "";
   switch (id) {
+    case "real":
+      s.labs ??= {};
+      s.labs.real ??= {};
+      s.labs.real.startAt = a;
+      s.lab = "real";
+      delete s.returnMap;
+      return render();
     case "lab":
       s.lab = a;
       delete s.returnMap;

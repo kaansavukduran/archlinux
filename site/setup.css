@@ -879,3 +879,22 @@ body.setup {
     font-size: 21px;
   }
 }
+.hashList .option,
+.hashList pre {
+  text-align: left;
+  font:
+    15px/1.6 ui-monospace,
+    monospace;
+  font-variant-numeric: slashed-zero;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+}
+.hashList pre {
+  background: #e1f3f7;
+  color: #0a3851;
+  border-radius: 8px;
+}
+.hashList .option span {
+  min-width: 0;
+}

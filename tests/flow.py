@@ -57,6 +57,10 @@ with sync_playwright() as p:
    if key=='nvme0n1':
     pick('sda')
     assert 'dosyaların' in page.locator('#oops').inner_text()
+   if key=='match':
+    pick('bad')
+    assert 'Beşinci grubu' in page.inner_text('#oops')
+    assert page.evaluate('[...document.querySelectorAll(".hashList *")].every(x=>x.scrollWidth<=x.clientWidth+1||x.tagName==="B"||x.tagName==="BR")')
    if key=='@':
     page.fill('#practice','hata')
     page.press('#practice','Enter')
@@ -67,6 +71,10 @@ with sync_playwright() as p:
      click('.gloss summary')
      assert {'cat':'çipte','lsblk':'sütun','archinstall':'yönetici'}[command] in page.locator('.gloss dl').inner_text()
      click('.gloss summary')
+    if command=='lsblk':
+     click('[data-act="real:lsblk"]')
+     assert "2 · Diskler" in page.locator('[data-tab][aria-current]').inner_text()
+     click('[data-exit]')
     if command=='archinstall':
      page.reload()
      assert '128 GB' in page.locator('.remember').inner_text()

@@ -37,7 +37,7 @@ export function route(flow) {
     win = os === "win",
     mac = os === "mac";
   const tool = win ? "Rufus" : mac ? "balenaEtcher" : "Disk Image Writer";
-  const file = "archlinux-YYYY.MM.DD-x86_64.iso";
+  const file = "archlinux-2026.12.01-x86_64.iso";
   const target = [
     ["stick", "ATOLYE • 16 GB • Boş USB"],
     [
@@ -102,7 +102,7 @@ export function route(flow) {
   step(
     "iso",
     "Kurulum kalıbını indir",
-    "Dosya adlarının en sonuna bak. Bilgisayarı başlatacak olanın sonu .iso ile biter. YYYY.MM.DD yerine gerçek sitede yıl, ay ve gün görürsün.",
+    "Dosya adlarının en sonuna bak. Bilgisayarı başlatacak olanın sonu .iso ile biter. 2026.12.01 bu örneğin tarihi. Güncel indirmede tarih değişir.",
     "Index of /archlinux/iso/latest/",
     [
       [
@@ -119,24 +119,27 @@ export function route(flow) {
     ],
   );
   const hash = win
-    ? "Get-FileHash .\\archlinux-…-x86_64.iso -Algorithm SHA256"
+    ? "Get-FileHash .\\archlinux-2026.12.01-x86_64.iso -Algorithm SHA256"
     : mac
-      ? "shasum -a 256 archlinux-…-x86_64.iso"
-      : "sha256sum archlinux-…-x86_64.iso";
+      ? "shasum -a 256 archlinux-2026.12.01-x86_64.iso"
+      : "sha256sum archlinux-2026.12.01-x86_64.iso";
+  const sum =
+    "f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468";
+  const groupHash = (v) => v.match(/.{8}/g).join(" ");
   step(
     "verify",
     "İndirme sağlam mı?",
-    "İndirirken tek bir parça bile değişirse dosyanın kontrol kodu değişir. Burada iki kısa örnek var. Resmî değerle harfi harfine aynı olanı bul. Gerçekte 64 karakterin hepsini karşılaştırırsın.",
-    "SHA256 • Örnek karşılaştırma",
+    "Dosyanın içeriğini ölçen koda SHA256 denir. 1 Aralık 2026 kalıbının resmî değerini iki sonuçla karşılaştır. Okumayı kolaylaştırmak için sekizerli grupladık. Hangi sonuç 64 karakterin tamamında eşleşiyor?",
+    "SHA256 · 2026.12.01",
     [
       [
         "bad",
-        "89f1…64be",
-        "Son karakter farklı. Böyle bir dosyayı kullanma, yeniden indir.",
+        groupHash(sum.replace("67b44829", "67b44839")),
+        "Beşinci grubu karşılaştır. 67b44839 ile 67b44829 arasında tek rakam farklı. Yazmayı durdur. Doğru sürümü güvenilir kaynaktan yeniden indir ve doğrula.",
       ],
-      ["match", "89f1…64b0"],
+      ["match", groupHash(sum)],
     ],
-    { sample: "Resmî değer   89f1…64b0", hash },
+    { sample: "Resmî değer\n" + groupHash(sum), hash },
   );
   group = 1;
   if (win) {

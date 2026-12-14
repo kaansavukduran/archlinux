@@ -163,3 +163,14 @@ test("yeni kurulumda öğrenci notu ve geçmişi kalır, makine durumu sıfırla
   assert.equal(s.cwd, "");
   assert.deepEqual(s.history, []);
 });
+test("indirilen örnekte tek karakter farkını yakalamadan USB’ye geçilmez", () => {
+  const f = start();
+  advance(f, "verify");
+  const sample = route(f)[f.index];
+  const [bad, good] = sample.options.map((opt) => opt[1].replaceAll(" ", ""));
+  assert.equal(good.length, 64);
+  assert.equal([...good].filter((v, i) => v !== bad[i]).length, 1);
+  assert.match(choose(f, "bad"), /Beşinci/);
+  assert.equal(route(f)[f.index].id, "verify");
+  assert.equal(choose(f, "match"), "");
+});
