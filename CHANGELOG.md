@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.6 · Güncelleme ve sistem onarımı
+
+İndirme hatasını düzelt, sorunlu paketin önceki sürümünü dene ve açılmayan sistemi USB’den onar. Sonra çalıştığını doğrula. Üç örnek arıza ve kısaltılmış çıktılar kullanılır. Bir paketi geri almanın diğer paketlere etkisi gerçek sistemde ayrıca araştırılmalıdır.
+
 ## 2.5 · Oyun, kayıt ve aygıtlar
 
 Steam’de ekran kartına uygun paketi seç ve Proton’u ayarla, OBS ile pencere kaydet, Bluetooth eşleşmesini kontrol et ve yazıcıdan deneme sayfası al. Örnek oyun ve cihazlar kullanılır. Gerçek hesap açılmaz, ekran veya ses kaydı alınmaz, bilgisayarına cihaz bağlanmaz.

@@ -4,6 +4,7 @@ import { mountGpulab } from "./gpulab.mjs";
 import { mountDual } from "./dual.mjs";
 import { mountSessions } from "./sessions.mjs";
 import { mountDevices } from "./devices.mjs";
+import { mountRecovery } from "./recovery.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -58,6 +59,17 @@ export const practices = {
     shortcut: "Oyun, ekran kaydı ve aygıtları dene",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 4 görev",
+  },
+  recovery: {
+    mount: mountRecovery,
+    title: "Güncelleme ve sistem onarımı",
+    summary:
+      "İndirme hatasını düzelt, sorunlu paketin önceki sürümünü dene ve açılmayan sistemi USB’den onar. Sonra çalıştığını doğrula.",
+    hash: "kurtarma",
+    steps: ["reboot"],
+    shortcut: "Güncellemeden sonra sistem açılmazsa ne yaparım?",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 3 arıza",
   },
 };
 export function practiceLinks(step, done) {

@@ -219,6 +219,7 @@ export function showAcademy(s, save, render, desktop) {
  ${lesson("manual")}
  ${lesson("tune")}
  ${lesson("storage")}
+ ${lesson("recovery")}
  <h2 tabindex="-1" id="group-exam">Kendi başına dene</h2>
  ${lesson("exam")}
  <p class="mapNote">Sınavın içinde gerçek bir sanal makineye geçiş için kontrol listesi de var. Bu deneme isteğe bağlı. Gerçek bilgisayardaki dosyalarını burada kullanma.</p>

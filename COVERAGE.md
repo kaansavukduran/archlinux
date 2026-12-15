@@ -48,3 +48,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Windows’u koruyarak Arch kur** · 512 GiB kapasiteli bir UEFI bilgisayarda EFI bölümü korunur. Bu bağımsız alıştırma, ana dersin boş diske kurulumunu değiştirmez.
 - **Dört masaüstünü dene** · Her uygulama tek pencere açar. Hyprland kısayollarında sanal Super tuşu kullanılır. Ana kurulum için Plasma, GNOME ve Xfce seçenekleri korunur.
 - **Oyun, kayıt ve aygıtlar** · Örnek oyun ve cihazlar kullanılır. Gerçek hesap açılmaz, ekran veya ses kaydı alınmaz, bilgisayarına cihaz bağlanmaz.
+- **Güncelleme ve sistem onarımı** · Üç örnek arıza ve kısaltılmış çıktılar kullanılır. Bir paketi geri almanın diğer paketlere etkisi gerçek sistemde ayrıca araştırılmalıdır.

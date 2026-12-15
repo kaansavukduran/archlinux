@@ -420,7 +420,8 @@ function care() {
     ) +
     "<p><code>sudo</code> yönetici izni ister. <code>pacman</code> programları kurup güncelleyen araçtır. <code>-Syu</code> ile güncel listeyi alır ve birlikte çalışan parçaları bir arada güncellersin.</p>" +
     prime("Kontrol ettim, terminali aç", "review") +
-    btn("Bir sorun olursa ne yaparım?", "lab:clinic")
+    btn("Bir sorun olursa ne yaparım?", "lab:clinic") +
+    btn("Güncelleme ve sistem onarımı", "lab:recovery")
   );
 }
 const tips = [
