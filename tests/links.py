@@ -12,6 +12,7 @@ links = {
     "diskler": "layout",
     "klasorler": "explorer",
     "terminal": "consolelab",
+    "gunluk-isler": "apps",
     "uefi": "firmware",
     "nvidia": "gpulab",
     "cift-acilis": "dual",
@@ -45,6 +46,14 @@ with sync_playwright() as p:
         back()
         assert state()["setup"] == before
         page.locator(".mapOpen").click()
+        search=page.locator(".mapFind input")
+        search.fill("Spotify")
+        expect(page.locator(".lessonLink:visible")).to_have_count(1)
+        expect(page.locator('[data-destination=apps]')).to_be_visible()
+        search.fill("SÜRÜCÜ nvidia")
+        expect(page.locator('[data-destination=gpulab]')).to_be_visible()
+        search.fill("OlmayanDers")
+        expect(page.locator(".lessonLink:visible")).to_have_count(0)
         for group in ("desktop", "advanced", "exam", "install"):
             page.locator(f'[data-group="{group}"]').click()
             expect(page.locator("#group-" + group)).to_be_focused()

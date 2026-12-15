@@ -12,6 +12,7 @@ import { mountBios } from "./bios.mjs";
 import { mountLayout } from "./layout.mjs";
 import { mountExplorer } from "./explorer.mjs";
 import { mountConsolelab } from "./consolelab.mjs";
+import { mountApps } from "./apps.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -155,6 +156,17 @@ export const practices = {
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length +
       " / 7 çalışma",
+  },
+  apps: {
+    mount: mountApps,
+    title: "Arch ile bir gün",
+    summary:
+      "Tarayıcı, kod editörü, müzik ve sohbet uygulamalarını kur. AUR tarifini incele, Flatpak’i dene, sunum yap ve oyunları çalıştır.",
+    hash: "gunluk-isler",
+    steps: [],
+    shortcut: "",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 6 görev",
   },
 };
 export function practiceLinks(step, done) {

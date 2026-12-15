@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.7 · Arch ile bir gün
+
+Ders haritasında konu veya uygulama ara. Tarayıcı, kod editörü, müzik ve sohbet uygulamalarını kur. AUR tarifini incele, Flatpak’i dene, sunum yap ve oyunları çalıştır. Yazılım merkezi bu atölyeye özgü bir örnek panel. Hesap açılmaz. Görüntü, yazdırma ve oyun çıktıları örnektir.
+
 ## 3.6 · Terminalde çalış
 
 Bash ve Zsh’de dosyaları düzenle, izinleri kontrol et, komutları birbirine bağla. Süreçleri, hizmetleri ve tam sistem güncellemesini dene. Terminal ve klasör keşfi aynı dosyaları paylaşır. İki kabuğun temel söz dizimi, belirli komutlar ve örnek hizmetler desteklenir. Gerçek komut çalıştırılmaz.

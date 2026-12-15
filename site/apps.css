@@ -1,0 +1,460 @@
+.appDay {
+  max-width: 1150px;
+  background: #fbfdff;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 16px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.appDay button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.appDay .ap-head,
+.appDay .ap-bottom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+}
+.appDay .ap-head {
+  color: white;
+  background: #112642;
+  font-size: 18px;
+}
+.appDay .ap-head span {
+  margin-left: auto;
+  color: #d7e7fb;
+  font-size: 15px;
+}
+.appDay .ap-head button {
+  background: #294868;
+  color: white;
+}
+.appDay .ap-head button:hover {
+  background: #355a83;
+}
+.appDay nav {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0 18px;
+  gap: 4px;
+  background: #edf4fc;
+  border-bottom: 1px solid var(--line);
+}
+.appDay nav button {
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  color: #335472;
+  min-height: 52px;
+}
+.appDay nav button[aria-pressed="true"] {
+  color: #104c94;
+  border-color: var(--blue);
+  background: #d8eaff;
+}
+.ap-main {
+  display: grid;
+  grid-template-columns: minmax(0, 0.77fr) minmax(0, 1.23fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 54px);
+  padding: clamp(24px, 3vw, 38px);
+}
+.appDay small {
+  font-size: 14px;
+  display: block;
+  color: #415c79;
+}
+.appDay h1 {
+  font-size: clamp(22px, 2.3vw, 30px);
+  margin: 11px 0 14px;
+}
+.appDay h1:focus {
+  outline: none;
+}
+.ap-guide small {
+  color: #1b598d;
+  font-weight: 600;
+}
+.ap-tip {
+  border-left: 3px solid #93bbee;
+  padding: 4px 0 4px 14px;
+  font-size: 15px;
+  color: #29476a;
+  margin-bottom: 12px;
+}
+.appDay summary {
+  color: #0b539a;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 8px 0;
+  font-size: 15px;
+}
+.appDay a {
+  color: #105595;
+}
+.ap-desk {
+  border: 1px solid #b4c8df;
+  box-shadow: 0 5px 16px #132e5317;
+  border-radius: 11px;
+  overflow: hidden;
+  background: white;
+}
+.ap-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 54px;
+  padding: 4px 18px;
+  background: #dce8f8;
+  color: #172e4c;
+}
+.ap-title button {
+  margin-left: auto;
+  color: #104e95;
+}
+.ap-title button:hover {
+  background: #fff;
+}
+.ap-body {
+  display: grid;
+  gap: 13px;
+  padding: 18px;
+  min-height: 284px;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 15px;
+}
+.ap-body p,
+.ap-body h3,
+.ap-body pre {
+  margin: 0;
+}
+.ap-counter {
+  text-align: right;
+  font-size: 14px;
+  color: #386183;
+}
+.ap-package {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.ap-package + .ap-package {
+  padding-top: 13px;
+  border-top: 1px solid #dee8f6;
+}
+.ap-package svg {
+  width: 36px;
+  height: 36px;
+}
+.ap-package strong {
+  font-size: 16px;
+}
+.ap-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ap-row button,
+.ap-body button {
+  color: #0b4d8c;
+  border: 1px solid #b8cce5;
+}
+.appDay .main {
+  background: #155cb2;
+  color: white;
+  border-color: #155cb2;
+}
+.appDay .main:hover {
+  background: #0a458b;
+}
+.ap-package .ap-row {
+  justify-content: flex-end;
+}
+.ap-body .choice[aria-pressed="true"] {
+  border-color: #0e6196;
+  background: #deeffe;
+  color: #073971;
+}
+.ap-body .choice[aria-pressed="true"]::before {
+  content: "✓";
+}
+.ap-command {
+  background: #111e30;
+  color: #d7f3fe;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+}
+.ap-notice:not(:empty) {
+  padding: 10px 12px;
+  background: #e4f4ee;
+  color: #0b5645;
+  border-radius: 6px;
+}
+.ap-notice.warn {
+  background: #fff0ca;
+  color: #80410a;
+}
+.ap-notice:empty {
+  display: none;
+}
+.ap-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  background: #15283f;
+  color: #e5f1ff;
+  padding: 7px;
+}
+.ap-tray button {
+  padding: 6px 10px;
+  font-size: 14px;
+  border-bottom: 3px solid transparent;
+}
+.ap-tray button[aria-pressed="true"] {
+  background: #365878;
+  color: white;
+  border-color: #8ee3ff;
+}
+.ap-tray button:hover {
+  background: #345777;
+}
+.ap-tray svg {
+  width: 23px;
+  height: 23px;
+}
+.ap-bottom {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: #405c78;
+}
+.ap-bottom button {
+  color: #0b539a;
+}
+.ap-bottom details {
+  max-width: 38%;
+}
+.ap-url {
+  background: #e9eef6;
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: #2d4d6b;
+  font-size: 14px;
+}
+.ap-page {
+  background: #e3f5f1;
+  padding: 18px;
+  color: #114d40;
+  text-align: center;
+}
+.ap-record {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #0d4836;
+  font-size: 18px;
+  font-weight: 600;
+}
+.ap-record i {
+  display: grid;
+  place-items: center;
+  height: 72px;
+  width: 72px;
+  border-radius: 6px;
+  background: linear-gradient(125deg, #13604f, #3db883);
+  color: #fff;
+  font-size: 34px;
+  font-style: normal;
+}
+.ap-signal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ap-signal span {
+  margin-right: 8px;
+}
+.ap-signal i {
+  height: 18px;
+  flex: 1;
+  background: #d3deeb;
+  border-radius: 3px;
+}
+.ap-signal.on i:not(:last-child) {
+  background: #16816a;
+}
+.ap-monitors {
+  display: flex;
+  gap: 5px;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px 0 25px;
+  background: #edf4fa;
+}
+.ap-monitors span {
+  display: grid;
+  place-items: center;
+  background: #166687;
+  color: white;
+  border: 4px solid #193b57;
+  border-radius: 5px;
+  width: 40%;
+  min-height: 73px;
+  position: relative;
+  text-align: center;
+}
+.ap-monitors span::after {
+  content: "";
+  position: absolute;
+  height: 9px;
+  bottom: -13px;
+  width: 22%;
+  border-bottom: 3px solid #193b57;
+  background: linear-gradient(
+    to right,
+    transparent 40%,
+    #193b57 40%,
+    #193b57 60%,
+    transparent 60%
+  );
+}
+.ap-monitors span + span {
+  width: 47%;
+  min-height: 90px;
+}
+.ap-monitors span.bad {
+  background: #071021;
+}
+.ap-sheet {
+  background: white;
+  border: 1px solid #a9bccc;
+  box-shadow: 2px 4px 8px #15283f22;
+  padding: 13px;
+  font-size: 14px;
+  max-width: 166px;
+  min-height: 120px;
+}
+.ap-steam {
+  background: #16263d;
+  color: white;
+  display: grid;
+  gap: 16px;
+  border-radius: 8px;
+  padding: 20px;
+}
+.ap-steam strong {
+  font-size: 21px;
+}
+.ap-steam small {
+  color: #c2deff;
+}
+.ap-steam .choice {
+  background: #fff;
+}
+.ap-reset {
+  max-width: 680px;
+  padding: 32px;
+  margin: auto;
+}
+@media (max-width: 1050px) {
+  .ap-main {
+    grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr);
+    gap: 22px;
+  }
+  .ap-package {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ap-package .ap-row {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 820px) {
+  .ap-main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+  .appDay nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0 8px;
+  }
+  .appDay nav button {
+    padding: 6px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .ap-bottom details {
+    max-width: 100%;
+  }
+  .appDay .ap-head,
+  .appDay .ap-bottom {
+    padding: 10px 15px;
+    gap: 6px 10px;
+  }
+  .ap-tray button {
+    flex: 1;
+  }
+}
+@media (max-width: 485px) {
+  .ap-main {
+    padding: 14px;
+    gap: 10px;
+  }
+  .ap-body {
+    padding: 12px;
+    min-height: 0;
+  }
+  .ap-package {
+    gap: 7px;
+  }
+  .ap-package .ap-row {
+    grid-column: 1/-1;
+  }
+  .ap-tray button {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 68px;
+    padding: 6px 4px;
+    font-size: 13px;
+  }
+  .ap-title {
+    gap: 7px;
+    padding: 4px 10px;
+  }
+  .ap-title button {
+    padding: 5px;
+    flex: none;
+    font-size: 14px;
+  }
+  .appDay .ap-head {
+    font-size: 15px;
+  }
+  .appDay .ap-head span {
+    font-size: 14px;
+  }
+  .ap-bottom span {
+    order: 3;
+    width: 100%;
+  }
+  .ap-row button {
+    flex: auto;
+  }
+  .ap-guide p {
+    margin-bottom: 10px;
+  }
+}

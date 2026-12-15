@@ -167,6 +167,7 @@ function lessonList() {
   return (
     btn("Ders haritası ve alıştırmalar", "lab:map") +
     btn("Oyun, kayıt ve aygıtlar", "lab:devices") +
+    btn("Arch ile bir gün", "lab:apps") +
     "<h1>Masaüstü dersleri</h1><p>" +
     done() +
     " / " +

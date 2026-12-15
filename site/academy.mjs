@@ -216,6 +216,8 @@ export function showAcademy(s, save, render, desktop) {
  <p>İlk kez başlıyorsan önce bilgisayarın içini incele. Profilini oluşturup rehberli kuruluma geç. Ek alıştırmalarda çalışırken kurulum adımın korunur.</p>
  <button class="resumeCourse" data-destination="return">Kaldığım yere dön <span>${here} →</span></button>
  <div class="mapJumps" aria-label="Ders bölümleri"><button data-group="install">Kurulum</button><button data-group="desktop">İlk oturum</button><button data-group="advanced">İleri</button><button data-group="exam">Sınavlar</button></div>
+ <label class="mapFind">Derslerde ara<input type="search" autocomplete="off" maxlength="64" placeholder="Örn. NVIDIA, disk, Steam" /></label>
+ <div class="mapMatches" role="status"></div>
  <h2 tabindex="-1" id="group-install">Kurulum ve ilk açılış</h2>
  ${lesson("basics")}
  ${lesson("hardware")}
@@ -236,6 +238,7 @@ export function showAcademy(s, save, render, desktop) {
  ${lesson("daily")}
  ${lesson("sessions")}
  ${lesson("devices")}
+ ${lesson("apps")}
  ${lesson("clinic")}
  ${lesson("gpulab")}
  <h2 tabindex="-1" id="group-advanced">İleri alıştırmalar</h2>
@@ -249,8 +252,12 @@ export function showAcademy(s, save, render, desktop) {
  <p class="mapNote">İki sınavdan sonra gerçek Arch’ı denemek istersen Genel sınav → Gerçek Arch için sanal makine rehberi yolunu izle. Yalnızca boş sanal disk kullan.</p>
  ${lesson("transfer")}
  </div></div>`;
+  wireSearch(desk);
   for (const jump of desk.querySelectorAll("[data-group]"))
     jump.onclick = () => {
+      const search = desk.querySelector(".mapFind input");
+      search.value = "";
+      search.oninput();
       const heading = desk.querySelector("#group-" + jump.dataset.group);
       heading.focus({ preventScroll: true });
       heading.scrollIntoView({ block: "start" });
@@ -279,4 +286,54 @@ export function showAcademy(s, save, render, desktop) {
         else desktop(dest);
       }
     };
+}
+
+const terms = {
+  basics: "RAM SSD Linux bilgisayarın içi çekirdek güç",
+  machine: "profil anakart CPU GPU NVIDIA Intel AMD RAM SSD HDD",
+  return: "USB Rufus Etcher Windows Mac Ubuntu yedek",
+  bios: "MSI ASUS Gigabyte BIOS Legacy güvenli açılış",
+  layout:
+    "disk bölümleme GPT MBR LUKS şifreleme EFI /boot /home Btrfs ext4 zram swap",
+  explorer:
+    "dizin dosya sistemi /home /etc /usr /dev /var /proc /tmp ls pwd cat",
+  consolelab:
+    "nano sudo pacman chmod kullanıcı izinler süreçler ps systemctl systemd boru yönlendirme",
+  apps: "Firefox Chromium Discord Spotify VS Code yay Steam Proton Wine Bluetooth mikrofon yazıcı monitör oyun Türkçe",
+  devices: "Steam OBS CUPS bluetooth oyun ekran kaydı Proton",
+  sessions: "KDE Plasma GNOME Xfce Hyprland",
+  recovery: "paket geri alma pacman açılmıyor arıza initramfs chroot",
+  gpulab: "sürücü ekran kartı GTX RTX nouveau PRIME hibrit",
+  exam: "sanal makine",
+};
+const fold = (value) =>
+  value
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll("ı", "i");
+function wireSearch(desk) {
+  const search = desk.querySelector(".mapFind input");
+  const result = desk.querySelector(".mapMatches");
+  const rows = [...desk.querySelectorAll(".lessonLink")].map((row) => [
+    row,
+    fold(row.textContent + " " + (terms[row.dataset.destination] || "")),
+  ]);
+  search.oninput = () => {
+    const words = fold(search.value.trim()).split(/\s+/);
+    let count = 0;
+    for (const [row, text] of rows) {
+      row.hidden = !words.every((word) => text.includes(word));
+      if (!row.hidden) count++;
+    }
+    for (const element of desk.querySelectorAll(
+      ".mapBody h2,.mapBody .mapNote,.mapBody .labResult",
+    ))
+      element.hidden = !!words[0];
+    result.textContent = !words[0]
+      ? ""
+      : count
+        ? count + " sonuç"
+        : "Bu konuda ders bulunamadı. Daha kısa bir kelime dene.";
+  };
 }

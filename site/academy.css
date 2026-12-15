@@ -209,3 +209,31 @@
   outline: 3px solid #b25100;
   outline-offset: 3px;
 }
+.mapBody [hidden] {
+  display: none;
+}
+.mapFind {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.mapFind input {
+  font-weight: 400;
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid #93a9c2;
+  min-width: 175px;
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: white;
+  color: #162b47;
+  font-size: 16px;
+}
+.mapMatches:not(:empty) {
+  margin: 12px 0;
+  color: #405676;
+  font-size: 15px;
+}
