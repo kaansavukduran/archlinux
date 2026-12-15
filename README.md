@@ -2,7 +2,7 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**3.5** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**3.6** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -44,6 +44,7 @@ Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 - [Anakart menüleri ve açılış sorunları](https://kaansavukduran.github.io/archlinux/#bios) · ASUS, MSI ve Gigabyte örneklerinde USB’yi bul. Açılış sırasını, güvenlik uyarısını, görünmeyen SSD’yi ve Wi-Fi kartını incele.
 - [Diski böl ve dosyaları yerleştir](https://kaansavukduran.github.io/archlinux/#diskler) · Bir diskte kök ve ev alanını ayır, sonra ev klasörünü ikinci diske taşı. Açılışta hangi dosyanın nereden okunduğunu kontrol et.
 - [Linux klasörlerini keşfet](https://kaansavukduran.github.io/archlinux/#klasorler) · Dosya yöneticisini ve terminali birlikte kullan. Bir klasöre tıkla, yolunu oku, notunu terminalden düzenle ve dosyadaki değişikliği gör.
+- [Terminalde çalış](https://kaansavukduran.github.io/archlinux/#terminal) · Bash ve Zsh’de dosyaları düzenle, izinleri kontrol et, komutları birbirine bağla. Süreçleri, hizmetleri ve tam sistem güncellemesini dene.
 
 ## Kurulumdan sonra
 

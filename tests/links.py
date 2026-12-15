@@ -11,6 +11,7 @@ links = {
     "bios": "bios",
     "diskler": "layout",
     "klasorler": "explorer",
+    "terminal": "consolelab",
     "uefi": "firmware",
     "nvidia": "gpulab",
     "cift-acilis": "dual",

@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.6 · Terminalde çalış
+
+Bash ve Zsh’de dosyaları düzenle, izinleri kontrol et, komutları birbirine bağla. Süreçleri, hizmetleri ve tam sistem güncellemesini dene. Terminal ve klasör keşfi aynı dosyaları paylaşır. İki kabuğun temel söz dizimi, belirli komutlar ve örnek hizmetler desteklenir. Gerçek komut çalıştırılmaz.
+
 ## 3.5 · Linux klasörlerini keşfet
 
 Dosya yöneticisini ve terminali birlikte kullan. Bir klasöre tıkla, yolunu oku, notunu terminalden düzenle ve dosyadaki değişikliği gör. İki pencere aynı örnek klasöre bakar. Sistem dosyaları örnektir. Yazma ev dizini ve belirli geçici dosyalarla sınırlıdır.

@@ -11,6 +11,7 @@ import { mountMachine } from "./machine.mjs";
 import { mountBios } from "./bios.mjs";
 import { mountLayout } from "./layout.mjs";
 import { mountExplorer } from "./explorer.mjs";
+import { mountConsolelab } from "./consolelab.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -142,6 +143,18 @@ export const practices = {
     shortcut: "",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 8 keşif",
+  },
+  consolelab: {
+    mount: mountConsolelab,
+    title: "Terminalde çalış",
+    summary:
+      "Bash ve Zsh’de dosyaları düzenle, izinleri kontrol et, komutları birbirine bağla. Süreçleri, hizmetleri ve tam sistem güncellemesini dene.",
+    hash: "terminal",
+    steps: [],
+    shortcut: "",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length +
+      " / 7 çalışma",
   },
 };
 export function practiceLinks(step, done) {

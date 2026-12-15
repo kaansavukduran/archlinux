@@ -553,7 +553,8 @@ function term() {
       ? ""
       : '<details class="dictionary"><summary>Komutları keşfet · Donanım, dosyalar, izinler, ağ ve paketler</summary><p>Bir komutu seç. Açıklamasını oku, sonra Çalıştır. ↑ ve ↓ önceki komutları getirir. Listede tek eşleşme varsa Tab öneriyi tamamlar. Ctrl+C bekleyen soruyu iptal eder.</p><div class="chips">' +
         commands.map((c) => btn(c, "type:" + c)).join("") +
-        "</div></details>")
+        "</div></details>" +
+        btn("Terminal alıştırmalarına geç", "lab:consolelab"))
   );
 }
 function explainLine(c) {
