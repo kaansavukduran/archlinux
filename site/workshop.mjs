@@ -1,3 +1,4 @@
+import { practiceLinks } from "./practices.mjs";
 import { cpus, cards, families, hasNvidia, cardError } from "./graphics.mjs";
 import { version } from "./version.mjs";
 import { safeguard } from "./safety.mjs";
@@ -292,6 +293,8 @@ function hardwareGuide(s) {
 }
 function controls(item, f) {
   if (f.reading) return resultBoard(item, f);
+  if (item.id === "key")
+    return '<div class="postShow"><div class="fwMark" aria-hidden="true"><span></span>ATÖLYE</div><small>UEFI x64 · Secure Boot Disabled<br>8192 MB RAM · USB ATOLYE</small><button class="option" data-pick="f12">F12 &nbsp; Boot Menu <b>›</b></button><button class="option" data-act="lab:firmware">Del &nbsp; Setup · Ayarlar provası <b>›</b></button></div>';
   if (item.id === "hardware") return hardwareFields(f.answers, true);
   if (item.id === "gpu" && cardError(f.answers))
     return "<span>Önce kartını ve varsa NVIDIA serisini seç. Sürücü listesi burada açılacak.</span>";
@@ -395,6 +398,7 @@ function content(item, f, rows, s) {
  <div class="instruction"><div class="counter">${osNames[answers.os]} &nbsp; / &nbsp; Adım ${index + 1} / ${rows.length}</div>
  <h1 tabindex="-1">${drill?.[0] || result?.title || item.title}</h1><p>${drill?.[1] || result?.explain || item.help}</p>
  ${visual(item, f)}
+ ${practiceLinks(item.id, s.learned)}
  ${item.id === "hardware" ? hardwareGuide(s) : ""}
  ${item.id === "gpu" ? hardwareFields(answers, false) : ""}
  ${["archinstall", "language"].includes(item.id) ? '<button class="labLink" data-act="lab:installer">Serbest prova · 20 menüyü kendin dene →</button>' : ""}
@@ -562,6 +566,11 @@ export function presentSetup(f, s, advance, restart, complete, persist) {
         restart();
     };
   $(".build").onkeydown = (e) => {
+    if (item.id === "key" && e.key === "Delete") {
+      e.preventDefault();
+      desk.querySelector('[data-act="lab:firmware"]').click();
+      return;
+    }
     if (e.repeat && e.key === "Enter") {
       e.preventDefault();
       return;

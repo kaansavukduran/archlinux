@@ -1,0 +1,252 @@
+.fwLab {
+  width: min(1080px, 100%);
+  background: #fbfdff;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.fwTop,
+.fwFoot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+}
+.fwTop {
+  background: #112642;
+  color: #fff;
+}
+.fwTop span {
+  margin-left: auto;
+  font-size: 14px;
+  color: #c6defb;
+}
+.fwTop button {
+  background: #304e72;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+.fwTop button:hover {
+  background: #436991;
+}
+.fwFoot {
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: #3e5574;
+  justify-content: space-between;
+}
+.fwBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.24fr);
+  align-items: center;
+  gap: 32px;
+  padding: 34px;
+}
+.fwGuide small {
+  display: block;
+  color: #285e99;
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+.fwGuide h1 {
+  outline: none;
+  text-wrap: balance;
+}
+.fwGuide p {
+  line-height: 1.65;
+  margin: 0;
+}
+.fwStatus:empty {
+  display: none;
+}
+.fwGuide .fwStatus {
+  background: #fff0ca;
+  color: #733d08;
+  padding: 10px 12px;
+  margin-top: 15px;
+  border-radius: 8px;
+}
+.fwPanel,
+.postShow {
+  background: #0c1624;
+  color: #e7f4ff;
+  font:
+    16px/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.fwPanel {
+  border: 5px solid #253c54;
+  min-height: 360px;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+}
+.fwPanel h2 {
+  font:
+    600 16px/1.5 ui-monospace,
+    monospace;
+  background: #223b59;
+  color: #9cdefd;
+  margin: 0;
+  padding: 12px 18px;
+}
+.fwAlert h2 {
+  background: #743225;
+  color: white;
+}
+.fwUtility h2 {
+  background: #194f99;
+  color: #fff;
+  text-align: center;
+}
+.fwUtility {
+  background: #d1dbea;
+  color: #101d43;
+  border-color: #133673;
+}
+.fwTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #194f99;
+  color: white;
+}
+.fwTabs button {
+  border-radius: 0;
+  min-height: 44px;
+  font: inherit;
+  padding: 7px 3px;
+}
+.fwTabs button:is(:hover, [aria-current]) {
+  background: #d1dbea;
+  color: #0d2d68;
+}
+.fwRead {
+  padding: 20px;
+  white-space: pre-wrap;
+}
+.fwChoices {
+  display: grid;
+  gap: 4px;
+  padding: 8px 16px 18px;
+  margin-top: auto;
+}
+.fwChoices button,
+.display .postShow .option {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 12px;
+  font: inherit;
+  line-height: 1.38;
+  border-radius: 2px;
+  color: inherit;
+  background: #1b304c;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fwUtility .fwChoices button {
+  background: #edf3fa;
+  color: #133675;
+}
+.fwPanel button:focus-visible {
+  outline-offset: -3px;
+}
+.fwChoices button:is(:focus, :hover),
+.display .postShow .option:is(:focus, :hover) {
+  color: #0f2242;
+  background: #97ddff;
+}
+.fwUtility .fwChoices button:is(:hover, :focus) {
+  background: #174697;
+  color: white;
+}
+.fwMark {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: bold 24px/1 var(--font);
+  letter-spacing: 0.1em;
+  margin: 26px auto 4px;
+  gap: 12px;
+}
+.fwMark span {
+  width: 45px;
+  aspect-ratio: 1;
+  background: #7fd5ff;
+  clip-path: polygon(50% 0, 100% 100%, 73% 87%, 50% 40%, 27% 87%, 0 100%);
+}
+.postShow .fwMark {
+  margin: 14px auto 24px;
+}
+.postShow small {
+  display: block;
+  color: #afc6dd;
+  margin: 12px 0 18px;
+  text-align: center;
+}
+.display .postShow .option {
+  margin-top: 8px;
+  font-size: 15px;
+}
+@media (max-width: 780px) {
+  .fwBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding: 18px;
+  }
+  .fwGuide small {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .fwGuide h1 {
+    font-size: 23px;
+    margin-bottom: 9px;
+  }
+  .fwTop,
+  .fwFoot {
+    padding: 12px 15px;
+    gap: 9px;
+  }
+  .fwTop span {
+    margin-left: 0;
+  }
+  .fwPanel {
+    min-height: 0;
+    font-size: 14px;
+  }
+  .fwRead {
+    padding: 14px;
+  }
+  .fwChoices {
+    padding: 6px 9px 12px;
+  }
+  .fwTabs {
+    grid-template-columns: auto 1.5fr auto auto;
+  }
+  .fwTabs button {
+    font-size: 13px;
+  }
+  .fwGuide p {
+    font-size: 15px;
+    line-height: 1.52;
+  }
+  .fwMark {
+    margin: 20px auto 10px;
+    font-size: 21px;
+  }
+}
+@media (max-width: 380px) {
+  .fwBody {
+    padding: 14px 10px;
+  }
+  .fwTabs button {
+    padding-inline: 1px;
+  }
+  .fwChoices button {
+    padding: 9px;
+  }
+}

@@ -40,3 +40,7 @@ Kurucu `--offline --dry-run` ile açıldı. Bu deneme ağ ve güncelleme ön kon
 - **Cihaz ve erişilebilirlik** için gerçek telefonlar, farklı tarayıcılar, ekran okuyucu, fiziksel Wi-Fi, ekran kartı ve uyku davranışını ayrıca sınamak. Sanal makinenin kablolu bağlantısı fiziksel Wi-Fi deneyimini göstermez.
 
 Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/download/) ve [güncel kurulum adımlarını](https://wiki.archlinux.org/title/Installation_guide) incele. İlk gerçek deneme için kişisel dosyaların ve fiziksel disklerin bağlanmadığı yalıtılmış bir sanal makine seç.
+
+## Uygulamalı provaların sınırları
+
+- **UEFI ve Secure Boot** · İki örnek bilgisayar kullanılır. Açılış tuşları ve menü adları üreticiye göre değişir. BitLocker kurtarma anahtarı bulunamıyorsa alıştırmada ayar değiştirmeden çıkarsın.

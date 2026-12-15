@@ -301,8 +301,8 @@ export function route(flow) {
   step(
     "key",
     "Açılış menüsünü aç",
-    "Boot Menu “açılış menüsü” demek. Bilgisayarı bu sefer USB’den açmak için kullanacağız. Örnek ekranda “Press F12” yazıyor. Burada F12 satırına dokunabilirsin. Başka bilgisayarlarda tuş değişebilir.",
-    "POST • Press F12 for Boot Menu",
+    "Boot Menu “açılış menüsü” demek. Bilgisayarı bu sefer USB’den açmak için kullanacağız. Bu bilgisayarda F12 satırına dokun. Del ile ayrı bir bilgisayarda kalıcı ayarları da deneyebilirsin. Tuşlar modele göre değişir.",
+    "Power-On Self Test • UEFI",
     [
       [
         "setup",

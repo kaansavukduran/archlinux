@@ -185,3 +185,27 @@
     grid-column: 3;
   }
 }
+
+.mapJumps {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 12px 0 20px;
+}
+.mapJumps button {
+  padding: 8px 12px;
+  min-height: 44px;
+  flex: 1 1 auto;
+  background: #e8f2fd;
+  color: #124b87;
+}
+.mapJumps button:hover {
+  background: #d2e8ff;
+}
+.mapBody h2 {
+  scroll-margin-top: 16px;
+}
+.mapBody h2:focus-visible {
+  outline: 3px solid #b25100;
+  outline-offset: 3px;
+}

@@ -1,3 +1,4 @@
+import { practices } from "./practices.mjs";
 import { mountTune } from "./tune.mjs";
 import { mountStorage } from "./storage.mjs";
 import { lessons } from "./model.mjs";
@@ -13,6 +14,12 @@ import { route } from "./setup.mjs";
 import { mountHardware } from "./hardware.mjs";
 import { mountInstaller } from "./installer.mjs";
 const tracks = {
+  ...Object.fromEntries(
+    Object.entries(practices).map(([id, p]) => [
+      id,
+      [p.mount, p.title, p.summary],
+    ]),
+  ),
   hardware: [
     mountHardware,
     "Bilgisayarımı tanı",
@@ -74,6 +81,10 @@ function record(s, id, value) {
   s.learned[id] = value;
 }
 function progress(s, id) {
+  if (Object.hasOwn(practices, id))
+    return s.learned?.[id]
+      ? "✓ Tamamlandı"
+      : practices[id].progress?.(s.labs?.[id]) || "";
   const n = Object.keys(s.learned || {}).filter(
     (k) => k === id || k.startsWith(id + "-"),
   ).length;
@@ -163,10 +174,17 @@ export function showAcademy(s, save, render, desktop) {
   const current = s.setup ? route(s.setup)[s.setup.index] : null;
   const line = (n, name, text, link, flag = "") =>
     `<button class="lessonLink" data-destination="${link}"><b>${n}</b><span><strong>${name}</strong>${text}${flag ? "<em>" + flag + "</em>" : ""}</span><i aria-hidden="true">›</i></button>`;
-  const item = (id) => [id, tracks[id]];
-  const post = ["daily", "clinic"];
-  const lesson = ([id, [, name, text]], n) =>
-    line(n, name, text, id, progress(s, id));
+  let number = 0;
+  const lesson = (id) => {
+    const [, name, text] = tracks[id];
+    return line(
+      id === "transfer" ? "↓" : ++number,
+      name,
+      text,
+      id,
+      progress(s, id),
+    );
+  };
   const here = current
     ? "Adım " + (s.setup.index + 1) + " · " + current.title
     : "Masaüstü · Ders " + (s.step + 1);
@@ -180,25 +198,34 @@ export function showAcademy(s, save, render, desktop) {
   desk.innerHTML = `<div class="studyMap"><div class="brand">Arch Atölyesi <small>Prova · ${version}</small></div><div class="mapBody"><h1 tabindex="-1">Ders haritası</h1>
  <p>İlk kez kuruyorsan rehberli yolu izle. Her ek alıştırma ayrı bir sanal bilgisayar kullanır. Ana dersindeki ayarların ve ilerlemen değişmez.</p>
  <button class="resumeCourse" data-destination="return">Kaldığım yere dön <span>${here} →</span></button>
- <h2>Kurulum ve ilk açılış</h2>
- ${lesson(item("hardware"), 1)}
- ${line(2, current ? "Rehberli kurulum" : "Kurulum kaydım", current ? "USB hazırlığından ilk oturuma kadar birlikte ilerleyelim." : "Kurulum tercihlerini gör veya yeni bir prova başlat.", current ? "return" : "install", status)}
- ${lesson(item("bootlab"), 3)}
- ${lesson(item("real"), 4)}
- ${lesson(item("installer"), 5)}
+ <div class="mapJumps" aria-label="Ders bölümleri"><button data-group="install">Kurulum</button><button data-group="desktop">İlk oturum</button><button data-group="advanced">İleri</button><button data-group="exam">Sınavlar</button></div>
+ <h2 tabindex="-1" id="group-install">Kurulum ve ilk açılış</h2>
+ ${lesson("hardware")}
+ ${line(++number, current ? "Rehberli kurulum" : "Kurulum kaydım", current ? "USB hazırlığından ilk oturuma kadar birlikte ilerleyelim." : "Kurulum tercihlerini gör veya yeni bir prova başlat.", current ? "return" : "install", status)}
+ ${lesson("firmware")}
+ ${lesson("bootlab")}
+ ${lesson("real")}
+ ${lesson("installer")}
  ${ready ? '<p class="labResult">Son serbest prova · ' + (["Plasma", "Xfce", "GNOME"].includes(ready.desktop) ? ready.desktop : "Metin ekranı") + " · " + (ready.fs === "btrfs" ? "Btrfs" : "ext4") + ". Bu prova ana kurulumunu değiştirmez.</p>" : ""}
- <h2>İlk oturumdan sonra</h2>
- ${current ? line(6, "Masaüstü derslerine hazırlan", "Önce rehberli kurulumu bitir. Ardından 9 derste notunu kaydet, terminalden bul ve sistemi güncelle.", "return", "Kuruluma dön →") : line(6, "Masaüstü dersleri", nextLesson >= 0 ? "Sırada · " + lessons[nextLesson].name : "Ağ, dosyalar, sistemin iç yapısı, terminal ve paket yönetimi.", "list", desktopDone + " / 9 ders")}
- ${post.map((t, i) => lesson(item(t), i + 7)).join("")}
- <h2>İleri alıştırmalar</h2>
- ${lesson(item("manual"), 9)}
- ${lesson(item("tune"), 10)}
- ${lesson(item("storage"), 11)}
- <h2>Kendi başına dene</h2>
- ${lesson(item("exam"), 12)}
+ <h2 tabindex="-1" id="group-desktop">İlk oturumdan sonra</h2>
+ ${current ? line(++number, "Masaüstü derslerine hazırlan", "Önce rehberli kurulumu bitir. Ardından 9 derste notunu kaydet, terminalden bul ve sistemi güncelle.", "return", "Kuruluma dön →") : line(++number, "Masaüstü dersleri", nextLesson >= 0 ? "Sırada · " + lessons[nextLesson].name : "Ağ, dosyalar, sistemin iç yapısı, terminal ve paket yönetimi.", "list", desktopDone + " / 9 ders")}
+ ${lesson("daily")}
+ ${lesson("clinic")}
+ <h2 tabindex="-1" id="group-advanced">İleri alıştırmalar</h2>
+ ${lesson("manual")}
+ ${lesson("tune")}
+ ${lesson("storage")}
+ <h2 tabindex="-1" id="group-exam">Kendi başına dene</h2>
+ ${lesson("exam")}
  <p class="mapNote">Sınavın içinde gerçek bir sanal makineye geçiş için kontrol listesi de var. Bu deneme isteğe bağlı. Gerçek bilgisayardaki dosyalarını burada kullanma.</p>
- ${lesson(item("transfer"), "↓")}
+ ${lesson("transfer")}
  </div></div>`;
+  for (const jump of desk.querySelectorAll("[data-group]"))
+    jump.onclick = () => {
+      const heading = desk.querySelector("#group-" + jump.dataset.group);
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    };
   const returning = desk.querySelector(
     '[data-destination="' +
       (Object.hasOwn(tracks, s.lastLab) ? s.lastLab : "-") +

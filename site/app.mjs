@@ -1,3 +1,4 @@
+import { bookmark } from "./practices.mjs";
 import { promptPath, writeEditor, canRead, canWrite } from "./model.mjs";
 import { showAcademy } from "./academy.mjs";
 import { cardName, cpus, drivers } from "./graphics.mjs";
@@ -1003,9 +1004,10 @@ window.addEventListener("resize", () => {
 });
 function openBookmark() {
   const hash = location.hash;
-  if (hash !== "#dersler" && hash !== "#gercek-ekranlar") return false;
-  if (hash === "#gercek-ekranlar") {
-    s.lab = "real";
+  const lab = hash === "#gercek-ekranlar" ? "real" : bookmark(hash);
+  if (!lab && hash !== "#dersler") return false;
+  if (lab) {
+    s.lab = lab;
     s.returnMap = true;
   } else {
     s.lab = "map";

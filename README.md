@@ -2,7 +2,7 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**2.0 beta 2** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**2.1** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -27,6 +27,11 @@
 2. **Yedek almadan hedef diskteki her şeyi sil ve kur** ilk sırada. Bu karar yedekleme alıştırmasını atlar. Son onayda sadece 128 GB BOS-SSD seçili kalmalı. Gerçekte bu işlem hedef diskin dosyalarını ve işletim sistemini siler.
 3. **Profile → Graphics driver** ekranında kartını tekrar değiştirebilirsin. RTX 4060 örneğinde Turing+ yazan satırı seç. GTX 10 serisi ve daha eski kartların provasında Nouveau denenir. İki kartlı bilgisayarda her iki sürücüyü ayrı ayrı kontrol et.
 4. Oturum açtıktan sonra Terminal → Komutları keşfet → `lspci -k -d ::03xx` → Çalıştır yolunu izle. **Kernel driver in use** satırı etkin sürücüyü gösterir. RTX 4060 için Turing+ seçtiysen sanal çıktıda `nvidia` görürsün. `pacman -Q nvidia-open` ise ilgili paketin kurulu olup olmadığını gösterir.
+
+## Uygulamalı provalar
+
+Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
+- [UEFI ve Secure Boot](https://kaansavukduran.github.io/archlinux/#uefi) · Açılış menüsünü bul, imza hatasını incele, ayarları kaydetmeyi veya geri almayı dene.
 
 ## Kurulumdan sonra
 

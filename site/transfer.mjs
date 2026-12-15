@@ -1,7 +1,9 @@
+import { practices } from "./practices.mjs";
 // This format deliberately carries no raw application state, credentials,
 // file names, scores, user-entered strings, timestamps or device identifiers.
 const format = "arch-atolyesi/1";
 const titles = {
+  ...Object.fromEntries(Object.entries(practices).map(([id,p])=>[id,p.title])),
   signature: "ISO imzasını okuma",
   permission: "Dosya izinlerini doğrulama",
   tune: "İnce ayarlar",

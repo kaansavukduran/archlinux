@@ -32,3 +32,7 @@
 - Archinstall 4.5 için [görüntü sürücülerinin adları](https://github.com/archlinux/archinstall/blob/4.5/archinstall/lib/hardware.py) ve [KDE Plasma seçenekleri](https://github.com/archlinux/archinstall/blob/4.5/archinstall/default_profiles/desktops/plasma.py).
 - ArchWiki’de [NVIDIA](https://wiki.archlinux.org/title/NVIDIA#Installation), [PRIME](https://wiki.archlinux.org/title/PRIME), [konsol klavye düzeni](https://wiki.archlinux.org/title/Installation_guide#Set_the_console_keyboard_layout_and_font) ve [NVIDIA sürücü desteği değişikliği](https://archlinux.org/news/nvidia-590-driver-drops-pascal-support-main-packages-switch-to-open-kernel-modules/).
 - [Arch paket dizini](https://archlinux.org/packages/). Sanal terminaldeki paket sürümleri eğitim amaçlı örnektir.
+
+## Uygulamalı provalar
+
+- **UEFI ve Secure Boot** · [ArchWiki açılış yönergeleri](https://wiki.archlinux.org/title/Installation_guide#Boot_the_live_environment) ve [Microsoft BitLocker kurtarma](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview).

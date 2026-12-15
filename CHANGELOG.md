@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.1 · UEFI ve Secure Boot
+
+Açılış menüsünü bul, imza hatasını incele, ayarları kaydetmeyi veya geri almayı dene. İki örnek bilgisayar kullanılır. Açılış tuşları ve menü adları üreticiye göre değişir. BitLocker kurtarma anahtarı bulunamıyorsa alıştırmada ayar değiştirmeden çıkarsın.
+
 ## 2.0 beta 2 · İşlemci, ekran kartı ve yedek tercihi
 
 - İşlemci ve ekran kartını bağımsız seç. NVIDIA için kartın neslini belirt veya örnek RTX 4060 ile dene. Eski kayıttan devam ederken Graphics driver ekranında kartını değiştirebilirsin. Serbest prova da hedef kartı dikkate alır.
