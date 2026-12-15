@@ -392,6 +392,7 @@ function content(item, f, rows, s) {
              `<button data-pick="${k}">${osIcon(k)}<strong>${name}</strong><span>${{ win: "Rufus", mac: "balenaEtcher", ubuntu: "Disk Kalıbı Yazıcısı" }[k]} <b>→</b></span></button>`,
          )
          .join("")}</div>
+ <button class="bsStart" data-act="lab:basics">${s.learned?.basics?"✓ Bilgisayarın içini tekrar incele":"İlk kez başlıyorum · Bilgisayar nasıl çalışır?"} →</button>
  <details class="firstHelp"><summary>Hangisini seçeyim? USB bellek nedir?</summary><p>${lessonNotes(item, answers)[2][1]}</p><p>${lessonNotes(item, answers)[1][1]} Hangi sistemi seçersen altındaki programı kullanarak USB belleği hazırlayacaksın.</p></details>
  <div class="safe">${icon("install")} Bu bir prova. Gerçek dosyalarına ve disklerine dokunulmaz.</div></div>`
      : `<div class="work">

@@ -1,0 +1,224 @@
+.bsLab,
+.pcLab {
+  max-width: 1100px;
+  background: #fbfdff;
+  box-shadow: var(--shadow);
+  border-radius: 16px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+:is(.bsLab, .pcLab) :is(header, footer) {
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+:is(.bsLab, .pcLab) header {
+  background: #112642;
+  color: white;
+}
+:is(.bsLab, .pcLab) header span {
+  margin-left: auto;
+}
+:is(.bsLab, .pcLab) button,
+.welcome .bsStart {
+  min-height: 44px;
+  background: #eaf2ff;
+  color: #104982;
+  padding: 10px 14px;
+  text-align: left;
+}
+:is(.bsLab, .pcLab) header button {
+  background: #2b486b;
+  color: white;
+}
+:is(.bsLab, .pcLab) footer {
+  border-top: 1px solid #dae4f4;
+  font-size: 14px;
+}
+:is(.bsLab, .pcLab) footer span {
+  flex: 1;
+  min-width: 100px;
+}
+.bsGrid {
+  display: grid;
+  grid-template-columns: 0.78fr 1fr;
+  padding: clamp(15px, 3vw, 40px);
+  gap: clamp(18px, 3vw, 40px);
+  align-items: center;
+}
+.bsGrid > div,
+.pcGrid > div {
+  min-width: 0;
+}
+:is(.bsLab, .pcLab) h1 {
+  line-height: 1.22;
+  font-size: clamp(23px, 2.3vw, 30px);
+  margin: 10px 0;
+  letter-spacing: -0.03em;
+}
+:is(.bsLab, .pcLab) p {
+  color: #38526f;
+  margin: 10px 0 18px;
+}
+:is(.bsLab, .pcLab) small {
+  font-size: 14px;
+}
+.bsBoard {
+  border: 6px solid #13294a;
+  background: #1b3654;
+  background-image:
+    linear-gradient(#7dbce714 1px, transparent 1px),
+    linear-gradient(90deg, #7dbce714 1px, transparent 1px);
+  background-size: 16px 16px;
+  border-radius: 14px;
+  color: white;
+  padding: 18px;
+}
+.bsMonitor {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 6px;
+  color: #96e8da;
+  background: #09182b;
+  font-family: monospace;
+  margin-bottom: 17px;
+}
+.bsMonitor strong {
+  color: white;
+  font-size: 17px;
+}
+.bsParts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "power uefi usb" "cpu cpu ram" "gpu ssd ssd";
+  gap: 14px;
+}
+.bsParts button {
+  background: #284c70;
+  color: white;
+  min-width: 0;
+  border: 1px solid #6998bf;
+  display: grid;
+  text-align: center;
+  gap: 2px;
+  font-size: 16px;
+  padding: 15px 5px;
+  box-shadow: 0 4px 0 #0e233b;
+}
+.bsParts span {
+  color: #c0e3ff;
+  font-size: 14px;
+  font-weight: 400;
+}
+.bsParts .bs-power {
+  grid-area: power;
+  background: #164d50;
+  border-color: #56c7b2;
+}
+.bs-uefi {
+  grid-area: uefi;
+}
+.bs-usb {
+  grid-area: usb;
+}
+.bs-cpu {
+  grid-area: cpu;
+}
+.bs-gpu {
+  grid-area: gpu;
+}
+.bs-ram {
+  grid-area: ram;
+}
+.bs-ssd {
+  grid-area: ssd;
+}
+.bsParts .bs-cpu {
+  background: #304360;
+  outline: 2px dashed #ccac66;
+  outline-offset: 2px;
+}
+.bsParts .bs-ram,
+.bsParts .bs-gpu {
+  border-bottom: 4px dashed #d8bc83;
+}
+.bsLab [role="status"]:not(:empty) {
+  border-left: 4px solid #256dc7;
+  background: #e8f2ff;
+  color: #173e67;
+  padding: 12px;
+}
+.bsChoices {
+  display: grid;
+  gap: 9px;
+}
+.bsOS {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bsCompare {
+  margin-top: 12px;
+  background: #eff4fc;
+  border: 1px solid #c8d9ef;
+  border-radius: 10px;
+  padding: 20px;
+}
+.bsCompare h2 {
+  margin: 0;
+}
+.bsLab [aria-pressed="true"],
+.bsLab .bsMain,
+.pcLab .pcApply {
+  background: #105fbb;
+  color: white;
+}
+:is(.bsLab, .pcLab) button:hover,
+.welcome .bsStart:hover {
+  background: #1c5493;
+  color: white;
+}
+.bsLab button:hover span {
+  color: white;
+}
+.welcome .bsStart {
+  margin: 14px auto 0;
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .bsGrid {
+    grid-template-columns: 1fr;
+  }
+  .bsLab header,
+  .pcLab header {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .bsParts button {
+    font-size: 14px;
+    padding: 11px 2px;
+  }
+  .bsParts span {
+    font-size: 13px;
+  }
+  .bsParts {
+    gap: 10px;
+  }
+  .bsBoard {
+    padding: 10px;
+  }
+  .bsGrid p {
+    margin-bottom: 8px;
+  }
+  .bsLab header span {
+    margin-left: 0;
+  }
+  .bsOS button {
+    flex: 1;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}

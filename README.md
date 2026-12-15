@@ -2,7 +2,7 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**3.0** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**3.1** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -39,6 +39,7 @@ Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 - [Oyun, kayıt ve aygıtlar](https://kaansavukduran.github.io/archlinux/#aygitlar) · Steam’de ekran kartına uygun paketi seç ve Proton’u ayarla, OBS ile pencere kaydet, Bluetooth eşleşmesini kontrol et ve yazıcıdan deneme sayfası al.
 - [Güncelleme ve sistem onarımı](https://kaansavukduran.github.io/archlinux/#kurtarma) · İndirme hatasını düzelt, sorunlu paketin önceki sürümünü dene ve açılmayan sistemi USB’den onar. Sonra çalıştığını doğrula.
 - [Bağımsız kurulum sınavı](https://kaansavukduran.github.io/archlinux/#final) · İki bilgisayarda canlı ortamdan başlayıp Archinstall menülerini kendin yönet. Yeni sistemde oturum aç ve kurulumun çalıştığını göster.
+- [Bilgisayar nasıl çalışır?](https://kaansavukduran.github.io/archlinux/#temeller) · Parçaları seçerek bilgisayarı başlat. Windows, Ubuntu ve Arch’ı karşılaştır. Kaydetmeden kapattığında notuna ne olduğunu gör.
 
 ## Kurulumdan sonra
 

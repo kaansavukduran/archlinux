@@ -200,6 +200,7 @@ export function showAcademy(s, save, render, desktop) {
  <button class="resumeCourse" data-destination="return">Kaldığım yere dön <span>${here} →</span></button>
  <div class="mapJumps" aria-label="Ders bölümleri"><button data-group="install">Kurulum</button><button data-group="desktop">İlk oturum</button><button data-group="advanced">İleri</button><button data-group="exam">Sınavlar</button></div>
  <h2 tabindex="-1" id="group-install">Kurulum ve ilk açılış</h2>
+ ${lesson("basics")}
  ${lesson("hardware")}
  ${line(++number, current ? "Rehberli kurulum" : "Kurulum kaydım", current ? "USB hazırlığından ilk oturuma kadar birlikte ilerleyelim." : "Kurulum tercihlerini gör veya yeni bir prova başlat.", current ? "return" : "install", status)}
  ${lesson("firmware")}

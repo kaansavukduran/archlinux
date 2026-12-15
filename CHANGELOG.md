@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.1 · Bilgisayar nasıl çalışır?
+
+Parçaları seçerek bilgisayarı başlat. Windows, Ubuntu ve Arch’ı karşılaştır. Kaydetmeden kapattığında notuna ne olduğunu gör. Örnek düzenleyicide otomatik kaydetme kapalı. Gerçek Arch USB’si önce metin ekranı açar.
+
 ## 3.0 · Bağımsız kurulum sınavı
 
 İki bilgisayarda canlı ortamdan başlayıp Archinstall menülerini kendin yönet. Yeni sistemde oturum aç ve kurulumun çalıştığını göster. Sınav prova ortamının desteklediği komutlar ve seçimlerle sınırlı. Yardım alırsan o deneme alıştırmaya dönüşür. İki profili de yardımsız tamamlayarak bölümü bitirirsin.

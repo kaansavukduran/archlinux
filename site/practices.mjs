@@ -6,6 +6,7 @@ import { mountSessions } from "./sessions.mjs";
 import { mountDevices } from "./devices.mjs";
 import { mountRecovery } from "./recovery.mjs";
 import { mountCapstone } from "./capstone.mjs";
+import { mountBasics } from "./basics.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -83,6 +84,16 @@ export const practices = {
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length +
       " / 2 bilgisayar",
+  },
+  basics: {
+    mount: mountBasics,
+    title: "Bilgisayar nasıl çalışır?",
+    summary:
+      "Parçaları seçerek bilgisayarı başlat. Windows, Ubuntu ve Arch’ı karşılaştır. Kaydetmeden kapattığında notuna ne olduğunu gör.",
+    hash: "temeller",
+    steps: [],
+    shortcut: "",
+    progress: (state) => (state?.n || 0) + " / 13 adım",
   },
 };
 export function practiceLinks(step, done) {

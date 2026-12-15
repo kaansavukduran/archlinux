@@ -181,7 +181,7 @@ time {
   overflow: hidden;
   border: 1px solid #ffffffcc;
 }
-header {
+:where(.window) header {
   background: #eef3f9;
   border-bottom: 1px solid var(--line);
   height: 51px;
@@ -194,21 +194,21 @@ header {
   user-select: none;
   touch-action: none;
 }
-header strong {
+:where(.window) header strong {
   font-size: 15px;
 }
-header div {
+:where(.window) header div {
   margin-left: auto;
   display: flex;
 }
-header button {
+:where(.window) header button {
   font-size: 22px;
   font-weight: 400;
   width: 36px;
   height: 34px;
   line-height: 1;
 }
-header button:last-child:hover {
+:where(.window) header button:last-child:hover {
   background: #ba3535;
   color: white;
 }
@@ -655,12 +655,12 @@ code {
     padding: 9px 15px;
     font-size: 13px;
   }
-  header {
+  :where(.window) header {
     padding: 0 8px;
     height: 46px;
     gap: 6px;
   }
-  header button {
+  :where(.window) header button {
     width: 32px;
   }
   #bar {
