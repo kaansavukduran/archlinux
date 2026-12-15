@@ -281,13 +281,32 @@ export function mountMachine(
   render();
 }
 
+// Keep only known profile choices, including profiles saved before version 4.0.
+export function profileParts(m) {
+  const cpuName = Object.values(cpu).find(
+    ([name, vendor]) => m.cpuName === name && m.hardware === vendor,
+  )?.[0];
+  const gpuName = Object.values(video).find(
+    ([name, card, family]) =>
+      m.gpuName === name &&
+      m.graphics === card &&
+      (!family || m.family === family),
+  )?.[0];
+  return {
+    ...(cpuName ? { cpuName } : {}),
+    ...(gpuName ? { gpuName } : {}),
+    ...(valid("ram", m.ram) ? { ram: Number(m.ram) } : {}),
+  };
+}
 export function matchProfile(answers, m) {
   if (!m?.supported) return false;
   answers.hardware = m.hardware;
   answers.graphics = m.graphics;
   if (m.family) answers.family = m.family;
   else delete answers.family;
-  answers.ram = m.ram;
+  delete answers.cpuName;
+  delete answers.gpuName;
+  Object.assign(answers, profileParts(m));
   return true;
 }
 export function hintsForMachine(m, id) {

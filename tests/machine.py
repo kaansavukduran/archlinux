@@ -40,6 +40,27 @@ with sync_playwright() as pw:
   p.goto(base+"#diskler")
   assert "nvme1n1" in p.inner_text(".ly-lab") and "1024" in p.inner_text(".ly-lab")
   assert "Windows" in p.inner_text(".ly-lab")
+  p.goto(base+"#bilgisayar")
+  choose("card","gtx16")
+  choose("wifi","none")
+  p.click("[data-mc=save]")
+  p.goto(base+"#final")
+  profile_text=p.inner_text("[data-final=personal]")
+  assert all(value in profile_text for value in ("GTX 1660","24 GiB","Ethernet","Ryzen")),profile_text
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  for key in ("personal","usb","medium"):
+   p.click("[data-final="+key+"]")
+  def command(text):
+   p.fill("#finalCmd",text)
+   p.press("#finalCmd","Enter")
+  command("lspci -k")
+  assert "GTX 1660" in p.inner_text(".finalScreen pre")
+  command("archinstall")
+  p.reload()
+  status=p.inner_text(".aistatus")
+  assert "GTX 1660" in status and "24 GiB" in status,status
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  if len(sys.argv)>2:p.screenshot(path=sys.argv[2]+str(w)+"-profile.png",full_page=True)
   assert not errors,errors
   print(w,'profile OK',flush=True)
   p.close()

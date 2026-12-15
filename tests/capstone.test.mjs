@@ -8,6 +8,7 @@ import {
 } from "../site/capstone.mjs";
 import { part, diskReport, mountReport, diskMenu } from "../site/mastery.mjs";
 import { installerAction } from "../site/installer.mjs";
+import { profile, sampleMachine } from "../site/machine.mjs";
 import { drivers } from "../site/graphics.mjs";
 
 const type = (s, ...lines) => lines.forEach((line) => act(s, "command", line));
@@ -405,4 +406,48 @@ test("Arşiv, USB ve çoklu işaretleme yazdırmadan durur", () => {
   click("/dev/" + target.name);
   installerAction(s.ai, "enter");
   assert.equal(s.ai.page, "fs");
+});
+
+test("Kişisel kurulumda GTX 1660, kablolu dizüstü ve tüm bellek seçenekleri korunur", () => {
+  for (const ram of [2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128]) {
+    const machine = profile({
+      ...sampleMachine(true),
+      processor: "i7",
+      card: "gtx16",
+      wifi: "none",
+      ram,
+    });
+    const s = {};
+    startChallenge(s, "laptop", { machine });
+    assert.equal(s.scenario.ram, ram);
+    assert.equal(s.scenario.network, "wired");
+    assert.equal(s.online, true);
+    assert.match(s.scenario.equipment, /i7-13620H.*GTX 1660.*Ethernet/);
+    openUSB(s);
+    type(s, "lspci -k");
+    assert.match(s.history.at(-1)[1], /GTX 1660/);
+    type(s, "archinstall");
+    assert.equal(s.ai.ram, ram);
+    assert.equal(s.ai.wifi, false);
+  }
+});
+test("Kablosuz masaüstü kendi ağına bağlanır, profil adı yalnız bilinen modellerden alınır", () => {
+  const machine = profile({ ...sampleMachine(), wifi: "usb", card: "apu" });
+  machine.cpuName = "bilinmeyen özel metin";
+  const s = {};
+  startChallenge(s, "desktop", { machine });
+  assert.ok(!JSON.stringify(s).includes(machine.cpuName));
+  assert.equal(s.online, false);
+  openUSB(s);
+  type(
+    s,
+    "iwctl",
+    "device list",
+    "station wlan0 scan",
+    "station wlan0 get-networks",
+    "station wlan0 connect Atolye",
+    "exit",
+    "archinstall",
+  );
+  assert.equal(s.ai.wifi, true);
 });

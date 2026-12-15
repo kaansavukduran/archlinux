@@ -1,3 +1,5 @@
+import { profile, sampleMachine, matchProfile } from "../site/machine.mjs";
+import { run } from "../site/model.mjs";
 import { readings } from "../site/teaching.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -310,4 +312,21 @@ test("canlı USB'de geçici Türkçe Q klavye açılabilir", () => {
   assert.equal(f.answers.locale, undefined);
   assert.equal(choose(f, route(f)[f.index].command), "");
   assert.equal(f.reading, "uefi");
+});
+
+test("İlk oturumda kişisel bellek ve ekran kartı görünür", () => {
+  const f = start();
+  const machine = profile({ ...sampleMachine(), card: "gtx16", ram: 24 });
+  matchProfile(f.answers, machine);
+  advance(f, "done", {
+    hardware: "amd",
+    graphics: "nvidia",
+    family: "recent",
+    gpu: "nvidia",
+    backup: "erase",
+  });
+  const s = fresh();
+  assert.equal(applySetup(f, s), true);
+  assert.equal(s.ram, "24 GiB");
+  assert.match(run(s, "lspci -k -d ::03xx"), /GTX 1660/);
 });

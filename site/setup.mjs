@@ -1,3 +1,4 @@
+import { profileParts } from "./machine.mjs";
 import {
   cpus,
   hasNvidia,
@@ -295,7 +296,10 @@ export function route(flow) {
     "power",
     "USB’yi hedef bilgisayara tak",
     "Hazırladığımız bellek şimdi Arch’ı taşıyor. Kapalı bilgisayara takıp açacağız. İlk çalışan program UEFI, nereden başlayacağını arayacak. Bu örnekte güvenli açılış ayarı hazır. Kendi cihazında ayar değiştirme.",
-    "Hedef PC • " + cpus[a.hardware] + " • " + cardName(a),
+    "Hedef PC • " +
+      (profileParts(a).cpuName || cpus[a.hardware]) +
+      " • " +
+      (profileParts(a).gpuName || cardName(a)),
     [["on", "USB’yi tak ve güç düğmesine bas"]],
   );
   step(
@@ -858,8 +862,8 @@ function summary(a) {
         : a.backup === "checked"
           ? "Kopya kontrol edildi"
           : "Kontrol edilmedi"),
-    "CPU      " + cpus[a.hardware],
-    "GPU      " + cardName(a),
+    "CPU      " + (profileParts(a).cpuName || cpus[a.hardware]),
+    "GPU      " + (profileParts(a).gpuName || cardName(a)),
     "Sürücü   " + drivers[a.gpu],
     "Boot     systemd-boot • linux",
     "User     ada@arch • sudo",
@@ -1026,7 +1030,8 @@ export function applySetup(f, s) {
   s.gpu = { intel: "Intel", amd: "AMD", nvidia: "NVIDIA", hybrid: "Hibrit" }[
     a.graphics
   ];
-  s.ram = "8 GB";
+  const memory = profileParts(a).ram;
+  s.ram = memory ? memory + " GiB" : "8 GB";
   s.configuration = { ...a };
   s.profile = s.installed = s.booted = true;
   s.desktop = a.desktop;

@@ -1,3 +1,4 @@
+import { profileParts } from "./machine.mjs";
 // A deliberately small interpreter. No user text is evaluated or sent to a host shell.
 const home = "/home/ada";
 const note = "notum.txt";
@@ -712,12 +713,18 @@ function graphicsDevices(s) {
       Hibrit: "hybrid",
     }[s.gpu];
   const hybrid = card === "hybrid";
+  const { gpuName } = profileParts(c);
   const rows = [];
   function device(label, driver) {
     rows.push(label);
     if (driver) rows.push("    Kernel driver in use: " + driver);
   }
-  if (card === "intel" && cpuVendor(s) === "amd")
+  if (gpuName && (card === "amd" || card === "intel"))
+    device(
+      "01:00.0 VGA compatible controller: " + gpuName,
+      card === "amd" ? "amdgpu" : "i915",
+    );
+  else if (card === "intel" && cpuVendor(s) === "amd")
     device(
       "01:00.0 VGA compatible controller: Intel Corporation DG2 [Arc A380]",
       "i915",
@@ -739,8 +746,9 @@ function graphicsDevices(s) {
     );
   if (card === "nvidia" || hybrid) {
     const recent = ["demo", "recent"].includes(c.family);
-    const model =
-      c.family === "older"
+    const model = gpuName
+      ? " [" + gpuName.replace(/^Dahili grafik \+ |^NVIDIA /, "") + "]"
+      : c.family === "older"
         ? " [GeForce GTX 1060]"
         : recent
           ? " [GeForce RTX 4060]"
@@ -872,7 +880,10 @@ function diagnostics(s, cmd, args) {
       return "Bu provada işlemci seçilmemiş. Gerçek bilgisayarın taranmadı.";
     return (
       "Architecture: x86_64\nCPU op-mode(s): 32-bit, 64-bit\nVendor ID: " +
-      (cpu === "amd" ? "AuthenticAMD" : "GenuineIntel")
+      (cpu === "amd" ? "AuthenticAMD" : "GenuineIntel") +
+      (profileParts(s.configuration || {}).cpuName
+        ? "\nModel name: " + s.configuration.cpuName
+        : "")
     );
   }
   if (line === "findmnt -no SOURCE /") return "/dev/nvme0n1p2";

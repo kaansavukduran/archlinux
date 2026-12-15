@@ -1,3 +1,4 @@
+import { profileParts } from "./machine.mjs";
 import { diskMenu } from "./mastery.mjs";
 import {
   cpus,
@@ -177,6 +178,10 @@ export function initInstaller(s, answers = {}) {
     s.hardware = answers.hardware === "amd" ? "AMD" : "Intel";
     s.graphics = answers.graphics;
     s.family = answers.family;
+    const parts = profileParts(answers);
+    s.cpuName = parts.cpuName;
+    s.gpuName = parts.gpuName;
+    if (parts.ram) s.ram = parts.ram;
   }
   if (!s.graphics) s.graphics = s.hardware === "AMD" ? "amd" : "intel";
   for (const config of [s.config, s.copy]) {
@@ -1184,10 +1189,22 @@ export function installerView(s) {
         ],
         (v) => {
           if (v === "no") return open(s.mode ? "done" : "main");
-          const { hardware, wifi, graphics, family, storage, ssid, ram } = s;
+          const {
+            hardware,
+            wifi,
+            graphics,
+            family,
+            storage,
+            ssid,
+            ram,
+            cpuName,
+            gpuName,
+          } = s;
           Object.keys(s).forEach((key) => delete s[key]);
           initInstaller(s, {
             hardware: hardware.toLowerCase(),
+            cpuName,
+            gpuName,
             storage,
             ssid,
             ram,
@@ -1402,7 +1419,7 @@ function markup(s, v, rows, assessment) {
     ) +
     "</div>" +
     '<div class="aistatus"><b>Sanal bilgisayar</b> · ' +
-    esc(s.hardware + " · " + cardName(s)) +
+    esc((s.cpuName || s.hardware) + " · " + (s.gpuName || cardName(s))) +
     " · UEFI · " +
     esc(s.ram || 8) +
     " GiB RAM <span>Gerçek diske yazılmaz. Kendi parolanı kullanma.</span></div>" +

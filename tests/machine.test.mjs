@@ -31,6 +31,8 @@ test("Seçimler bağımsızdır, ARM bir Intel bilgisayara dönüştürülmez", 
     hardware: "amd",
     graphics: "nvidia",
     family: "demo",
+    cpuName: profile(d).cpuName,
+    gpuName: profile(d).gpuName,
     ram: 8,
   });
   d.card = "arc";

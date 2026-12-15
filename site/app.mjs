@@ -297,7 +297,13 @@ function pc() {
     field(
       "Bellek (RAM)",
       "ram",
-      ["Bilmiyorum", "4 GB veya az", "8 GB", "16 GB veya fazla"],
+      [
+        "Bilmiyorum",
+        "4 GB veya az",
+        "8 GB",
+        "16 GB veya fazla",
+        ...(/^\d+ GiB$/.test(s.ram) ? [s.ram] : []),
+      ],
       s.ram,
     ) +
     prime("Profili uygula", "profile") +
@@ -320,7 +326,9 @@ function profileInfo() {
       : s.gpu === "Bilmiyorum"
         ? "Ekran kartı modelini gerçek kurulumdan önce kontrol et."
         : "Grafik için Mesa desteğini modeline göre incele.") +
-    (s.ram === "4 GB veya az" ? " Önce hafif Xfce düzenini dene." : "")
+    (s.ram === "4 GB veya az" || /^(2|4) GiB$/.test(s.ram)
+      ? " Önce hafif Xfce düzenini dene."
+      : "")
   );
 }
 function installer() {

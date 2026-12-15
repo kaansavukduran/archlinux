@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 4.0.1 · Kişisel profil düzeltmesi
+
+Kişisel kurulum provası işlemciyi, seçilen ekran kartını, 11 bellek seçeneğini ve bağlantı türünü korur. Kablolu bir dizüstü Wi-Fi aramadan bağlanır. Örneğin GTX 1660 ve 24 GiB profiliyle kurulum ekranında aynı değerleri, terminalde de seçtiğin kartı görürsün. Güncellemeden önce başlamış bir sınav o turun donanımını korur. Yeni ayarlarla çalışmak için yeni bir kişisel alıştırma başlat.
+
 ## 4.0 · Kurulum pratiği ve ustalık sınavı
 
 Öğreniyorum, Pratik yapıyorum ve Ustalık sınavı aynı kurulum ekranlarını kullanır. Her yeni sınavda diskler, arıza ve donanım yeniden seçilir. Aynı boyut ve modelde iki diski seri numarasıyla ayır, arşivi koru ve ilk oturumda doğru bölümden açıldığını doğrula.

@@ -1,3 +1,4 @@
+import { profileParts } from "./machine.mjs";
 // All identifiers belong to fictional computers, and remain stable through reloads.
 export const part = (disk, n) => disk + (/\d$/.test(disk) ? "p" : "") + n;
 const pick = (items, random) => items[Math.floor(random() * items.length)];
@@ -56,27 +57,29 @@ export function drawCase(profile, random = Math.random, lastDisk = "") {
   };
 }
 
-function equipment(hardware, graphics, family, laptop) {
+function equipment(hardware, graphics, family, wireless, parts = {}) {
   const nv = graphics === "hybrid" || graphics === "nvidia";
   const gpu = nv ? (family === "older" ? "nouveau" : "nvidia") : "open";
   const model = family === "older" ? "GeForce GTX 1060" : "GeForce RTX 4060";
-  const card = {
-    amd: "Radeon RX 6600",
-    intel: hardware === "amd" ? "Intel Arc A380" : "Intel UHD 730",
-    nvidia: model,
-    hybrid: "Dahili grafik + " + model,
-  }[graphics];
+  const card =
+    parts.gpuName ||
+    {
+      amd: "Radeon RX 6600",
+      intel: hardware === "amd" ? "Intel Arc A380" : "Intel UHD 730",
+      nvidia: model,
+      hybrid: "Dahili grafik + " + model,
+    }[graphics];
   return {
     hardware,
     graphics,
     ...(nv ? { family } : {}),
     gpu,
-    network: laptop ? "wifi" : "wired",
+    network: wireless ? "wifi" : "wired",
     equipment:
-      (hardware === "amd" ? "AMD Ryzen" : "Intel Core") +
+      (parts.cpuName || (hardware === "amd" ? "AMD Ryzen" : "Intel Core")) +
       " · " +
       card +
-      (laptop ? " · Wi-Fi" : " · Ethernet"),
+      (wireless ? " · Wi-Fi" : " · Ethernet"),
     driver: nv
       ? gpu === "nvidia"
         ? "NVIDIA’nın açık çekirdek modülü (Turing+)"
@@ -92,17 +95,19 @@ export function practicePC(machine) {
     !["amd", "intel", "nvidia", "hybrid"].includes(machine?.graphics)
   )
     return;
-  const laptop = machine.kind === "laptop";
+  const parts = profileParts(machine);
+  const wireless = machine.wifi
+    ? machine.wifi !== "none"
+    : machine.kind === "laptop";
   return {
     ...equipment(
       machine.hardware,
       machine.graphics,
-      machine.family === "older" ? "older" : "recent",
-      laptop,
+      ["older", "demo"].includes(machine.family) ? machine.family : "recent",
+      wireless,
+      parts,
     ),
-    ...([4, 8, 16, 32, 64, 128].includes(machine.ram)
-      ? { ram: machine.ram }
-      : {}),
+    ...parts,
   };
 }
 

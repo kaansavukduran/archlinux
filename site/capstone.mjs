@@ -53,7 +53,7 @@ const modes = {
   master: "Ustalık sınavı",
 };
 const mode = (s) => (Object.hasOwn(modes, s.mode) ? s.mode : "practice");
-const wifi = (s) => s.profile === "laptop";
+const wifi = (s) => current(s)?.network === "wifi";
 const firmware = "cat /sys/firmware/efi/fw_platform_size";
 const video = "lspci -k -d ::03xx";
 const liveChecks = [
@@ -105,7 +105,7 @@ export function startChallenge(s, profile, options = {}) {
     live: {},
     proof: {},
     history: [],
-    online: profile !== "laptop" && scenario.fault !== "cable",
+    online: scenario.network !== "wifi" && scenario.fault !== "cable",
     ntp: scenario.fault !== "ntp",
     assisted: s.mode === "learn" || !!personal,
     personal: !!personal,
@@ -195,7 +195,7 @@ const unknown =
 function launch(s) {
   if (!s.ai) {
     s.ai = initInstaller({}, current(s));
-    s.ai.hints = mode(s) === "learn";
+    s.ai.hints = mode(s) === "learn" || s.personal;
   }
   s.phase = "install";
 }
@@ -976,7 +976,7 @@ function view(s, machine) {
           : "İlk kurulum başarılı. Diğer bilgisayar türünü seçerek devam edebilirsin.";
     const personal = !master && practicePC(machine);
     return `<section class="finalLab">${navbar}<div class="finalIntro"><h1 tabindex="-1">${esc(title)}</h1>${desc ? "<p>" + desc + "</p>" : ""}${reasoning(m?.storage)}${modeSelector(s)}${profiles(s)}
-    ${personal ? button("personal", "Profilimle alıştırma · " + personal.equipment, "finalPersonal") : ""}
+    ${personal ? button("personal", "Profilimle alıştırma · " + personal.equipment + (personal.ram ? " · " + personal.ram + " GiB RAM" : ""), "finalPersonal") + '<p class="finalNote">Seçtiğin donanımla ayrı bir deneme yaparsın. Açılış ayarları hazırdır. Dosyaların yerine örnek diskler kullanılır.</p>' : ""}
     <div class="finalExtra">${button("vm", "Gerçek Arch’a geçiş · VirtualBox rehberi →")}<span>${s.vm || 0} / ${vmSteps.length}</span></div>
     <p class="finalNote">Sanal çalışma alanı · Ekranlar ve komutlar ders kapsamıyla sınırlı. Gerçek diske dokunulmaz. Özel bilgi yazma. İlerleme bu tarayıcıda saklanır.</p></div></section>`;
   }
