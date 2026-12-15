@@ -58,3 +58,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Linux klasörlerini keşfet** · İki pencere aynı örnek klasöre bakar. Sistem dosyaları örnektir. Yazma ev dizini ve belirli geçici dosyalarla sınırlıdır.
 - **Terminalde çalış** · Terminal ve klasör keşfi aynı dosyaları paylaşır. İki kabuğun temel söz dizimi, belirli komutlar ve örnek hizmetler desteklenir. Gerçek komut çalıştırılmaz.
 - **Arch ile bir gün** · Yazılım merkezi bu atölyeye özgü bir örnek panel. Hesap açılmaz. Görüntü, yazdırma ve oyun çıktıları örnektir.
+- **Masaüstünü kişiselleştir** · Ayarlar yalnızca örnek masaüstünde uygulanır. Bellek değerleri simülasyondur. Hyprland kısayolları ayar dosyasına bağlıdır.

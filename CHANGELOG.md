@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.8 · Masaüstünü kişiselleştir
+
+KDE, GNOME ve Hyprland’ı özelleştir. Wayland, X11, terminal, kısayollar, başlangıç uygulamaları, LTS çekirdeği ve bellek kullanımını dene. Ayarlar yalnızca örnek masaüstünde uygulanır. Bellek değerleri simülasyondur. Hyprland kısayolları ayar dosyasına bağlıdır.
+
 ## 3.7 · Arch ile bir gün
 
 Ders haritasında konu veya uygulama ara. Tarayıcı, kod editörü, müzik ve sohbet uygulamalarını kur. AUR tarifini incele, Flatpak’i dene, sunum yap ve oyunları çalıştır. Yazılım merkezi bu atölyeye özgü bir örnek panel. Hesap açılmaz. Görüntü, yazdırma ve oyun çıktıları örnektir.

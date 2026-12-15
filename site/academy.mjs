@@ -244,6 +244,7 @@ export function showAcademy(s, save, render, desktop) {
  <h2 tabindex="-1" id="group-advanced">İleri alıştırmalar</h2>
  ${lesson("manual")}
  ${lesson("tune")}
+ ${lesson("custom")}
  ${lesson("storage")}
  ${lesson("recovery")}
  <h2 tabindex="-1" id="group-exam">Kendi başına dene</h2>
@@ -302,6 +303,8 @@ const terms = {
   apps: "Firefox Chromium Discord Spotify VS Code yay Steam Proton Wine Bluetooth mikrofon yazıcı monitör oyun Türkçe",
   devices: "Steam OBS CUPS bluetooth oyun ekran kaydı Proton",
   sessions: "KDE Plasma GNOME Xfce Hyprland",
+  custom:
+    "KDE Plasma GNOME Hyprland LTS çekirdek otomatik başlatma bellek RAM tema panel",
   recovery: "paket geri alma pacman açılmıyor arıza initramfs chroot",
   gpulab: "sürücü ekran kartı GTX RTX nouveau PRIME hibrit",
   exam: "sanal makine",

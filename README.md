@@ -2,7 +2,7 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**3.7** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**3.8** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -46,6 +46,7 @@ Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 - [Linux klasörlerini keşfet](https://kaansavukduran.github.io/archlinux/#klasorler) · Dosya yöneticisini ve terminali birlikte kullan. Bir klasöre tıkla, yolunu oku, notunu terminalden düzenle ve dosyadaki değişikliği gör.
 - [Terminalde çalış](https://kaansavukduran.github.io/archlinux/#terminal) · Bash ve Zsh’de dosyaları düzenle, izinleri kontrol et, komutları birbirine bağla. Süreçleri, hizmetleri ve tam sistem güncellemesini dene.
 - [Arch ile bir gün](https://kaansavukduran.github.io/archlinux/#gunluk-isler) · Tarayıcı, kod editörü, müzik ve sohbet uygulamalarını kur. AUR tarifini incele, Flatpak’i dene, sunum yap ve oyunları çalıştır.
+- [Masaüstünü kişiselleştir](https://kaansavukduran.github.io/archlinux/#kisisellestir) · KDE, GNOME ve Hyprland’ı özelleştir. Wayland, X11, terminal, kısayollar, başlangıç uygulamaları, LTS çekirdeği ve bellek kullanımını dene.
 
 ## Kurulumdan sonra
 

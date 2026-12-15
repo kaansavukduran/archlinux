@@ -13,6 +13,7 @@ links = {
     "klasorler": "explorer",
     "terminal": "consolelab",
     "gunluk-isler": "apps",
+    "kisisellestir": "custom",
     "uefi": "firmware",
     "nvidia": "gpulab",
     "cift-acilis": "dual",

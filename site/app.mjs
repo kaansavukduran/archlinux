@@ -408,7 +408,8 @@ function settings() {
     "</p>" +
     prime("Düzeni uygula", "apply") +
     btn("Gerçekte oturum nasıl değiştirilir?", "lab:daily") +
-    btn("Dört masaüstünü dene", "lab:sessions")
+    btn("Dört masaüstünü dene", "lab:sessions") +
+    btn("Masaüstünü kişiselleştir", "lab:custom")
   );
 }
 function care() {

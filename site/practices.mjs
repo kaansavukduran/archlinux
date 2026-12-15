@@ -13,6 +13,7 @@ import { mountLayout } from "./layout.mjs";
 import { mountExplorer } from "./explorer.mjs";
 import { mountConsolelab } from "./consolelab.mjs";
 import { mountApps } from "./apps.mjs";
+import { mountCustom } from "./custom.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -167,6 +168,17 @@ export const practices = {
     shortcut: "",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 6 görev",
+  },
+  custom: {
+    mount: mountCustom,
+    title: "Masaüstünü kişiselleştir",
+    summary:
+      "KDE, GNOME ve Hyprland’ı özelleştir. Wayland, X11, terminal, kısayollar, başlangıç uygulamaları, LTS çekirdeği ve bellek kullanımını dene.",
+    hash: "kisisellestir",
+    steps: [],
+    shortcut: "",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 8 deney",
   },
 };
 export function practiceLinks(step, done) {
