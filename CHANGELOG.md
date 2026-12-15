@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.4 · Dört masaüstünü dene
+
+KDE Plasma, GNOME, Xfce ve Hyprland oturumlarında uygulamaları aç, pencereleri yerleştir ve çalışma alanlarını değiştir. Her uygulama tek pencere açar. Hyprland kısayollarında sanal Super tuşu kullanılır. Ana kurulum için Plasma, GNOME ve Xfce seçenekleri korunur.
+
 ## 2.3 · Windows’u koruyarak Arch kur
 
 Disk Yönetimi’nde Windows’a ayrılan alanı küçült. Boş alana Arch kur, iki sistemi de başlat ve Windows dosyanı kontrol et. 512 GiB kapasiteli bir UEFI bilgisayarda EFI bölümü korunur. Bu bağımsız alıştırma, ana dersin boş diske kurulumunu değiştirmez.

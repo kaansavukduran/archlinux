@@ -46,3 +46,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **UEFI ve Secure Boot** · İki örnek bilgisayar kullanılır. Açılış tuşları ve menü adları üreticiye göre değişir. BitLocker kurtarma anahtarı bulunamıyorsa alıştırmada ayar değiştirmeden çıkarsın.
 - **NVIDIA ve siyah ekran** · Örnek kart ve çekirdek sürümleriyle çalışırsın. Kendi kartında sürücü ve paket desteği ayrıca kontrol edilir.
 - **Windows’u koruyarak Arch kur** · 512 GiB kapasiteli bir UEFI bilgisayarda EFI bölümü korunur. Bu bağımsız alıştırma, ana dersin boş diske kurulumunu değiştirmez.
+- **Dört masaüstünü dene** · Her uygulama tek pencere açar. Hyprland kısayollarında sanal Super tuşu kullanılır. Ana kurulum için Plasma, GNOME ve Xfce seçenekleri korunur.

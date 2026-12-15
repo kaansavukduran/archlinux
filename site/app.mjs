@@ -403,7 +403,8 @@ function settings() {
     desktops[desktopPreview] +
     "</p>" +
     prime("Düzeni uygula", "apply") +
-    btn("Gerçekte oturum nasıl değiştirilir?", "lab:daily")
+    btn("Gerçekte oturum nasıl değiştirilir?", "lab:daily") +
+    btn("Dört masaüstünü dene", "lab:sessions")
   );
 }
 function care() {

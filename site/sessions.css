@@ -1,0 +1,779 @@
+.ss-lab {
+  width: min(1220px, 100%);
+  background: #f8fbff;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ss-lab * {
+  min-width: 0;
+}
+.ss-lab button {
+  min-height: 42px;
+  gap: 6px;
+  padding: 6px 11px;
+  line-height: 1.35;
+  font-size: 14px;
+}
+.ss-lab button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ss-lab button:focus-visible {
+  outline-offset: -3px;
+}
+.ss-head,
+.ss-tabs,
+.ss-end,
+.ss-actions,
+.ss-bar,
+.ss-tray,
+.ss-frame,
+.ss-tasks,
+.ss-dock,
+.ss-address,
+.ss-views {
+  display: flex;
+  align-items: center;
+}
+.ss-head {
+  padding: 12px 22px;
+  gap: 18px;
+  background: #112642;
+  color: white;
+}
+.ss-head h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.ss-head span {
+  margin-left: auto;
+  color: #c9dff7;
+  font-size: 14px;
+}
+.ss-head button {
+  color: white;
+  background: #29486d;
+}
+.ss-head button:hover {
+  background: #365986;
+}
+.ss-tabs {
+  padding: 8px 22px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  background: #eef4fc;
+}
+.ss-tabs button {
+  color: #315577;
+  font-size: 15px;
+  padding-inline: 18px;
+}
+.ss-tabs button[aria-pressed="true"],
+.ss-info .ss-go {
+  color: white;
+  background: #155db8;
+}
+.ss-body {
+  display: grid;
+  grid-template-columns: minmax(254px, 28%) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 24px;
+}
+.ss-info {
+  padding-inline: 8px;
+}
+.ss-info details {
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+.ss-info summary {
+  color: #15569e;
+  font-weight: 600;
+  cursor: pointer;
+  padding-block: 8px;
+}
+.ss-guide h2 {
+  margin: 0 0 12px;
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  outline: none;
+}
+.ss-info p {
+  margin: 0 0 14px;
+}
+.ss-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ss-info button {
+  border: 1px solid #b8cce4;
+}
+.ss-info .ss-go {
+  margin-bottom: 12px;
+}
+.ss-info .ss-go:hover {
+  background: #0f488c;
+}
+.ss-binds {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #ccdaea;
+  font-size: 14px;
+}
+.ss-binds > div {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  gap: 5px;
+}
+.ss-binds button {
+  font-size: 13px;
+  background: #edf3fb;
+  padding: 5px 7px;
+}
+.ss-binds button:hover {
+  background: #d8e9fc;
+}
+.ss-binds kbd {
+  font-size: 14px;
+  border: 1px solid #adc5e2;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #fff;
+  min-width: 24px;
+  padding: 1px 4px;
+}
+.ss-binds small {
+  color: #38506c;
+  font-size: 13px;
+}
+.ss-end {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  color: #44617e;
+  font-size: 14px;
+}
+.ss-stage {
+  height: clamp(402px, 53vh, 572px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0b3361;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 14px #142d562a;
+  font-size: 14px;
+}
+.ss-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  z-index: -2;
+}
+.ss-surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.ss-stack {
+  position: absolute;
+  inset: 9px;
+}
+.ss-bar {
+  position: relative;
+  min-height: 40px;
+  gap: 4px;
+  background: #192431;
+  color: #fff;
+  padding: 0 7px;
+  flex-shrink: 0;
+}
+.ss-bar button {
+  border-radius: 4px;
+}
+.ss-bar button:hover,
+.ss-bar .ss-current,
+.ss-bar [aria-expanded="true"],
+.ss-dock button:hover,
+.ss-overview button:hover {
+  background: #ffffff26;
+}
+.ss-tasks {
+  flex-wrap: wrap;
+  flex: 1;
+  gap: 4px;
+}
+.ss-tray {
+  gap: 9px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.ss-tray svg {
+  width: 19px;
+  height: 19px;
+}
+.ss-menu {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  display: grid;
+  gap: 6px;
+  z-index: 5;
+  padding: 16px;
+  min-width: min(240px, 92%);
+  border-radius: 9px;
+  color: #19354f;
+  background: #f6faff;
+  box-shadow: 0 6px 28px #04132266;
+}
+.ss-menu b {
+  padding: 4px 8px;
+  font-size: 14px;
+  color: #3c5370;
+}
+.ss-menu button {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.ss-window {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  width: min(61%, 510px);
+  height: 69%;
+  min-height: 186px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 25px #06162a4f;
+  border: 1px solid #34475d66;
+}
+.ss-window.ss-front {
+  z-index: 2;
+  box-shadow: 0 9px 32px #020c1e66;
+}
+.ss-window.ss-full {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.ss-frame {
+  background: #dde4ed;
+  min-height: 40px;
+  user-select: none;
+  border-bottom: 1px solid #26395426;
+}
+.ss-frame button {
+  min-width: 38px;
+  font-size: 18px;
+  border-radius: 0;
+  font-weight: 500;
+  min-height: 40px;
+}
+.ss-frame button.ss-close:hover {
+  background: #bd263c;
+  color: white;
+}
+.ss-frame .ss-title {
+  flex: 1;
+  justify-content: flex-start;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+  min-width: 0;
+}
+.ss-title[data-drag] {
+  touch-action: none;
+  cursor: move;
+}
+.ss-title svg {
+  width: 22px;
+  height: 22px;
+}
+.ss-files,
+.ss-note,
+.ss-terminal {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.ss-address {
+  padding: 4px 15px;
+  background: #f5f8fc;
+  gap: 6px;
+  border-bottom: 1px solid #dce4ef;
+  min-height: 44px;
+}
+.ss-address .ss-home {
+  padding: 2px 7px;
+  min-height: 36px;
+}
+.ss-list {
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ss-entry {
+  flex-direction: column;
+  min-width: 78px;
+}
+.ss-entry svg {
+  width: 46px;
+  height: 46px;
+}
+.ss-note {
+  padding: 17px;
+  font: 16px/1.6 monospace;
+}
+.ss-terminal {
+  background: #101925;
+  color: #fff;
+  font: 15px/1.45 monospace;
+  display: flex;
+  flex-direction: column;
+  padding: 13px;
+  gap: 10px;
+}
+.ss-terminal strong {
+  color: #93f3d5;
+}
+.ss-terminal pre {
+  margin: 0;
+  flex: 1;
+  overflow: auto;
+}
+.ss-terminal i {
+  display: inline-block;
+  height: 1.1em;
+  width: 8px;
+  vertical-align: middle;
+  background: #dbf2ff;
+}
+.ss-terminal div {
+  display: flex;
+  gap: 6px;
+}
+.ss-terminal button {
+  background: #243b58;
+  border: 1px solid #4e6581;
+  min-height: 38px;
+  padding: 4px 10px;
+}
+.ss-terminal button:hover {
+  background: #385472;
+}
+.ss-Plasma .ss-bar {
+  order: 2;
+  margin: 3px 10px 10px;
+  border-radius: 9px;
+  background: #f6fbfff2;
+  color: #183249;
+  box-shadow: 0 3px 8px #06182e60;
+  padding: 4px 8px;
+}
+.ss-Plasma .ss-bar button:hover,
+.ss-Plasma .ss-bar .ss-current,
+.ss-Plasma .ss-bar [aria-expanded="true"] {
+  background: #c9e4fc;
+}
+.ss-Plasma .ss-show svg {
+  background: #133156;
+  border-radius: 6px;
+  padding: 3px;
+}
+.ss-Plasma .ss-current {
+  box-shadow: inset 0 -3px #237aca;
+}
+.ss-Plasma .ss-menu {
+  bottom: 4px;
+}
+.ss-Plasma .ss-front .ss-frame {
+  background: #ecf3fb;
+}
+.ss-GNOME .ss-bar {
+  background: #101114;
+  justify-content: space-between;
+}
+.ss-GNOME .ss-bar i {
+  width: 17px;
+  height: 7px;
+  border-radius: 9px;
+  background: white;
+  box-shadow: 15px 0 0 -1px #8e959d;
+  margin-right: 13px;
+}
+.ss-GNOME .ss-window {
+  border-radius: 14px;
+}
+.ss-GNOME .ss-frame {
+  background: #f1f1f2;
+  padding: 4px 5px;
+}
+.ss-GNOME .ss-title {
+  justify-content: center;
+}
+.ss-GNOME .ss-close {
+  border-radius: 50%;
+  background: #ddd;
+  min-height: 36px;
+  min-width: 36px;
+}
+.ss-GNOME .ss-entry:hover {
+  background: #e7e7eb;
+}
+.ss-overview {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #111320cc;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  color: white;
+}
+.ss-views {
+  justify-content: center;
+  flex: 1;
+  gap: 12px;
+  width: 100%;
+  max-height: 240px;
+}
+.ss-views .ss-preview {
+  background: #f7faff;
+  color: #172c44;
+  border-radius: 12px;
+  flex-direction: column;
+  width: 42%;
+  height: 70%;
+  box-shadow:
+    inset 0 23px #dfe4ef,
+    0 5px 10px #0004;
+  padding-top: 27px;
+}
+.ss-views .ss-preview:hover {
+  background: #d2e9ff;
+}
+.ss-preview svg {
+  width: 43px;
+  height: 43px;
+}
+.ss-dock {
+  gap: 9px;
+  border-radius: 14px;
+  background: #272d39;
+  color: white;
+  padding: 6px;
+}
+.ss-dock button {
+  flex-direction: column;
+  font-size: 13px;
+  gap: 3px;
+}
+.ss-dock svg {
+  width: 40px;
+  height: 40px;
+}
+.ss-Xfce .ss-bar {
+  background: #313846;
+}
+.ss-Xfce .ss-menu {
+  top: 0;
+  bottom: auto;
+  left: 0;
+  border-radius: 2px;
+}
+.ss-Xfce .ss-window {
+  border-radius: 4px;
+}
+.ss-Xfce .ss-front .ss-frame {
+  color: #fff;
+  background: #275e99;
+}
+.ss-Xfce .ss-front .ss-title:hover,
+.ss-Xfce .ss-front .ss-max:hover,
+.ss-Xfce .ss-front .ss-min:hover {
+  background: #4677a9;
+}
+.ss-Xfce .ss-ws {
+  border: 1px solid #8192a5;
+  min-width: 40px;
+}
+.ss-ws[aria-pressed="true"] {
+  background: #f9fdff;
+  color: #163453;
+}
+.ss-Xfce .ss-dock {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px;
+  background: #263245db;
+  border-radius: 5px;
+  gap: 3px;
+}
+.ss-Xfce .ss-dock button {
+  min-width: 46px;
+}
+.ss-Xfce .ss-dock svg {
+  width: 29px;
+  height: 29px;
+}
+.ss-Xfce .ss-dock span {
+  display: none;
+}
+.ss-Xfce .ss-stack {
+  bottom: 55px;
+}
+.ss-Hyprland canvas {
+  filter: brightness(0.65);
+}
+.ss-Hyprland .ss-stack {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 10px;
+}
+.ss-Hyprland .ss-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-shadow: none;
+  border: 3px solid #68768e;
+  border-radius: 12px;
+}
+.ss-Hyprland .ss-window.ss-front {
+  border-color: #51f8dd;
+  box-shadow:
+    0 0 0 1px #063749,
+    0 4px 20px #05192980;
+}
+.ss-Hyprland .ss-front .ss-frame {
+  background: #193d4c;
+  color: #b7fff1;
+}
+.ss-Hyprland .ss-title::after {
+  content: "";
+  flex: 1;
+}
+.ss-Hyprland .ss-front .ss-title::after {
+  content: "Etkin";
+  text-align: right;
+  font-size: 12px;
+}
+.ss-Hyprland .ss-front .ss-title:hover {
+  background: #1f586b;
+}
+.ss-empty {
+  display: grid;
+  gap: 10px;
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  text-align: center;
+  color: white;
+  text-shadow: 0 2px 4px #021537;
+  font-size: 21px;
+  font-weight: 650;
+  background: #08193255;
+}
+.ss-empty small {
+  font-size: 15px;
+}
+.ss-narrow {
+  display: none;
+}
+@media (max-width: 1090px) {
+  .ss-narrow {
+    display: inline;
+  }
+  .ss-wide {
+    display: none;
+  }
+  .ss-body {
+    padding: 18px;
+    gap: 16px;
+  }
+  .ss-info {
+    padding: 0;
+  }
+  .ss-tasks span {
+    display: none;
+  }
+  .ss-Hyprland .ss-stack {
+    grid-auto-flow: row;
+    grid-auto-rows: 1fr;
+    grid-auto-columns: 100%;
+  }
+  .ss-terminal {
+    font-size: 14px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .ss-window {
+    width: 76%;
+    height: 77%;
+  }
+  .ss-Hyprland .ss-list {
+    padding: 3px 12px;
+  }
+  .ss-Hyprland .ss-list svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-width: 820px) {
+  .ss-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
+  }
+  .ss-stage {
+    height: 420px;
+  }
+  .ss-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .ss-guide {
+    flex-basis: 100%;
+  }
+  .ss-guide h2 {
+    font-size: 21px;
+    margin-bottom: 6px;
+  }
+  .ss-info p {
+    margin-bottom: 5px;
+  }
+  .ss-info details {
+    margin: 0;
+  }
+  .ss-binds {
+    margin: 0;
+    padding-top: 9px;
+    width: 100%;
+  }
+  .ss-binds > div {
+    margin: 3px 0;
+  }
+  .ss-head {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .ss-head h1 {
+    font-size: 17px;
+  }
+  .ss-tabs {
+    padding: 6px;
+    gap: 4px;
+  }
+  .ss-tabs button {
+    flex: 1;
+    padding: 5px;
+  }
+  .ss-end {
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 550px) {
+  .ss-head h1 {
+    display: none;
+  }
+  .ss-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ss-tabs button {
+    font-size: 14px;
+  }
+  .ss-stage {
+    height: 390px;
+  }
+  .ss-Hyprland {
+    height: 449px;
+  }
+  .ss-window {
+    width: 90%;
+    height: 83%;
+  }
+  .ss-stage button {
+    padding-inline: 6px;
+  }
+  .ss-tasks button {
+    min-width: 38px;
+    padding: 2px;
+  }
+  .ss-tray,
+  .ss-Xfce .ss-show svg,
+  .ss-title svg {
+    display: none;
+  }
+  .ss-dock {
+    gap: 3px;
+  }
+  .ss-menu {
+    min-width: 86%;
+  }
+  .ss-frame .ss-title {
+    font-size: 13px;
+  }
+  .ss-views {
+    gap: 6px;
+  }
+  .ss-views .ss-preview {
+    width: 48%;
+    font-size: 13px;
+  }
+  .ss-GNOME .ss-dock button {
+    width: 88px;
+  }
+  .ss-Xfce .ss-bar {
+    padding: 0 4px;
+    gap: 2px;
+  }
+  .ss-Xfce .ss-ws {
+    min-width: 37px;
+  }
+  .ss-Xfce .ss-tasks {
+    gap: 1px;
+  }
+  .ss-Xfce .ss-tasks button {
+    min-width: 30px;
+  }
+  .ss-Xfce .ss-tasks svg {
+    width: 24px;
+  }
+  .ss-Plasma .ss-bar {
+    margin-inline: 3px;
+  }
+  .ss-Plasma .ss-tasks {
+    gap: 2px;
+  }
+  .ss-Plasma .ss-tasks button {
+    min-width: 34px;
+  }
+}

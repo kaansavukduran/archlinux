@@ -2,6 +2,7 @@
 import { mountFirmware } from "./firmware.mjs";
 import { mountGpulab } from "./gpulab.mjs";
 import { mountDual } from "./dual.mjs";
+import { mountSessions } from "./sessions.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -34,6 +35,17 @@ export const practices = {
     steps: ["backup", "partition", "disk"],
     shortcut: "Windows’u korumak için ayrı prova aç",
     progress: (state) => (state?.step ? "Devam et" : "Başla"),
+  },
+  sessions: {
+    mount: mountSessions,
+    title: "Dört masaüstünü dene",
+    summary:
+      "KDE Plasma, GNOME, Xfce ve Hyprland oturumlarında uygulamaları aç, pencereleri yerleştir ve çalışma alanlarını değiştir.",
+    hash: "oturumlar",
+    steps: ["desktop"],
+    shortcut: "Seçmeden önce masaüstlerini dene",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 4 oturum",
   },
 };
 export function practiceLinks(step, done) {
