@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.3 · Windows’u koruyarak Arch kur
+
+Disk Yönetimi’nde Windows’a ayrılan alanı küçült. Boş alana Arch kur, iki sistemi de başlat ve Windows dosyanı kontrol et. 512 GiB kapasiteli bir UEFI bilgisayarda EFI bölümü korunur. Bu bağımsız alıştırma, ana dersin boş diske kurulumunu değiştirmez.
+
 ## 2.2 · NVIDIA ve siyah ekran
 
 RTX 4060, GTX 1060 ve çift kartlı bir dizüstünde etkin sürücüyü bul, siyah ekranı incele ve sonucu doğrula. Örnek kart ve çekirdek sürümleriyle çalışırsın. Kendi kartında sürücü ve paket desteği ayrıca kontrol edilir.

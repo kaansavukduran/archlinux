@@ -205,6 +205,7 @@ export function showAcademy(s, save, render, desktop) {
  ${lesson("firmware")}
  ${lesson("bootlab")}
  ${lesson("real")}
+ ${lesson("dual")}
  ${lesson("installer")}
  ${ready ? '<p class="labResult">Son serbest prova · ' + (["Plasma", "Xfce", "GNOME"].includes(ready.desktop) ? ready.desktop : "Metin ekranı") + " · " + (ready.fs === "btrfs" ? "Btrfs" : "ext4") + ". Bu prova ana kurulumunu değiştirmez.</p>" : ""}
  <h2 tabindex="-1" id="group-desktop">İlk oturumdan sonra</h2>

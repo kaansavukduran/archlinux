@@ -1,6 +1,7 @@
 // Each simulator has its own saved state. A shortcut never advances the main installation.
 import { mountFirmware } from "./firmware.mjs";
 import { mountGpulab } from "./gpulab.mjs";
+import { mountDual } from "./dual.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -23,6 +24,16 @@ export const practices = {
     shortcut: "NVIDIA ile görüntü gelmezse ne yaparım?",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 3 vaka",
+  },
+  dual: {
+    mount: mountDual,
+    title: "Windows’u koruyarak Arch kur",
+    summary:
+      "Disk Yönetimi’nde Windows’a ayrılan alanı küçült. Boş alana Arch kur, iki sistemi de başlat ve Windows dosyanı kontrol et.",
+    hash: "cift-acilis",
+    steps: ["backup", "partition", "disk"],
+    shortcut: "Windows’u korumak için ayrı prova aç",
+    progress: (state) => (state?.step ? "Devam et" : "Başla"),
   },
 };
 export function practiceLinks(step, done) {
