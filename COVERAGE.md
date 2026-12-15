@@ -53,3 +53,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Bağımsız kurulum sınavı** · Sınav prova ortamının desteklediği komutlar ve seçimlerle sınırlı. Yardım alırsan o deneme alıştırmaya dönüşür. İki profili de yardımsız tamamlayarak bölümü bitirirsin.
 - **Bilgisayar nasıl çalışır?** · Örnek düzenleyicide otomatik kaydetme kapalı. Gerçek Arch USB’si önce metin ekranı açar.
 - **Kendi bilgisayarını oluştur** · Örnek modeller kullanılır. Profil bir uyumluluk garantisi vermez. Rehberli kurulum ayrı bir 128 GiB deneme diskinde yapılır.
+- **Anakart menüleri ve açılış sorunları** · Menüler örnek modellerden uyarlanmıştır. Kendi cihazında tuşu ve yolu modelin belgesinden doğrula.

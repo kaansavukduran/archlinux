@@ -35,6 +35,8 @@ with sync_playwright() as pw:
   p.click('#partsReady')
   assert 'Windows' in p.inner_text('.pcContext')
   assert p.locator('.display [data-pick]').first.get_attribute('data-pick')=='erase'
+  p.goto(base+'#bios')
+  assert p.input_value('.bb-lab select')=='msi'
   assert not errors,errors
   print(w,'profile OK',flush=True)
   p.close()

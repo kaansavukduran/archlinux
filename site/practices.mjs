@@ -8,6 +8,7 @@ import { mountRecovery } from "./recovery.mjs";
 import { mountCapstone } from "./capstone.mjs";
 import { mountBasics } from "./basics.mjs";
 import { mountMachine } from "./machine.mjs";
+import { mountBios } from "./bios.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -106,6 +107,17 @@ export const practices = {
     shortcut: "",
     progress: (state) =>
       state?.draft ? "Düzenlemeye devam et" : "Profil oluştur",
+  },
+  bios: {
+    mount: mountBios,
+    title: "Anakart menüleri ve açılış sorunları",
+    summary:
+      "ASUS, MSI ve Gigabyte örneklerinde USB’yi bul. Açılış sırasını, güvenlik uyarısını, görünmeyen SSD’yi ve Wi-Fi kartını incele.",
+    hash: "bios",
+    steps: ["key"],
+    shortcut: "Menüm farklı · Anakartıma göre dene",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 5 arıza",
   },
 };
 export function practiceLinks(step, done) {

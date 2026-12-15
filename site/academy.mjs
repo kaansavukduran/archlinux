@@ -214,6 +214,7 @@ export function showAcademy(s, save, render, desktop) {
  ${lesson("machine")}
  ${line(++number, current ? "Rehberli kurulum" : "Kurulum kaydım", current ? "USB hazırlığından ilk oturuma kadar birlikte ilerleyelim." : "Kurulum tercihlerini gör veya yeni bir prova başlat.", current ? "return" : "install", status)}
  ${lesson("firmware")}
+ ${lesson("bios")}
  ${lesson("bootlab")}
  ${lesson("real")}
  ${lesson("dual")}
