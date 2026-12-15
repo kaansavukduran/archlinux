@@ -1,3 +1,4 @@
+import { matchProfile, hintsForMachine } from "./machine.mjs";
 import { practiceLinks } from "./practices.mjs";
 import { cpus, cards, families, hasNvidia, cardError } from "./graphics.mjs";
 import { version } from "./version.mjs";
@@ -284,6 +285,8 @@ function hardwareGuide(s) {
     Object.hasOwn(cards, profile.gpu);
   return (
     `<button class="labLink" data-act="lab:hardware">Bilgisayarımın özelliklerini nasıl bulurum? →</button>` +
+    '<button class="labLink" data-act="lab:machine">Kendi bilgisayarımı oluştur →</button>' +
+    (s.machine?.supported?'<button class="labLink" id="applyPC">Kayıtlı bilgisayarımı kullan</button>':"") +
     (usable
       ? `<button class="labLink" id="useProfile">Seçimlerimi getir · ${cpus[profile.cpu]} + ${cards[profile.gpu]}</button>`
       : profile
@@ -294,7 +297,7 @@ function hardwareGuide(s) {
 function controls(item, f) {
   if (f.reading) return resultBoard(item, f);
   if (item.id === "key")
-    return '<div class="postShow"><div class="fwMark" aria-hidden="true"><span></span>ATÖLYE</div><small>UEFI x64 · Secure Boot Disabled<br>8192 MB RAM · USB ATOLYE</small><button class="option" data-pick="f12">F12 &nbsp; Boot Menu <b>›</b></button><button class="option" data-act="lab:firmware">Del &nbsp; Setup · Ayarlar provası <b>›</b></button></div>';
+    return '<div class="postShow"><div class="fwMark" aria-hidden="true"><span></span>ATÖLYE</div><small>UEFI x64 · Secure Boot Disabled<br>' + (Number(f.answers.ram)||8) * 1024 + ' MiB RAM · USB ATOLYE</small><button class="option" data-pick="f12">F12 &nbsp; Boot Menu <b>›</b></button><button class="option" data-act="lab:firmware">Del &nbsp; Setup · Ayarlar provası <b>›</b></button></div>';
   if (item.id === "hardware") return hardwareFields(f.answers, true);
   if (item.id === "gpu" && cardError(f.answers))
     return "<span>Önce kartını ve varsa NVIDIA serisini seç. Sürücü listesi burada açılacak.</span>";
@@ -399,6 +402,7 @@ function content(item, f, rows, s) {
  <div class="instruction"><div class="counter">${osNames[answers.os]} &nbsp; / &nbsp; Adım ${index + 1} / ${rows.length}</div>
  <h1 tabindex="-1">${drill?.[0] || result?.title || item.title}</h1><p>${drill?.[1] || result?.explain || item.help}</p>
  ${visual(item, f)}
+ ${hintsForMachine(s.machine,item.id)}
  ${practiceLinks(item.id, s.learned)}
  ${item.id === "hardware" ? hardwareGuide(s) : ""}
  ${item.id === "gpu" ? hardwareFields(answers, false) : ""}
@@ -503,6 +507,11 @@ export function presentSetup(f, s, advance, restart, complete, persist) {
               ? "partsReady"
               : "setup-graphics",
         );
+      };
+    if ($("#applyPC"))
+      $("#applyPC").onclick = () => {
+        matchProfile(a, s.machine);
+        redraw("partsReady");
       };
     if ($("#useProfile"))
       $("#useProfile").onclick = () => {

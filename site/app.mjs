@@ -299,6 +299,7 @@ function pc() {
       s.ram,
     ) +
     prime("Profili uygula", "profile") +
+    btn("Sanal bilgisayarımı düzenle", "lab:machine") +
     (s.profile ? notice(profileInfo()) : "") +
     btn("NVIDIA sürücüsünü dene", "lab:gpulab")
   );

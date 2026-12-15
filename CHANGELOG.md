@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.2 · Kendi bilgisayarını oluştur
+
+İşlemci, ekran kartı, bellek, anakart, bağlantı ve disklerini seç. Mevcut dosyalara göre hangi noktada durman gerektiğini gör. Örnek modeller kullanılır. Profil bir uyumluluk garantisi vermez. Rehberli kurulum ayrı bir 128 GiB deneme diskinde yapılır.
+
 ## 3.1 · Bilgisayar nasıl çalışır?
 
 Parçaları seçerek bilgisayarı başlat. Windows, Ubuntu ve Arch’ı karşılaştır. Kaydetmeden kapattığında notuna ne olduğunu gör. Örnek düzenleyicide otomatik kaydetme kapalı. Gerçek Arch USB’si önce metin ekranı açar.

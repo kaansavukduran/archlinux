@@ -67,7 +67,7 @@ export function route(flow) {
     "İşlemcini ve ekran kartını seç",
     (mac ? "Mac’te USB hazırlayıp başka bir bilgisayara kuracağız. " : "") +
       "İşlemci komutları çalıştırır. Ekran kartı görüntüyü oluşturur. Örneğin AMD işlemciyle NVIDIA kart kullanabilirsin. Seçimlerin yalnızca bu provayı etkiler.",
-    "Sanal bilgisayar · 8 GB bellek",
+    "Sanal bilgisayar · " + (Number(a.ram) || 8) + " GiB bellek",
     Object.entries(cpus),
   );
   const [backupTitle, backupHelp, [erase]] = backupPlan;

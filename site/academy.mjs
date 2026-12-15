@@ -1,3 +1,4 @@
+import { matchProfile } from "./machine.mjs";
 import { practices } from "./practices.mjs";
 import { mountTune } from "./tune.mjs";
 import { mountStorage } from "./storage.mjs";
@@ -133,7 +134,13 @@ export function showAcademy(s, save, render, desktop) {
   desk.setAttribute("aria-label", "Arch Atölyesi · Uygulamalı dersler");
   window.scrollTo(0, 0);
   s.labs ??= {};
-  const answers = s.setup?.answers || s.configuration || {};
+  const currentAnswers = s.setup?.answers || s.configuration || {};
+  const answers = { ...currentAnswers };
+  if (!answers.hardware && s.machine) matchProfile(answers, s.machine);
+  const applyMachine = (machine) => {
+    s.machine = machine;
+    if (s.setup && s.setup.index <= 1) matchProfile(s.setup.answers, machine);
+  };
   const exit = () => {
     if (s.returnMap) s.lastLab = name;
     s.lab = s.returnMap ? "map" : "";
@@ -167,7 +174,9 @@ export function showAcademy(s, save, render, desktop) {
     desk.replaceChildren(container);
     if (name === "transfer")
       mountTransfer(container, { s, save, exit, lessons });
-    else tracks[name][0](container, { state, save, exit, complete, answers });
+    else tracks[name][0](container, {
+      state, save, exit, complete, answers, machine: s.machine, applyMachine
+    });
     save();
     return;
   }
@@ -196,12 +205,13 @@ export function showAcademy(s, save, render, desktop) {
     : "✓ İlk oturum açıldı";
 
   desk.innerHTML = `<div class="studyMap"><div class="brand">Arch Atölyesi <small>Prova · ${version}</small></div><div class="mapBody"><h1 tabindex="-1">Ders haritası</h1>
- <p>İlk kez kuruyorsan rehberli yolu izle. Her ek alıştırma ayrı bir sanal bilgisayar kullanır. Ana dersindeki ayarların ve ilerlemen değişmez.</p>
+ <p>İlk kez başlıyorsan önce bilgisayarın içini incele. Profilini oluşturup rehberli kuruluma geç. Ek alıştırmalarda çalışırken kurulum adımın korunur.</p>
  <button class="resumeCourse" data-destination="return">Kaldığım yere dön <span>${here} →</span></button>
  <div class="mapJumps" aria-label="Ders bölümleri"><button data-group="install">Kurulum</button><button data-group="desktop">İlk oturum</button><button data-group="advanced">İleri</button><button data-group="exam">Sınavlar</button></div>
  <h2 tabindex="-1" id="group-install">Kurulum ve ilk açılış</h2>
  ${lesson("basics")}
  ${lesson("hardware")}
+ ${lesson("machine")}
  ${line(++number, current ? "Rehberli kurulum" : "Kurulum kaydım", current ? "USB hazırlığından ilk oturuma kadar birlikte ilerleyelim." : "Kurulum tercihlerini gör veya yeni bir prova başlat.", current ? "return" : "install", status)}
  ${lesson("firmware")}
  ${lesson("bootlab")}

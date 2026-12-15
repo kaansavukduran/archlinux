@@ -7,6 +7,7 @@ import { mountDevices } from "./devices.mjs";
 import { mountRecovery } from "./recovery.mjs";
 import { mountCapstone } from "./capstone.mjs";
 import { mountBasics } from "./basics.mjs";
+import { mountMachine } from "./machine.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -94,6 +95,17 @@ export const practices = {
     steps: [],
     shortcut: "",
     progress: (state) => (state?.n || 0) + " / 13 adım",
+  },
+  machine: {
+    mount: mountMachine,
+    title: "Kendi bilgisayarını oluştur",
+    summary:
+      "İşlemci, ekran kartı, bellek, anakart, bağlantı ve disklerini seç. Mevcut dosyalara göre hangi noktada durman gerektiğini gör.",
+    hash: "bilgisayar",
+    steps: [],
+    shortcut: "",
+    progress: (state) =>
+      state?.draft ? "Düzenlemeye devam et" : "Profil oluştur",
   },
 };
 export function practiceLinks(step, done) {

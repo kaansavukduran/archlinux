@@ -1,0 +1,142 @@
+.pcGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 32px;
+  padding: 32px;
+}
+.pcGrid h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  margin: 14px 0;
+}
+.pcGrid p,
+.pcGrid li {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.pcGrid ul {
+  padding-left: 18px;
+}
+.pcGrid li {
+  margin-bottom: 9px;
+}
+.pcPresets {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.pcParts,
+.pcDisk {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pcDisk {
+  grid-template-columns: 1fr 0.65fr 1.5fr auto;
+  align-items: end;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.pcDisk button {
+  font-size: 14px;
+  padding: 6px;
+}
+.pcGrid label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+.pcGrid select,
+.pcGrid input {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid #849fc4;
+  border-radius: 6px;
+  background: white;
+  font-size: 16px;
+  font-weight: 400;
+  min-height: 44px;
+  padding: 6px;
+}
+.pcGrid :is(summary, .pcApply) {
+  margin-top: 12px;
+}
+.pcGrid summary {
+  cursor: pointer;
+  color: #125cab;
+  font-weight: 600;
+}
+.pcDevice {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  background: #142942;
+  color: #f5fbff;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.pcDevice > span {
+  color: #c9e1fb;
+  font-size: 15px;
+}
+.pcDevice div {
+  margin-top: 10px;
+  border-top: 1px solid #486685;
+  padding-top: 10px;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.pcDevice div span {
+  color: #94eddf;
+}
+.pcRisk {
+  display: block;
+  background: #ffefd0;
+  color: #873a00 !important;
+  padding: 12px;
+  border-radius: 8px;
+}
+.pcGrid .pcApply {
+  width: 100%;
+}
+.pcContext {
+  padding: 10px 12px;
+  border-left: 3px solid #226ec2;
+  background: #eef5ff;
+  font-size: 14px;
+  margin-top: 10px;
+}
+@media (max-width: 1030px) {
+  .pcGrid {
+    padding: 18px;
+    gap: 18px;
+  }
+  .pcDisk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .pcGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pcParts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pcLab header span {
+    margin-left: 0;
+  }
+  .pcDisk label:nth-child(3) {
+    grid-column: span 2;
+  }
+  .pcGrid button {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+}
