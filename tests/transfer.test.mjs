@@ -72,3 +72,10 @@ test("Birleştirme yalnızca ayrı aktarım kaydını etkiler", () => {
   const { transferred, ...rest } = s;
   assert.deepEqual(rest, source);
 });
+test("Pratik ve ustalık başarıları ayrı aktarılır", () => {
+  const s = { ...fresh(), learned: { mastery: true } };
+  assert.deepEqual(progressSummary(s, lessons).labs, ["mastery"]);
+  s.learned.capstone = true;
+  const data = JSON.stringify(progressSummary(s, lessons));
+  assert.deepEqual(readSummary(data).labs, ["capstone", "mastery"]);
+});

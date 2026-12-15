@@ -212,8 +212,8 @@
   font: inherit;
   color: #e3f0fc;
 }
-.finalScreen button:focus,
-.finalScreen button:hover {
+.finalLab .finalScreen button:focus,
+.finalLab .finalScreen button:hover {
   background: #c4e1ff;
   color: #132a47;
 }
@@ -333,4 +333,121 @@
 
 .finalLab button[hidden] {
   display: none;
+}
+
+.finalModes {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  background: #e6eff9;
+  padding: 4px;
+  border-radius: 9px;
+}
+.finalModes button {
+  flex: 1 1 165px;
+  text-align: center;
+  color: #2f496b;
+  justify-content: center;
+}
+.finalModes button:hover {
+  background: #f8fbfe;
+}
+.finalModes button[aria-pressed="true"] {
+  color: white;
+  background: #165aad;
+  box-shadow: 0 2px 4px #0e3b7333;
+}
+.finalLab .finalExtra,
+.finalLab .finalSources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: #334d6c;
+  font-size: 15px;
+  align-items: center;
+  margin: 14px 0 0;
+}
+.finalLab .finalSources a {
+  color: #154e97;
+  font-weight: 600;
+  padding: 8px 0;
+}
+.finalLab .finalExtra {
+  justify-content: space-between;
+  padding-top: 7px;
+  border-top: 1px solid #ccdae9;
+}
+.finalLab .finalPersonal,
+.finalLab .finalExtra button {
+  justify-content: flex-start;
+  padding-inline: 0;
+}
+.finalLab .finalPersonal {
+  margin-top: 12px;
+}
+.finalLab .finalExtra button:hover,
+.finalLab .finalPersonal:hover {
+  text-decoration: underline;
+}
+.finalIntro p.finalNote {
+  margin-top: 8px;
+  border: 0;
+  padding: 0;
+}
+.finalIntro progress {
+  accent-color: #197966;
+  display: block;
+  height: 12px;
+  width: 100%;
+}
+.finalLab .finalWhy {
+  border-left: 3px solid #14765e;
+  background: #e4f5f1;
+  color: #104539;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+.finalInventory {
+  background: #ecf2fb;
+  border: 1px solid #c7d8ef;
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: grid;
+  gap: 5px;
+  font-size: 15px;
+}
+.finalLab .finalInventory b {
+  color: #13385d;
+  white-space: nowrap;
+  font-family: monospace;
+}
+.finalLab .finalScreen pre:only-of-type {
+  max-height: 34vh;
+}
+.finalScreen.finalBoot pre {
+  height: auto;
+  margin: 0;
+}
+.finalIntro .finalPrimary {
+  margin-bottom: 8px;
+}
+@media (max-width: 610px) {
+  .finalModes {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .finalModes button {
+    justify-content: flex-start;
+  }
+  .finalIntro .finalExtra {
+    gap: 0 10px;
+  }
+  .finalIntro {
+    padding: 14px;
+  }
+  .finalModes button,
+  .finalIntro .finalPersonal,
+  .finalIntro .finalExtra button {
+    font-size: 15px;
+  }
 }

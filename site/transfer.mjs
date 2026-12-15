@@ -4,6 +4,7 @@ import { practices } from "./practices.mjs";
 const format = "arch-atolyesi/1";
 const titles = {
   ...Object.fromEntries(Object.entries(practices).map(([id,p])=>[id,p.title])),
+  mastery: "Ustalık sınavı · Değişken donanım",
   signature: "ISO imzasını okuma",
   permission: "Dosya izinlerini doğrulama",
   tune: "İnce ayarlar",

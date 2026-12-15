@@ -6,6 +6,7 @@ import {
   handover,
   objectives,
 } from "../site/capstone.mjs";
+import { part, diskReport, mountReport, diskMenu } from "../site/mastery.mjs";
 import { installerAction } from "../site/installer.mjs";
 import { drivers } from "../site/graphics.mjs";
 
@@ -43,16 +44,16 @@ function install(s, driver, mode = "reboot") {
     "profile",
     "type",
     "desktop",
-    s.profile === "laptop" ? "GNOME" : "Plasma",
+    s.scenario.desktop,
     "!enter",
-    ...(s.profile === "desktop" ? ["plasma-meta"] : []),
+    ...(s.scenario.desktop === "Plasma" ? ["plasma-meta"] : []),
     "driver",
     driver,
     "back",
     "diskMenu",
     "layout",
     "auto",
-    "/dev/nvme0n1",
+    "/dev/" + (s.scenario.storage?.target.name || "nvme0n1"),
     "!enter",
     "ext4",
     "no",
@@ -175,6 +176,20 @@ test("İki bağımsız makine, alıştırma sayılmaz, yeniden yükleme kazanım
   assert.equal(act(s, "deliver"), undefined);
   assert.deepEqual(s.passed, { desktop: true, laptop: true });
 });
+test("Klasör ve dosya adlarını karıştıran öğrenci aynı oturumda düzeltebilir", () => {
+  const s = {};
+  startChallenge(s, "desktop");
+  prepare(s);
+  install(s, drivers.amd);
+  for (const action of ["remove", "internal", "login"]) act(s, action);
+  type(s, "touch ./Proje");
+  assert.match(s.history.at(-1)[1], /mkdir/);
+  assert.ok(!Object.hasOwn(s.pc.files, "Proje"));
+  type(s, "mkdir Proje", "mkdir -p ~/Proje/kuruldu.txt");
+  assert.match(s.history.at(-1)[1], /touch/);
+  type(s, "cd Proje", "touch kuruldu.txt", "ls");
+  assert.equal(s.proof.file, true);
+});
 test("Sahte tamamlama ve yanlış klasör, yarım paket, kurulum USB'si", () => {
   const s = {};
   startChallenge(s, "desktop");
@@ -215,4 +230,179 @@ test("Sahte tamamlama ve yanlış klasör, yarım paket, kurulum USB'si", () => 
   type(s, "sudo pacman -S tree", "y", "pacman -Q tree");
   act(s, "deliver");
   assert.deepEqual(s.passed, { desktop: true });
+});
+
+function inspect(s) {
+  const m = s.scenario;
+  openUSB(s);
+  if (m.network === "wifi")
+    type(s, "iwctl station " + m.nic + " connect " + m.ssid);
+  else if (m.fault === "cable") {
+    type(s, "ip link");
+    act(s, "cable");
+  }
+  type(
+    s,
+    "timedatectl set-ntp true",
+    "timedatectl",
+    "ping -c 3 archlinux.org",
+    "cat /sys/firmware/efi/fw_platform_size",
+    "lsblk -o NAME,SIZE,MODEL,SERIAL",
+    "archinstall",
+  );
+  assert.equal(s.phase, "live");
+  type(s, "lsblk -f", "archinstall");
+  assert.equal(s.phase, "identify");
+}
+function finishRandom(s) {
+  const m = s.scenario;
+  act(s, "archive-" + part(m.storage.reserve.name, 1));
+  assert.equal(s.phase, "install");
+  install(s, drivers[m.gpu]);
+  assert.equal(s.phase, "restart", JSON.stringify(objectives(s)));
+  act(s, "remove");
+  act(s, "internal");
+  act(s, "login");
+  if (m.network === "wifi") act(s, "join");
+  const dir = m.file.split("/")[0];
+  type(
+    s,
+    "whoami",
+    "findmnt /",
+    "lspci -k -d ::03xx",
+    "sudo pacman -S tree",
+    "y",
+    "pacman -Q tree",
+    "mkdir " + dir,
+    "touch " + m.file,
+    "ls " + dir,
+  );
+  act(s, "deliver");
+  assert.equal(s.phase, "verify", JSON.stringify(objectives(s)));
+  const stamp = act(s, "root-" + part(m.storage.target.name, 2));
+  assert.equal(s.phase, "result");
+  return stamp;
+}
+test("64 farklı kurulumda hedef, korunan disk, sürücü, bağlama noktası ve başarı kanıtı tutarlı", () => {
+  let seed = 654,
+    s = { vm: 3, passed: { laptop: true } };
+  const random = () =>
+    (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32;
+  const seen = new Set();
+  for (let i = 0; i < 64; i++) {
+    const last = s.previousTarget;
+    startChallenge(s, i % 2 ? "desktop" : "laptop", { mode: "master", random });
+    const m = s.scenario;
+    const { target, reserve, usb, order } = m.storage;
+    seen.add(m.gpu);
+    seen.add(m.nic);
+    seen.add(m.fault);
+    seen.add(m.desktop);
+    assert.notEqual(target.name, last);
+    assert.notEqual(target.serial, reserve.serial);
+    assert.equal(target.size, reserve.size);
+    assert.equal(target.model, reserve.model);
+    assert.equal(new Set(order).size, 3);
+    assert.deepEqual(
+      diskMenu(m.storage).map(([id]) => id),
+      order.map((id) => "/dev/" + id),
+    );
+    assert.ok(
+      diskReport(m.storage, "lsblk -f").includes(part(reserve.name, 1)),
+    );
+    assert.ok(!mountReport(m.storage, "lsblk -f").includes("ARCH_USB"));
+    assert.equal(
+      mountReport(m.storage, "findmnt -no SOURCE /"),
+      "/dev/" + part(target.name, 2),
+    );
+    assert.ok(mountReport(m.storage, "df -h").includes(part(target.name, 1)));
+    assert.ok(!mountReport(m.storage, "df -h").includes(part(usb.name, 1)));
+    inspect(s);
+    s = JSON.parse(JSON.stringify(s));
+    assert.equal(finishRandom(s), i === 1 ? "mastery" : undefined);
+  }
+  for (const id of [
+    "nouveau",
+    "nvidia",
+    "open",
+    "wlan0",
+    "wlan1",
+    "wlan2",
+    "ntp",
+    "cable",
+    "wifi",
+    "Plasma",
+    "Xfce",
+    "GNOME",
+  ])
+    assert.ok(seen.has(id), id);
+  assert.deepEqual(s.masters, { desktop: true, laptop: true });
+  assert.deepEqual(s.passed, { laptop: true });
+  assert.equal(s.vm, 3);
+});
+test("Rehber, yardım veya yanlış koruma seçimi yardımsız başarı sayılmaz", () => {
+  const s = {};
+  for (const reason of ["learn", "assist", "blocked"]) {
+    startChallenge(s, "desktop", {
+      mode: reason === "learn" ? "learn" : "master",
+    });
+    inspect(s);
+    if (reason === "assist") act(s, "assist");
+    if (reason === "blocked") {
+      act(s, "archive-" + part(s.scenario.storage.usb.name, 1));
+      assert.equal(s.phase, "blocked");
+      assert.equal(s.ai, undefined);
+      act(s, "review");
+      type(s, "archinstall");
+    }
+    finishRandom(s);
+    assert.equal(s.assisted, true);
+    assert.deepEqual(s.masters, {});
+    assert.deepEqual(s.passed, {});
+  }
+});
+test("Kişisel profil yalnız alıştırmada kullanılır, özel veri taşınmaz", () => {
+  const s = {};
+  const machine = {
+    hardware: "amd",
+    graphics: "hybrid",
+    family: "older",
+    kind: "laptop",
+    ram: 8,
+    secret: "özel veri",
+  };
+  startChallenge(s, "laptop", { machine });
+  assert.equal(s.scenario.gpu, "nouveau");
+  assert.equal(s.scenario.ram, 8);
+  assert.equal(s.assisted, true);
+  assert.ok(!JSON.stringify(s).includes(machine.secret));
+  startChallenge(s, "desktop", { mode: "master", machine });
+  assert.equal(s.personal, false);
+  assert.equal(s.assisted, false);
+  assert.ok(s.scenario.storage);
+});
+
+test("Arşiv, USB ve çoklu işaretleme yazdırmadan durur", () => {
+  const s = {};
+  startChallenge(s, "desktop", { mode: "master" });
+  inspect(s);
+  const { target, reserve, usb } = s.scenario.storage;
+  act(s, "archive-" + part(reserve.name, 1));
+  const click = (k) => installerAction(s.ai, "click", k);
+  for (const id of ["ok", "diskMenu", "layout", "auto"]) click(id);
+  for (const d of [reserve, usb]) {
+    click("/dev/" + d.name);
+    installerAction(s.ai, "enter");
+    assert.equal(s.ai.page, "disks");
+    assert.equal(s.ai.unsafe, true);
+    click("/dev/" + target.name);
+    installerAction(s.ai, "enter");
+    assert.equal(s.ai.page, "disks");
+    assert.ok(!s.ai.config.disk);
+    click("/dev/" + target.name);
+    click("/dev/" + d.name);
+  }
+  click("/dev/" + target.name);
+  installerAction(s.ai, "enter");
+  assert.equal(s.ai.page, "fs");
 });

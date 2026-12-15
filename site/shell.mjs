@@ -48,7 +48,7 @@ const base = (p) => p.split("/").pop() || "/";
 const cwd = (s) =>
   s.cwd.startsWith("/") ? s.cwd : s.cwd ? home + "/" + s.cwd : home;
 export const promptPath = (s) => (s.cwd ? base(s.cwd) : "~");
-function resolve(s, p = ".") {
+export function resolve(s, p = ".") {
   const path =
     p === "~"
       ? home

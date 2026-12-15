@@ -1,3 +1,4 @@
+import { diskMenu } from "./mastery.mjs";
 import {
   cpus,
   cardName,
@@ -10,6 +11,8 @@ import {
 // Interactive rehearsal for the Arch 2026.12.01 ISO (archinstall 4.5-1).
 // All effects are transitions in a local model. No shell, password or disk access.
 const target = "/dev/nvme0n1";
+const destination = (storage) =>
+  storage ? "/dev/" + storage.target.name : target;
 const disks = [
   [
     "/dev/sda",
@@ -157,6 +160,10 @@ export function initInstaller(s, answers = {}) {
       hardware: "Intel",
       graphics: "intel",
       wifi: answers.network === "wifi",
+      ...(answers.storage
+        ? { storage: answers.storage, ssid: answers.ssid }
+        : {}),
+      ...(answers.ram ? { ram: answers.ram } : {}),
       history: {},
       cursor: 0,
       filter: "",
@@ -216,11 +223,11 @@ const display = (v) =>
         ? "Yes"
         : "No"
       : v;
-export function installerChecks(c) {
+export function installerChecks(c, storage) {
   const errors = [],
     warnings = [];
   if (!c.disk) errors.push("Disk configuration · Kurulum diskini seç.");
-  else if (c.disk !== target || !c.fs)
+  else if (c.disk !== destination(storage) || !c.fs)
     errors.push(
       "Disk configuration · Boş eğitim diskini ve dosya sistemini doğrula.",
     );
@@ -239,8 +246,8 @@ export function installerChecks(c) {
     warnings.push("Grafik oturum için normal kullanıcı oluşturmalısın.");
   return { errors, warnings };
 }
-function preview(c) {
-  const { errors, warnings } = installerChecks(c);
+function preview(c, storage) {
+  const { errors, warnings } = installerChecks(c, storage);
   return [
     errors.length
       ? "Missing configurations:\n" + errors.join("\n")
@@ -325,6 +332,7 @@ const back = ["back", "← Back", "Geri dön"];
 export function installerView(s) {
   const c = s.config,
     id = s.page;
+  const units = s.storage ? diskMenu(s.storage) : disks;
   const open = (id, msg) => go(s, id, msg);
   const info = (msg) => {
     s.message = msg;
@@ -377,7 +385,7 @@ export function installerView(s) {
         {
           log:
             "Fetching Arch Linux package database...\n" +
-            (s.wifi ? "Wi-Fi · Atolye" : "Ethernet") +
+            (s.wifi ? "Wi-Fi · " + (s.ssid || "Atolye") : "Ethernet") +
             "   OK\narchinstall 4.5-1",
         },
       );
@@ -389,7 +397,9 @@ export function installerView(s) {
         [
           [
             "fix",
-            s.wifi ? "Atolye ağına yeniden bağlan" : "Sanal ağ kablosunu tak",
+            s.wifi
+              ? (s.ssid || "Atolye") + " ağına yeniden bağlan"
+              : "Sanal ağ kablosunu tak",
           ],
           ["retry", "archinstall · Tekrar dene"],
         ],
@@ -415,11 +425,11 @@ export function installerView(s) {
         "İstediğin satırdan başlayabilirsin.",
         rows,
         (key) => {
-          if (key === "confirm" && installerChecks(c).errors.length)
-            return info(installerChecks(c).errors.join(" "));
+          if (key === "confirm" && installerChecks(c, s.storage).errors.length)
+            return info(installerChecks(c, s.storage).errors.join(" "));
           open(key);
         },
-        { preview: (k) => (k === "confirm" ? preview(c) : desc[k]) },
+        { preview: (k) => (k === "confirm" ? preview(c, s.storage) : desc[k]) },
       );
     }
     case "language":
@@ -526,7 +536,7 @@ export function installerView(s) {
       return page(
         "Select a disk configuration",
         "diskMenu",
-        "Otomatik düzen tüm hedef diski yeniden hazırlar. Bu örnekte sadece boş 128 GiB diski kullan. Var olan sistemi koruman gerekiyorsa bu yolu uygulama.",
+        "Otomatik düzen tüm hedef diski yeniden hazırlar. Yalnızca silme iznin olan boş diski kullan. Var olan sistemi koruman gerekiyorsa bu yolu uygulama.",
         [
           [
             "auto",
@@ -549,23 +559,31 @@ export function installerView(s) {
       return page(
         "Select disks for the installation",
         "layout",
-        "Boşluk işaretler veya kaldırır. Enter tüm işaretlileri alır. Hiç seçim yoksa imleçteki disk alınır. Yalnızca boş 128 GiB diski ayırdık.",
-        disks.map(([path, name]) => [path, path, name]),
+        "Boşluk işaretler veya kaldırır. Enter tüm işaretlileri alır. Hiç seçim yoksa imleçteki disk alınır. Silme iznini ve bölüm listesini kontrol et.",
+        units.map(([path, name]) => [path, path, name]),
         (selected) => {
-          if (selected.length !== 1 || selected[0] !== target)
-            return info(
+          if (selected.length !== 1 || selected[0] !== destination(s.storage)) {
+            if (s.storage) s.unsafe = true;
+            const reason =
               selected.length > 1
                 ? "Birden çok disk işaretli. Otomatik düzen ikisini de silebilir. Korumak istediğin diskin işaretini kaldır."
-                : selected[0] === "/dev/sdb"
+                : selected[0] ===
+                    (s.storage ? "/dev/" + s.storage.usb.name : "/dev/sdb")
                   ? "Bu kurulum USB’si. Seçimi kaldır, boş iç diski bul."
-                  : "Arşivde fotoğrafların var. Seçimi kaldır, boş diski kontrol et.",
+                  : "Arşivde fotoğrafların var. Seçimi kaldır, boş diski kontrol et.";
+            return info(
+              reason +
+                (s.storage
+                  ? " Diskte değişiklik yapılmadı. Bu tur alıştırma sayılıyor."
+                  : ""),
             );
+          }
           open("fs");
         },
         {
           multi: c.disk ? [c.disk] : [],
           preview: (k) =>
-            "Partitions · " + k + "\n" + disks.find((d) => d[0] === k)[2],
+            "Partitions · " + k + "\n" + units.find((d) => d[0] === k)[2],
         },
       );
     case "fs":
@@ -1038,7 +1056,7 @@ export function installerView(s) {
       return page(
         "The specified configuration will be applied. Would you like to continue?",
         "main",
-        "Kısaltılmış önizleme. device hedefi, wipe true ise diskin silineceğini gösterir. /dev/nvme0n1 bizim boş örnek diskimiz. Emin değilsen No seç.",
+        "Kısaltılmış önizleme. device hedefi, wipe true ise diskin silineceğini gösterir. Kurulumdan önce son kez cihazı ve bölüm planını denetle. Emin değilsen No seç.",
         yesNo,
         (v) => {
           if (v === "no")
@@ -1046,12 +1064,18 @@ export function installerView(s) {
               "main",
               "Kurulmadı. Ayarların duruyor. Değiştirebilir ve yeniden kontrol edebilirsin.",
             );
-          if (installerChecks(c).errors.length)
+          if (installerChecks(c, s.storage).errors.length)
             return open("main", "Ayarlar eksik.");
           s.seconds = 5;
           open("countdown");
         },
-        { log: "Configuration preview\n" + jsonPreview(c), danger: true },
+        {
+          log:
+            "Configuration preview\n" +
+            (s.storage ? units.find((d) => d[0] === c.disk)?.[1] + "\n" : "") +
+            jsonPreview(c),
+          danger: true,
+        },
       );
     case "countdown":
       return page(
@@ -1146,7 +1170,7 @@ export function installerView(s) {
                 ? c.greeter + " · " + desktops[c.desktop]
                 : c.hostname + " login:") +
             "\n\n" +
-            preview(c),
+            preview(c, s.storage),
         },
       );
     case "abort":
@@ -1160,10 +1184,13 @@ export function installerView(s) {
         ],
         (v) => {
           if (v === "no") return open(s.mode ? "done" : "main");
-          const { hardware, wifi, graphics, family } = s;
+          const { hardware, wifi, graphics, family, storage, ssid, ram } = s;
           Object.keys(s).forEach((key) => delete s[key]);
           initInstaller(s, {
             hardware: hardware.toLowerCase(),
+            storage,
+            ssid,
+            ram,
             graphics,
             family,
             network: wifi ? "wifi" : "wired",
@@ -1176,7 +1203,7 @@ export function installerView(s) {
 }
 function finishDisk(s, home) {
   Object.assign(s.config, {
-    disk: target,
+    disk: destination(s.storage),
     fs: s.pendingFs,
     home,
     subvol: s.pendingFs === "btrfs" && s.subvol,
@@ -1285,7 +1312,7 @@ function task(c) {
   if (!c.disk)
     return [
       "Disk configuration",
-      "Boş 128 GiB iç diske bir bölüm planı hazırla.",
+      "Sana ayrılan boş iç diske bir bölüm planı hazırla.",
     ];
   if (!c.user)
     return ["Authentication", "User account içinden günlük hesabını ekle."];
@@ -1318,10 +1345,17 @@ function markup(s, v, rows, assessment) {
   const multi = !!v.multi,
     key = rows[s.cursor]?.[0];
   const warnings =
-    s.page === "confirm" ? installerChecks(s.config).warnings : [];
+    s.page === "confirm" ? installerChecks(s.config, s.storage).warnings : [];
   const main = s.page === "main",
     tip = v.preview && key ? v.preview(key) : v.tip;
-  const [next, why] = task(s.config);
+  const suggestion = task(s.config);
+  const [next, why] =
+    assessment && suggestion[0] === "Install"
+      ? [
+          "Kurulum hedefleri",
+          "Ekranın üstündeki hedefleri aç. Sürücüyü, kullanıcı adını, saat dilimini ve hedef diski kontrol et. Her şey eşleşiyorsa Install ile özeti aç.",
+        ]
+      : suggestion;
   const trans =
     s.language === "Türkçe" ||
     s.hints ||
@@ -1369,7 +1403,9 @@ function markup(s, v, rows, assessment) {
     "</div>" +
     '<div class="aistatus"><b>Sanal bilgisayar</b> · ' +
     esc(s.hardware + " · " + cardName(s)) +
-    " · UEFI · 8 GiB RAM <span>Gerçek diske yazılmaz. Kendi parolanı kullanma.</span></div>" +
+    " · UEFI · " +
+    esc(s.ram || 8) +
+    " GiB RAM <span>Gerçek diske yazılmaz. Kendi parolanı kullanma.</span></div>" +
     (main && s.hints
       ? '<div class="aihint"><strong>' +
         next +

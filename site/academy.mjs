@@ -83,7 +83,7 @@ function record(s, id, value) {
 }
 function progress(s, id) {
   if (Object.hasOwn(practices, id))
-    return s.learned?.[id]
+    return id !== "capstone" && s.learned?.[id]
       ? "✓ Tamamlandı"
       : practices[id].progress?.(s.labs?.[id]) || "";
   const n = Object.keys(s.learned || {}).filter(
@@ -251,7 +251,7 @@ export function showAcademy(s, save, render, desktop) {
  <h2 tabindex="-1" id="group-exam">Kendi başına dene</h2>
  ${lesson("exam")}
  ${lesson("capstone")}
- <p class="mapNote">İki sınavdan sonra gerçek Arch’ı denemek istersen Genel sınav → Gerçek Arch için sanal makine rehberi yolunu izle. Yalnızca boş sanal disk kullan.</p>
+ <p class="mapNote">Gerçek Arch’ı denemek için Kurulum pratiği ve ustalık sınavı → Gerçek Arch’a geçiş → VirtualBox rehberi yolunu izle. Yalnızca yeni ve boş bir sanal disk kullan.</p>
  ${lesson("transfer")}
  </div></div>`;
   wireSearch(desk);
@@ -308,8 +308,11 @@ const terms = {
     "KDE Plasma GNOME Hyprland LTS çekirdek otomatik başlatma bellek RAM tema panel",
   recovery: "paket geri alma pacman açılmıyor arıza initramfs chroot",
   gpulab: "sürücü ekran kartı GTX RTX nouveau PRIME hibrit",
-  diagnose: "arıza siyah ekran internet paket çakışması disk dolu GDM NVIDIA geri yükleme yedek günlük",
+  diagnose:
+    "arıza siyah ekran internet paket çakışması disk dolu GDM NVIDIA geri yükleme yedek günlük",
   exam: "sanal makine",
+  capstone:
+    "öğreniyorum pratik yapıyorum final VirtualBox sanal makine Archinstall değişken donanım",
 };
 const fold = (value) =>
   value

@@ -83,15 +83,23 @@ export const practices = {
   },
   capstone: {
     mount: mountCapstone,
-    title: "Bağımsız kurulum sınavı",
+    title: "Kurulum pratiği ve ustalık sınavı",
     summary:
-      "İki bilgisayarda canlı ortamdan başlayıp Archinstall menülerini kendin yönet. Yeni sistemde oturum aç ve kurulumun çalıştığını göster.",
+      "Önce yardımla kur, sonra iki bilgisayarda pratik yap. Sınavda diskleri seri numarasıyla ayırt et, arızayı gider ve ilk oturumu doğrula.",
     hash: "final",
     steps: [],
     shortcut: "",
-    progress: (state) =>
-      Object.values(state?.passed || {}).filter(Boolean).length +
-      " / 2 bilgisayar",
+    progress: (state) => {
+      const count = (marks) =>
+        [marks?.desktop, marks?.laptop].filter(Boolean).length;
+      return (
+        "Pratik " +
+        count(state?.passed) +
+        "/2 · Ustalık " +
+        count(state?.masters) +
+        "/2"
+      );
+    },
   },
   basics: {
     mount: mountBasics,

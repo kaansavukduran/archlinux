@@ -1,10 +1,19 @@
-// Two isolated, repeatable installation assignments. Nothing is executed on the host.
+// Repeatable tasks and randomized cases run on the same isolated installer model.
+import {
+  drawCase,
+  part,
+  practicePC,
+  diskReport,
+  mountReport,
+  vmSteps,
+} from "./mastery.mjs";
 import {
   initInstaller,
   mountInstaller,
   installerChecks,
 } from "./installer.mjs";
 import { drivers } from "./graphics.mjs";
+import { resolve as resolvePath } from "./shell.mjs";
 import { fresh, run, promptPath } from "./model.mjs";
 
 const machines = {
@@ -30,11 +39,23 @@ const machines = {
     driver: "NVIDIA’nın açık çekirdek modülü (Turing+)",
   },
 };
+const current = (s) => s.scenario || machines[s.profile];
+const activeDisk = (s) => s.scenario?.storage?.target;
+const device = (s) =>
+  activeDisk(s) ? "/dev/" + activeDisk(s).name : "/dev/nvme0n1";
+const filename = (s) => current(s).file || "Proje/kuruldu.txt";
+const nic = (s) => current(s).nic || (wifi(s) ? "wlan0" : "enp1s0");
+const ssid = (s) => current(s).ssid || "Atolye";
+const gpu = (s) => current(s).gpu || (wifi(s) ? "nvidia" : "open");
+const modes = {
+  learn: "Öğreniyorum",
+  practice: "Pratik yapıyorum",
+  master: "Ustalık sınavı",
+};
+const mode = (s) => (Object.hasOwn(modes, s.mode) ? s.mode : "practice");
 const wifi = (s) => s.profile === "laptop";
 const firmware = "cat /sys/firmware/efi/fw_platform_size";
 const video = "lspci -k -d ::03xx";
-const target = "/dev/nvme0n1";
-const path = "Proje/kuruldu.txt";
 const liveChecks = [
   ["efi", "UEFI bit sayısını oku"],
   ["disk", "Disklerin adını, modelini ve boyutunu birlikte listele"],
@@ -47,6 +68,9 @@ const stages = {
   boot: "Açılış",
   medium: "Açılış",
   live: "Canlı USB",
+  identify: "Hangi bölümü koruyacaksın?",
+  blocked: "Yazma işlemi durduruldu",
+  verify: "Hangi diskten açıldın?",
   install: "Archinstall",
   report: "Kurulum raporu",
   eject: "Canlı USB",
@@ -56,31 +80,57 @@ const stages = {
   result: "Sonuç",
 };
 
-export function startChallenge(s, profile) {
+function resetAttempt(s) {
+  const { passed = {}, masters = {}, previousTarget, vm = 0 } = s;
+  const oldMode = mode(s);
+  for (const key of Object.keys(s)) delete s[key];
+  Object.assign(s, { passed, masters, previousTarget, vm, mode: oldMode });
+}
+export function startChallenge(s, profile, options = {}) {
   if (!Object.hasOwn(machines, profile))
     throw new RangeError("Bilinmeyen bilgisayar");
-  const passed = s.passed || {};
-  for (const k of Object.keys(s)) delete s[k];
+  resetAttempt(s);
+  if (options.mode && Object.hasOwn(modes, options.mode)) s.mode = options.mode;
+  const draw =
+    s.mode === "master" || (s.mode === "learn" && !options.machine)
+      ? drawCase(profile, options.random, s.previousTarget)
+      : null;
+  const personal = !draw && options.machine && practicePC(options.machine);
+  const scenario = { ...machines[profile], ...(draw || personal || {}) };
+  if (draw) s.previousTarget = draw.storage.target.name;
   Object.assign(s, {
-    passed,
+    scenario,
     profile,
     phase: "boot",
     live: {},
     proof: {},
     history: [],
-    online: profile !== "laptop",
-    assisted: false,
+    online: profile !== "laptop" && scenario.fault !== "cable",
+    ntp: scenario.fault !== "ntp",
+    assisted: s.mode === "learn" || !!personal,
+    personal: !!personal,
   });
+}
+function pass(s) {
+  s.phase = "result";
+  if (s.assisted) return;
+  const master = mode(s) === "master";
+  const victories = master ? s.masters : s.passed;
+  if (victories[s.profile]) return;
+  victories[s.profile] = true;
+  if (victories.desktop && victories.laptop)
+    return master ? "mastery" : "capstone";
 }
 
 function installation(s) {
   const c = s.ai?.config || { kernels: [] },
-    m = machines[s.profile];
+    m = current(s);
 
   return [
     [
-      "BOS-SSD, şifresiz ext4, ayrı ev bölümü yok",
-      c.disk === target && c.fs === "ext4" && !c.home && !c.encrypt,
+      (activeDisk(s)?.serial || "BOS-SSD") +
+        " · Şifresiz ext4, ayrı ev bölümü yok",
+      c.disk === device(s) && c.fs === "ext4" && !c.home && !c.encrypt,
     ],
     [
       "Bilgisayar adı archlinux, ada hesabı ve sudo izni",
@@ -96,9 +146,9 @@ function installation(s) {
     ],
     [
       m.driver,
-      wifi(s)
-        ? c.driver === drivers.nvidia
-        : [drivers.open, drivers.amd].includes(c.driver),
+      gpu(s) === "open"
+        ? [drivers.open, drivers[m.graphics]].includes(c.driver)
+        : c.driver === drivers[gpu(s)],
     ],
     ["NetworkManager", ["nm", "nm_iwd"].includes(c.network)],
     [
@@ -120,12 +170,19 @@ export function objectives(s) {
         s.pc.packages.includes("tree") && p.tree,
       ],
       [
-        "Evinde " + path + " dosyasını oluştur ve klasörü listele",
-        Object.hasOwn(s.pc.files, path) && p.file,
+        "Evinde " + filename(s) + " dosyasını oluştur ve klasörü listele",
+        Object.hasOwn(s.pc.files, filename(s)) && p.file,
       ],
     ];
   }
   const checks = liveChecks.map(([id, t]) => [t, s.live[id]]);
+  if (activeDisk(s)) {
+    checks.push([
+      "Seri numaralarını ve bölümleri incele",
+      s.live.serial && s.live.fs,
+    ]);
+    if (s.phase === "report") checks.push(["Arşivi doğrula", s.live.protected]);
+  }
   return s.phase === "report" ? [...checks, ...installation(s)] : checks;
 }
 
@@ -135,7 +192,15 @@ function remember(s, cmd, output) {
 }
 const unknown =
   "Bu kullanım simülasyonun komut kümesinde yok. help ile desteklenen komut adlarını görebilirsin.";
+function launch(s) {
+  if (!s.ai) {
+    s.ai = initInstaller({}, current(s));
+    s.ai.hints = mode(s) === "learn";
+  }
+  s.phase = "install";
+}
 function liveCommand(s, cmd) {
+  const m = current(s);
   if (cmd === "archinstall" && !s.iwd) {
     if (!s.online)
       return remember(
@@ -143,11 +208,17 @@ function liveCommand(s, cmd) {
         cmd,
         "error: failed to synchronize all databases\nCould not resolve host",
       );
-    if (!s.ai) {
-      s.ai = initInstaller({}, machines[s.profile]);
-      s.ai.hints = false;
+    if (m.storage && !s.live.protected) {
+      if (!s.live.serial || !s.live.fs || !s.live.disk)
+        return remember(
+          s,
+          cmd,
+          "Prova denetimi · Disklerin adını, modelini, boyutunu, seri numarasını ve dosya sistemlerini incele. Henüz kurucu açılmadı.",
+        );
+      s.phase = "identify";
+      return;
     }
-    s.phase = "install";
+    launch(s);
     return;
   }
   if (cmd === "iwctl") {
@@ -163,16 +234,16 @@ function liveCommand(s, cmd) {
     } else if (part === "help") out = "device · station · exit";
     else if (!wifi(s)) out = "No wireless device";
     else if (part === "device list")
-      out = "Name     Powered   Mode\nwlan0    on        station";
-    else if (part === "station wlan0 scan") out = "";
-    else if (part === "station wlan0 get-networks")
-      out = "Network   Security    Signal\nAtolye    psk         ****";
-    else if (part === "station wlan0 connect Atolye") {
+      out = "Name     Powered   Mode\n" + nic(s) + "    on        station";
+    else if (part === "station " + nic(s) + " scan") out = "";
+    else if (part === "station " + nic(s) + " get-networks")
+      out = "Network   Security    Signal\n" + ssid(s) + "    psk         ****";
+    else if (part === "station " + nic(s) + " connect " + ssid(s)) {
       s.online = true;
-      out = "Örnek parola kullanıldı.\nConnected to Atolye";
-    } else if (part === "station wlan0 show")
+      out = "Örnek parola kullanıldı.\nConnected to " + ssid(s);
+    } else if (part === "station " + nic(s) + " show")
       out = s.online
-        ? "State  connected\nConnected network  Atolye"
+        ? "State  connected\nConnected network  " + ssid(s)
         : "State  disconnected";
     else
       return remember(
@@ -183,32 +254,43 @@ function liveCommand(s, cmd) {
     return remember(s, cmd, out);
   }
   let output;
+
   if (cmd === "help")
     output =
       "loadkeys  cat  lsblk  lscpu  lspci  ip  iwctl  ping  timedatectl  archinstall  clear";
   else if (cmd === firmware) {
     output = "64";
     s.live.efi = true;
+  } else if (/^timedatectl set-ntp (true|1|yes|on)$/.test(cmd)) {
+    s.ntp = true;
+    output = "";
   } else if (/^timedatectl( status)?$/.test(cmd)) {
     output =
       "Time zone: UTC\nSystem clock synchronized: " +
-      (s.online ? "yes" : "no") +
-      "\nNTP service: active";
-    if (s.online) s.live.time = true;
+      (s.online && s.ntp !== false ? "yes" : "no") +
+      "\nNTP service: " +
+      (s.ntp === false ? "inactive" : "active");
+    if (s.online && s.ntp !== false) s.live.time = true;
   } else if (/^lsblk(?: -f| (?:-o |--output[= ])[a-zA-Z,]+)?$/.test(cmd)) {
     const line = cmd.replace(/--output[= ]/, "-o ");
-    output = run(fresh(), line);
-    if (
+    output = m.storage ? diskReport(m.storage, line) : run(fresh(), line);
+    if (m.storage) {
+      const { target, reserve } = m.storage;
+      const cols = output.split("\n")[0].trim().split(/\s+/);
+      if (cols.includes("NAME")) {
+        if (cols.includes("SIZE") && cols.includes("MODEL")) s.live.disk = true;
+        if (output.includes(target.serial) && output.includes(reserve.serial))
+          s.live.serial = true;
+        if (cols.includes("FSTYPE") && output.includes("ntfs"))
+          s.live.fs = true;
+      }
+    } else if (
       output.includes("BOS-SSD") &&
       output.includes("128G") &&
       output.includes("nvme0n1")
     )
       s.live.disk = true;
-    if (
-      !output.includes("128G") &&
-      !output.includes("nvme0n1") &&
-      !output.includes("BOS-SSD")
-    )
+    if (!output.includes(device(s).slice(5)))
       return remember(s, "lsblk", output);
   } else if (/^ping(?: -c ?[1-9])? archlinux\.org$/.test(cmd)) {
     const n = cmd.match(/\d/)?.[0] || 3;
@@ -220,14 +302,15 @@ function liveCommand(s, cmd) {
         " received, 0% packet loss"
       : "ping: archlinux.org: Temporary failure in name resolution";
     if (s.online) s.live.ping = true;
-  } else if (/^ip (link|a|addr|address)( show)?$/.test(cmd))
+  } else if (/^ip (link|a|addr|address)( show)?$/.test(cmd)) {
+    if (m.fault === "cable") s.faultSeen = true;
     output = run(
-      { ...fresh(), interface: wifi(s) ? "wlan0" : "enp1s0", online: s.online },
+      { ...fresh(), interface: nic(s), online: s.online },
       cmd.replace(/^ip (a|address) show$/, "ip addr show"),
     );
-  else if (["lscpu", video, "lspci -k"].includes(cmd))
+  } else if (["lscpu", video, "lspci -k"].includes(cmd))
     output = run(
-      { ...fresh(), configuration: { ...machines[s.profile], gpu: "open" } },
+      { ...fresh(), configuration: { ...current(s), gpu: "open" } },
       cmd === "lscpu" ? cmd : video,
     );
   else if (/^loadkeys (us|trq|trf)$/.test(cmd)) output = "";
@@ -241,16 +324,17 @@ export function handover(s) {
   if (
     s.phase !== "install" ||
     s.ai?.page !== "done" ||
-    installerChecks(s.ai.config).errors.length
+    installerChecks(s.ai.config, s.ai.storage).errors.length
   )
     return;
+  if (s.ai.unsafe) s.assisted = true;
   s.phase = "report";
   if (objectives(s).some(([, passed]) => !passed)) return;
   s.history = [];
   s.phase = s.ai.mode === "reboot" ? "restart" : "eject";
 }
 function signIn(s) {
-  const m = machines[s.profile];
+  const m = current(s);
   s.pc = {
     ...fresh(),
     booted: true,
@@ -258,8 +342,8 @@ function signIn(s) {
     online: !wifi(s),
     review: true,
     desktop: m.desktop,
-    interface: wifi(s) ? "wlan0" : "enp1s0",
-    configuration: { ...m, gpu: wifi(s) ? "nvidia" : "open" },
+    interface: nic(s),
+    configuration: { ...m, gpu: gpu(s) },
     packages: [
       "base",
       "linux",
@@ -267,9 +351,11 @@ function signIn(s) {
       "pciutils",
       "networkmanager",
       "sudo",
-      ...(wifi(s)
-        ? ["gnome-shell", "nvidia-open", "nvidia-utils"]
-        : ["plasma-desktop", "mesa"]),
+      { GNOME: "gnome-shell", Plasma: "plasma-desktop", Xfce: "xfce4-session" }[
+        m.desktop
+      ],
+      ...(gpu(s) === "nvidia" ? ["nvidia-open", "nvidia-utils"] : ["mesa"]),
+      ...(m.graphics === "hybrid" && gpu(s) === "nvidia" ? ["mesa"] : []),
       ...s.ai.config.packages.filter((k) =>
         ["tree", "nano", "firefox"].includes(k),
       ),
@@ -282,6 +368,8 @@ function sessionCommand(s, cmd) {
   const pc = s.pc,
     p = s.proof;
   const pending = !!pc.pending;
+  const { storage } = current(s);
+  const [dir, leaf] = filename(s).split("/");
   let out;
   if (pending) {
     if (!/^(y|yes|n|no|)$/i.test(cmd))
@@ -293,6 +381,14 @@ function sessionCommand(s, cmd) {
       "whoami  id  hostname  pwd  lsblk  findmnt  df  timedatectl  ls  cd  mkdir  touch  tree  lspci  lscpu  nmcli  ping  sudo  pacman  clear";
   else if (cmd === "hostname") out = pc.hostname || "archlinux";
   else if (
+    storage &&
+    (["findmnt", "findmnt /", "findmnt -no SOURCE /", "df -h"].includes(cmd) ||
+      /^lsblk(?: -f| -o [a-zA-Z,]+)?$/.test(cmd))
+  ) {
+    out = mountReport(storage, cmd);
+    if (out.includes(part(storage.target.name, 2)) && out.includes("/"))
+      p.mount = true;
+  } else if (
     /^(whoami|id|pwd|timedatectl( status)?|lspci -k|lscpu|df -h|findmnt( \/)?|lsblk( -f)?|nmcli (dev|device) status|ping -c [1-9] archlinux\.org)$/.test(
       cmd,
     ) ||
@@ -303,8 +399,10 @@ function sessionCommand(s, cmd) {
       pc,
       cmd === "lspci -k" ? video : cmd === "findmnt" ? "findmnt /" : cmd,
     );
+    if (cmd.startsWith("nmcli ")) out = out.replace("Atolye", ssid(s));
     if (cmd === "whoami" || cmd === "id") p.user = true;
-    if (out.includes("nvme0n1p2") && out.includes("/")) p.mount = true;
+    if (!storage && out.includes("nvme0n1p2") && out.includes("/"))
+      p.mount = true;
     if (
       (cmd === video || cmd === "lspci -k") &&
       out.includes("Kernel driver in use:")
@@ -325,18 +423,61 @@ function sessionCommand(s, cmd) {
     )
       p.tree = true;
   } else if (
-    /^(mkdir|touch|ls|cd|tree)( -p| -la| -al| -l| -a)?( (?:~|\/home\/ada|\.\.?|Proje|kuruldu\.txt)(?:\/(?:Proje|kuruldu\.txt))*\/?)?$/.test(
+    /^(mkdir|touch|ls|cd|tree)( -p| -la| -al| -l| -a)?( [~a-zA-Z0-9./]+)?$/.test(
       cmd,
-    )
+    ) &&
+    cmd
+      .split(" ")
+      .slice(1)
+      .every(
+        (arg) =>
+          arg.startsWith("-") ||
+          arg
+            .split("/")
+            .every((piece) =>
+              [
+                "",
+                "~",
+                "home",
+                "ada",
+                "..",
+                ".",
+                dir,
+                leaf,
+                "Proje",
+                "kuruldu.txt",
+              ].includes(piece),
+            ),
+      )
   ) {
+    // The exam shell cannot remove a misplaced file or folder.
+    const target = resolvePath(pc, cmd.split(" ").at(-1));
+    const expected = resolvePath(pc, "~/" + filename(s));
+    if (cmd.startsWith("touch ") && target === resolvePath(pc, "~/" + dir))
+      return remember(
+        s,
+        cmd,
+        "Bu görevde " +
+          dir +
+          " bir klasör. Klasör oluşturmak için mkdir, boş dosya için touch kullan.",
+      );
+    if (
+      cmd.startsWith("mkdir ") &&
+      (target === expected || target.startsWith(expected + "/"))
+    )
+      return remember(
+        s,
+        cmd,
+        "Bu görevde " + leaf + " bir dosya. Klasörün içinde touch ile oluştur.",
+      );
     out = run(pc, cmd);
     if (
       /^(ls|tree)\b/.test(cmd) &&
-      Object.hasOwn(pc.files, path) &&
-      out.includes("kuruldu.txt") &&
+      Object.hasOwn(pc.files, filename(s)) &&
+      out.includes(leaf) &&
       (cmd.startsWith("tree") ||
-        /(?:^|[ /])Proje\/?$/.test(cmd) ||
-        pc.cwd === "Proje")
+        cmd.replace(/\/$/, "").split(/[ /]/).at(-1) === dir ||
+        pc.cwd === dir)
     )
       p.file = true;
   } else return remember(s, "$", unknown);
@@ -376,6 +517,39 @@ export function challengeAction(s, action, value = "") {
       if (action === "medium") s.phase = "live";
       else s.phase = "boot";
       break;
+    case "live":
+      if (action === "cable" && current(s).fault === "cable" && s.faultSeen) {
+        s.online = true;
+        s.message =
+          "Kablo takıldı. Adresin ve ağ erişiminin geldiğini kontrol et.";
+      }
+      break;
+    case "identify":
+      if (action === "backLive") s.phase = "live";
+      else if (action.startsWith("archive-")) {
+        const { reserve } = current(s).storage;
+        if (action !== "archive-" + part(reserve.name, 1)) {
+          s.phase = "blocked";
+          s.assisted = true;
+          return;
+        }
+        s.live.protected = true;
+        launch(s);
+      }
+      break;
+    case "blocked":
+      if (action === "review") s.phase = "live";
+      break;
+    case "verify":
+      if (action === "backSession") s.phase = "session";
+      else if (action.startsWith("root-")) {
+        if (action === "root-" + part(activeDisk(s).name, 2)) return pass(s);
+        s.phase = "session";
+        s.proof.mount = false;
+        s.message =
+          "Seçtiğin bölüm kök bölümle uyuşmuyor. Bağlandığı yeri tekrar göster ve kontrol et.";
+      }
+      break;
     case "report":
       if (action === "restore") {
         Object.assign(s.ai, {
@@ -412,11 +586,11 @@ export function challengeAction(s, action, value = "") {
             "Eksik kanıt var. Görev listesini kontrol et. Bu sistemde çalışmaya devam edebilirsin.";
           return;
         }
-        s.phase = "result";
-        if (!s.assisted && !s.passed[s.profile]) {
-          s.passed[s.profile] = true;
-          if (s.passed.desktop && s.passed.laptop) return "capstone";
+        if (activeDisk(s)) {
+          s.phase = "verify";
+          return;
         }
+        return pass(s);
       }
   }
 }
@@ -428,7 +602,7 @@ const esc = (v) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const button = (id, title, kind = "") =>
-  `<button type="button" class="${kind}" data-final="${id}">${esc(title)}</button>`;
+  `<button type="button" class="${kind}" data-final="${esc(id)}">${esc(title)}</button>`;
 const goalList = (s) =>
   `<ul class="finalGoals">${objectives(s)
     .map(
@@ -436,33 +610,83 @@ const goalList = (s) =>
         `<li class="${ok ? "verified" : ""}"><b aria-label="${ok ? "Tamamlandı" : "Bekliyor"}">${ok ? "✓" : "○"}</b> ${esc(label)}</li>`,
     )
     .join("")}</ul>`;
-const count = (s) => Number(!!s.passed?.desktop) + Number(!!s.passed?.laptop);
+const marks = (s) => (mode(s) === "master" ? s.masters : s.passed);
+const count = (s) => Number(!!marks(s)?.desktop) + Number(!!marks(s)?.laptop);
+const modeNotes = {
+  learn:
+    "Önce açılış yolunu birlikte izle. Her adımın nedenini oku, önerilen komutu çalıştır ve ekranın nasıl değiştiğine bak. Bu turda puan yok.",
+  practice:
+    "Hazır USB’den ilk oturuma kadar iki bilinen bilgisayarda çalış. Çözümleri veya F1 yardımını açarsan yalnız o tur alıştırma sayılır.",
+  master:
+    "Her turda hedef disk değişir. Donanım ve arıza rastgele seçilir. İki bilgisayarı da yardım almadan kur. Türkçe menü serbest. F1 yardımı, çözüm düğmesi, arşivi yanlış tanımak veya yanlış diski onaylamak o turu alıştırmaya çevirir.",
+};
+function modeSelector(s) {
+  return (
+    '<div class="finalModes" role="group" aria-label="Çalışma biçimi">' +
+    Object.entries(modes)
+      .map(
+        ([id, label]) =>
+          '<button data-final="mode-' +
+          id +
+          '" aria-pressed="' +
+          (id === mode(s)) +
+          '">' +
+          label +
+          "</button>",
+      )
+      .join("") +
+    "</div><p>" +
+    modeNotes[mode(s)] +
+    "</p>"
+  );
+}
+function inventory(s) {
+  const disk = current(s).storage;
+  return disk
+    ? '<div class="finalInventory"><strong>İş emri · ' +
+        esc(disk.target.model) +
+        " · " +
+        esc(disk.target.size) +
+        " GiB</strong><span>Silme izni yalnız <b>" +
+        esc(disk.target.serial) +
+        "</b> seri numaralı boş disk için verilmiş.</span><span><b>" +
+        esc(disk.reserve.serial) +
+        "</b> içindeki ARSIV bölümünü koru.</span></div>"
+    : "Yalnızca 128 GiB BOS-SSD silinebilir. ARSIV korunacak.";
+}
 function profiles(s) {
+  const master = mode(s) !== "practice";
   return `<div class="finalChoices">${Object.entries(machines)
     .map(
       ([id, m]) => `
- <button type="button" data-final="${id}">
+ <button type="button" data-final="${esc(id)}">
  <svg aria-hidden="true" viewBox="0 0 66 52" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linejoin="round"><rect x="9" y="4" width="48" height="34" rx="3" fill="#d6edff"/>
  <path d="M12 32l14-16 9 10 6-7 13 13" fill="#90cff8"/>
  <path d="${id === "desktop" ? "M32 38v8M20 46h26" : "M9 38l-6 7h60l-6-7z"}"/></svg>
- <strong>${m.name} · ${m.desktop}</strong><span>${m.equipment}</span>
- <em>${s.passed?.[id] ? "✓ Geçtin · Tekrar dene" : "Sınava başla →"}</em></button>`,
+ <strong>${esc(m.name)}${master ? "" : " · " + m.desktop}</strong><span>${master ? (id === "laptop" ? "Wi-Fi · Yeni bilgisayar" : "Ethernet · Yeni bilgisayar") : m.equipment}</span>
+ <em>${mode(s) === "learn" ? "Birlikte kur →" : marks(s)?.[id] ? "✓ Geçtin · Tekrar dene" : master ? "Yeni sınav başlat →" : "Çalışmaya başla →"}</em></button>`,
     )
     .join("")}</div>`;
 }
 function brief(s) {
-  const m = machines[s.profile];
-  return `<details class="finalBrief"><summary>Kurulum hedefleri · ${m.name}</summary>
- <p>${m.equipment}. ${wifi(s) ? "Ağ adı Atolye. Örnek parola otomatik girilir." : ""} Yalnızca 128 GiB BOS-SSD silinebilir. ARSIV korunacak.</p>
+  const m = current(s);
+  return `<details class="finalBrief"><summary>Kurulum hedefleri · ${esc(m.name)}</summary>
+ <p>${esc(m.equipment)}. ${wifi(s) ? "Ağ adı " + esc(ssid(s)) + ". Örnek parola otomatik girilir." : ""}</p>${inventory(s)}
  <ul>${installation(s)
-   .map(([label]) => `<li>${label}</li>`)
+   .map(([label]) => `<li>${esc(label)}</li>`)
    .join("")}</ul>
  <p>Diğer ayarlar sana kalmış. Türkçe menü seçebilirsin. F1 ile yardım açarsan bu tur alıştırmaya dönüşür.</p></details>`;
 }
 const description = {
   boot: "Doğrulanmış bir Arch USB’si takılı. Bilgisayarı 64 bit UEFI ile başlat. İçinde dosya olan ARSIV diskine dokunma.",
   medium: "USB’deki menü açıldı. Kuruluma başlayacağın canlı sistemi çalıştır.",
-  live: "Dört denetimi istediğin sırayla yap. Ardından Archinstall’ı başlat. Komut adlarını görmek için help yaz.",
+  identify:
+    "Seri numaralarını iş emriyle karşılaştır. ARSIV hangi bölümde? Korunacak bölümü seç. Bu kontrol provaya özgü. Gerçek kurucunun hatanı durduracağına güvenme.",
+  blocked:
+    "İş emrindeki arşivle seçtiğin bölüm eşleşmedi. Diske hiçbir şey yazılmadı. Bu tur alıştırmaya dönüştü. Tekrar inceleyebilir veya yeni sınav için turu sıfırlayabilirsin.",
+  verify:
+    "Kök bölümü açılış dosyalarının bulunduğu bölümden nasıl ayırdığını kendi sözlerinle açıkla. Ardından kök bölümü seç. Emin değilsen terminale dön.",
+  live: "Denetimleri istediğin sırayla yap. Ardından Archinstall’ı başlat. Komut adlarını görmek için help yaz.",
   eject:
     "Kurulum bitti, USB’deki komut satırına döndün. Bilgisayarı yeniden başlat.",
   restart: "Yeni kurduğun sistemi aç. Bu bilgisayar önce USB’ye bakıyor.",
@@ -475,22 +699,25 @@ const description = {
 function guide(s) {
   if (!s.assisted) return button("assist", "Çözümü göster · Alıştırmaya geç");
   let steps = [];
+  const [dir] = filename(s).split("/");
   if (s.phase === "live")
     steps = s.iwd
       ? [
           "device list",
-          "station wlan0 scan",
-          "station wlan0 get-networks",
-          "station wlan0 connect Atolye",
+          "station " + nic(s) + " scan",
+          "station " + nic(s) + " get-networks",
+          "station " + nic(s) + " connect " + ssid(s),
           "exit",
         ]
       : [
           firmware,
-          "lsblk -o NAME,SIZE,MODEL",
-          ...(wifi(s) && !s.online
-            ? ["iwctl station wlan0 connect Atolye"]
-            : []),
+          ...(activeDisk(s)
+            ? ["lsblk -o NAME,SIZE,MODEL,SERIAL", "lsblk -f"]
+            : ["lsblk -o NAME,SIZE,MODEL"]),
+          ...(current(s).fault === "cable" && !s.online ? ["ip link"] : []),
+          ...(wifi(s) && !s.online ? ["iwctl"] : []),
           "ping -c 3 archlinux.org",
+          ...(s.ntp === false ? ["timedatectl set-ntp true"] : []),
           "timedatectl",
           "archinstall",
         ];
@@ -505,19 +732,21 @@ function guide(s) {
           "sudo pacman -S tree",
           "pacman -Q tree",
           "cd",
-          "mkdir Proje",
-          "touch Proje/kuruldu.txt",
-          "ls Proje",
+          "mkdir " + dir,
+          "touch " + filename(s),
+          "ls " + dir,
         ];
-  return `<details class="finalTips"><summary>Örnek komutları aç</summary><p>Bir örneğe dokun, satırı kontrol et ve Enter’a bas. ${s.phase === "session" ? "Gerekirse önce yukarıdan ağa bağlan." : ""}</p>${steps.map((t) => `<button type="button" data-fill="${esc(t)}">${esc(t)}</button>`).join("")}</details>`;
+  return `<details class="finalTips" ${mode(s) === "learn" ? "open" : ""}><summary>Örnek komutları aç</summary><p>Bir örneğe dokun, satırı kontrol et ve Enter’a bas. ${s.phase === "session" ? "Gerekirse önce yukarıdan ağa bağlan." : ""}</p>${steps.map((t) => `<button type="button" data-fill="${esc(t)}">${esc(t)}</button>`).join("")}</details>`;
 }
 function consoleView(s) {
   const session = s.phase === "session",
     pending = s.pc?.pending;
   const label = session
-    ? wifi(s)
-      ? "GNOME · Console"
-      : "Plasma · Konsole"
+    ? {
+        GNOME: "GNOME · Console",
+        Plasma: "Plasma · Konsole",
+        Xfce: "Xfce · Terminal",
+      }[current(s).desktop]
     : "Arch Linux · tty1";
   const ps = pending
     ? "[Y/n]"
@@ -530,55 +759,234 @@ function consoleView(s) {
     .map(([cmd, out]) => `<b>› ${esc(cmd)}</b>\n${esc(out)}`)
     .join("\n");
   return `<div class="finalScreen"><div class="finalTitle">${label}<span>${(session ? s.pc.online : s.online) ? "● Bağlı" : "○ Ağ yok"}</span></div>
- ${session && wifi(s) && !s.pc.online ? button("join", "Wi-Fi · Atolye ağına bağlan") : ""}
- <pre role="log" tabindex="0" aria-label="Terminal çıktısı">${log || (session ? "Arch Linux · " + machines[s.profile].desktop : s.phase === "eject" ? "Installation completed." : "Arch Linux install medium (x86_64)\nTo install Arch Linux follow the installation guide.")}</pre>
+ ${session && wifi(s) && !s.pc.online ? button("join", "Wi-Fi · " + ssid(s) + " ağına bağlan") : ""}
+ ${s.phase === "live" && current(s).fault === "cable" && !s.online && s.faultSeen ? button("cable", "Ethernet kablosunu tak") : ""}
+ <pre role="log" tabindex="0" aria-label="Terminal çıktısı">${log || (session ? "Arch Linux · " + esc(current(s).desktop) : s.phase === "eject" ? "Installation completed." : "Arch Linux install medium (x86_64)\nTo install Arch Linux follow the installation guide.")}</pre>
  <form><label for="finalCmd">${esc(ps)}</label><input id="finalCmd" aria-label="Sanal terminal" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="110"><button>Enter ↵</button></form></div>`;
 }
 function computer(s) {
-  const m = machines[s.profile];
+  const m = current(s);
   switch (s.phase) {
     case "boot":
-      return `<div class="finalScreen finalBoot"><strong>Please select boot device</strong>${button("blank", "NVMe · BOS-SSD 128 GB")}${button("usb", "UEFI: ATOLYE USB, Partition 1")}${button("legacy", "USB: ATOLYE USB (Legacy)")}</div>`;
+      return `<div class="finalScreen finalBoot"><strong>Please select boot device</strong>${button("blank", activeDisk(s) ? activeDisk(s).model + " · " + activeDisk(s).size + " GiB" : "NVMe · BOS-SSD 128 GB")}${button("usb", "UEFI: ATOLYE USB")}${button("legacy", "USB: ATOLYE USB (Legacy)")}</div>`;
     case "medium":
       return `<div class="finalScreen finalBoot"><strong>Arch Linux</strong>${button("medium", "Arch Linux install medium (x86_64, UEFI)")}${button("firmware", "Reboot Into Firmware Interface")}</div>`;
     case "restart":
-      return `<div class="finalScreen finalBoot"><strong>Boot Manager</strong>${s.removed ? "USB bağlantısı kesildi." : button("remove", "USB belleği çıkar")}${button("internal", "Arch Linux · BOS-SSD")}</div>`;
+      return `<div class="finalScreen finalBoot"><strong>Boot Manager</strong>${s.removed ? "USB bağlantısı kesildi." : button("remove", "USB belleği çıkar")}${button("internal", "Arch Linux · " + (activeDisk(s)?.model || "BOS-SSD"))}</div>`;
     case "login":
-      return `<div class="finalScreen finalLogin"><span>${m.login} · ${m.desktop}</span><strong>ada</strong>${button("login", "Örnek parolayla oturum aç")}</div>`;
+      return `<div class="finalScreen finalLogin"><span>${esc(m.login)} · ${esc(m.desktop)}</span><strong>ada</strong>${button("login", "Örnek parolayla oturum aç")}</div>`;
+    case "identify": {
+      const { storage } = m;
+      const rows = storage.order
+        .map((name) =>
+          button("archive-" + part(name, 1), "/dev/" + part(name, 1)),
+        )
+        .join("");
+      return (
+        '<div class="finalScreen finalBoot"><strong>lsblk · Gözlem kaydın</strong><pre>' +
+        esc(
+          storage.order
+            .map((name) => {
+              const disk = [storage.target, storage.reserve, storage.usb].find(
+                (d) => d.name === name,
+              );
+              return (
+                name +
+                "   " +
+                disk.serial +
+                "\n" +
+                (disk === storage.target
+                  ? ""
+                  : disk === storage.reserve
+                    ? "└─" + part(name, 1) + "  ntfs  ARSIV\n"
+                    : "├─" +
+                      part(name, 1) +
+                      "  iso9660  ARCH_USB\n└─" +
+                      part(name, 2) +
+                      "  vfat  ARCHISO_EFI\n")
+              );
+            })
+            .join(""),
+        ) +
+        "</pre>" +
+        rows +
+        button("backLive", "Emin değilim · Terminale dön") +
+        "</div>"
+      );
+    }
+    case "blocked":
+      return button("review", "Terminalde tekrar incele", "finalPrimary");
+    case "verify": {
+      const { storage } = m;
+      const rows = storage.order
+        .filter((k) => k !== storage.usb.name)
+        .flatMap((name) =>
+          name === storage.target.name
+            ? [part(name, 1), part(name, 2)]
+            : [part(name, 1)],
+        );
+      if (storage.target.serial.at(-1) % 2 === 1) rows.reverse();
+      return (
+        '<div class="finalScreen finalBoot"><strong>Hangi bölüm / konumuna bağlı?</strong>' +
+        rows.map((name) => button("root-" + name, "/dev/" + name)).join("") +
+        button("backSession", "Terminale geri dön") +
+        "</div>"
+      );
+    }
     case "report":
       return `<div>${goalList(s)}${button("restore", "Sanal diski geri al ve düzelt", "finalPrimary")}</div>`;
     default:
       return consoleView(s);
   }
 }
-function view(s) {
-  const m = machines[s.profile];
+function coach(s) {
+  if (!s.assisted) return "";
+  const tips = {
+    boot: "UEFI, cihazın açılış yazılımıdır. Boş iç diskte sistem yok. Bu yüzden ATOLYE USB’nin UEFI satırını seç.",
+    medium:
+      "Install medium, RAM’de çalışan geçici Arch ortamıdır. İlk satırı açmak diski silmez.",
+    eject:
+      "reboot ile bilgisayarı yeniden başlatırsın. USB takılı kalırsa aynı geçici ortama dönebilirsin.",
+    restart:
+      "USB’yi çıkar. Arch Linux girişini seç. Böylece iç diskten açıldığını sınarsın.",
+    login:
+      "ada günlük kullanıcıdır. Kurulumdaki yönetici oturumu USB’ye aitti.",
+    identify:
+      "İş emrindeki korunan seri numarasını bul. Altındaki ntfs biçimli ARSIV bölümünü seç. Kurucu açıldığında ise yalnız sana ayrılan boş diski seçeceksin.",
+    verify: "findmnt / çıktısında TARGET / satırının SOURCE sütununa bak.",
+  };
+  let why = tips[s.phase];
+  if (s.phase === "live")
+    why = s.iwd
+      ? "device list ile aygıtı bul. scan çevreyi tarar, get-networks ağları gösterir, connect bağlanır. İşin bitince exit yaz."
+      : !s.live.efi
+        ? "Aşağıda cat ile başlayan komut, açılış yazılımının bit sayısını okur. 64 görürsen bu örneğin açılış yolu doğru."
+        : !s.live.disk
+          ? "lsblk disklere ait ad, boyut ve model sütunlarını listeler. Gerçekte adı ezberleme. Envanter kaydıyla karşılaştır."
+          : activeDisk(s) && !s.live.serial
+            ? "Aynı boyda ve modelde iki disk var. SERIAL sütunu her birinin seri numarasını gösterir. İş emrindeki numarayla eşleştir."
+            : activeDisk(s) && !s.live.fs
+              ? "lsblk -f ile bölümlerin dosya sistemlerine bak. NTFS biçimli ARSIV’i koru. Bölüm görünmemesi tek başına silme izni vermez."
+              : !s.online
+                ? wifi(s)
+                  ? "iwctl ile kablosuz ağ yöneticisine gir. Paketleri indirmek için bağlantı kurmalısın."
+                  : "ip link ile ağ aygıtının durumuna bak. Kabloyu kontrol et."
+                : !s.live.ping
+                  ? "ping ile adın çözüldüğünü ve ağdan yanıt geldiğini kontrol et. 0% packet loss kayıp olmadığını gösterir."
+                  : s.ntp === false
+                    ? "timedatectl ile NTP hizmetinin durumuna bak. inactive görürsen timedatectl set-ntp true ile eşitlemeyi aç. Ardından zamanı tekrar denetle."
+                    : !s.live.time
+                      ? "timedatectl saat durumunu gösterir. İmzaların doğrulanması için saat doğru olmalı. NTP saat eşitleme hizmetidir."
+                      : "Kurulum hedeflerini aç. archinstall ile ayarlara gir. Install onay ekranında yalnız izin verilen diskin silineceğini kontrol et.";
+  if (s.phase === "session")
+    why = !s.pc.online
+      ? "İlk bağlantıyı bu oturumda da kur. Canlı ortamdaki ağ bilgileri aktarılmamış olabilir."
+      : s.pc.pending
+        ? "Paket adını ve işlem özetini kontrol et. y kabul eder. n ile iptal edebilirsin."
+        : !s.proof.user
+          ? "whoami ile oturumu hangi hesabın açtığını öğren. Günlük hesap ada olmalı."
+          : !s.proof.mount
+            ? "findmnt / ile kök klasörün bulunduğu bölümü gör. Çıktıdaki SOURCE bu bölümün aygıt adıdır."
+            : !s.proof.graphics
+              ? "lspci aygıtları listeler. Kernel driver in use satırı, çalışan sürücüyü gösterir."
+              : !s.proof.tree
+                ? "pacman -S ile programı kur. -Q ile gerçekten kurulduğunu göster. sudo yönetici izni ister."
+                : !s.proof.file
+                  ? "cd ile ev klasörüne dön. mkdir klasör, touch dosya oluşturur. ls ile içeriği listele."
+                  : "Kurulu sistemi denetledin. Sonucu gönder.";
+  return why ? '<p class="finalWhy">' + esc(why) + "</p>" : "";
+}
+
+function vmGuide(s, navbar) {
+  const i = s.vm || 0;
+  const step = vmSteps[i];
+  return (
+    '<section class="finalLab">' +
+    navbar +
+    '<div class="finalIntro"><strong class="finalMode">VirtualBox · Kendi kontrol listem · ' +
+    i +
+    " / " +
+    vmSteps.length +
+    "</strong>" +
+    '<h1 tabindex="-1">' +
+    (step ? step[0] : "Kontrol listesini tamamladın") +
+    "</h1>" +
+    '<progress value="' +
+    i +
+    '" max="' +
+    vmSteps.length +
+    '" aria-label="Dış çalışma ilerlemesi"></progress>' +
+    "<p>" +
+    (step
+      ? step[1]
+      : "Bunlar kendi işaretlemelerin. Atölye dışındaki hiçbir kurulum burada ölçülmez ve bu liste sınav sonucu vermez.") +
+    "</p>" +
+    '<div class="finalSources"><a href="https://www.virtualbox.org/" target="_blank" rel="noopener">VirtualBox ↗</a><a href="https://archlinux.org/download/" target="_blank" rel="noopener">Arch ISO ↗</a><a href="https://wiki.archlinux.org/title/Installation_guide" target="_blank" rel="noopener">Kurulum kılavuzu ↗</a></div>' +
+    (step ? button("vmCheck", "✓ " + step[2], "finalPrimary") : "") +
+    '<p class="finalNote">Emin değilsen işlemi durdur. Yalnız doğruladığın adımı işaretle. İlerlemen tarayıcıda kalır.</p></div>' +
+    '<div class="finalFoot">' +
+    (i ? button("vmBack", "← Bir adım geri") : "") +
+    button("vmExit", "Çalışmayı kapat") +
+    "</div></section>"
+  );
+}
+
+function reasoning(storage) {
+  if (!storage) return "";
+  const { target, reserve } = storage;
+  return (
+    '<details class="finalBrief"><summary>Kurulumunu hangi kanıtlar doğruladı?</summary><p>İki disk aynı boyuttaydı. İş emrindeki ' +
+    esc(target.serial) +
+    " seri numarası " +
+    esc(target.name) +
+    " diskiyle eşleşti. " +
+    esc(part(reserve.name, 1)) +
+    " üzerinde ARSIV etiketi vardı ve bu bölüm korundu.</p><p>Bu düzende " +
+    esc(part(target.name, 1)) +
+    " açılış dosyalarını /boot altında tutuyor. " +
+    esc(part(target.name, 2)) +
+    " ise sistemin kökü olan / konumuna bağlı. Bunu findmnt / çıktısında SOURCE sütunu gösterdi. Başka bir bilgisayarda bölüm numaraları değişebilir.</p></details>"
+  );
+}
+function view(s, machine) {
+  const m = current(s);
+  const master = mode(s) === "master";
   const title = !m
     ? "İki bilgisayara Arch kur"
     : s.phase === "result"
       ? s.assisted
         ? "Alıştırmayı bitirdin"
         : count(s) === 2
-          ? "İki bilgisayar da hazır"
+          ? master
+            ? "Ustalık sınavını geçtin"
+            : "İki bilgisayar da hazır"
           : m.name + " sınavını geçtin"
       : stages[s.phase];
-  const navbar = `<div class="finalHead">${button("exit", "← Derse dön")}<strong>Kurulum sınavı</strong><span>${count(s)} / 2 başarılı</span></div>`;
+  const progress =
+    mode(s) === "learn" ? "Rehber açık" : count(s) + " / 2 başarılı";
+  const navbar = `<div class="finalHead">${button("exit", "← Derse dön")}<strong>${s.vmOpen ? "Sanal makine rehberi" : master ? "Ustalık sınavı" : "Kurulum sınavı"}</strong><span>${s.vmOpen ? "Dış çalışma" : progress}</span></div>`;
+  if (s.vmOpen) return vmGuide(s, navbar);
   if (!m || s.phase === "result") {
     const desc = !m
-      ? "Hazır USB’den başla. Canlı ortamı kontrol et, Archinstall ile sistemi kur ve ilk oturumda çalıştığını göster. İki bilgisayarı da yardımsız kurarsan sınavı geçersin. Türkçe menü serbest. Çözümü veya F1 yardımını açarsan o tur alıştırma sayılır."
+      ? ""
       : s.assisted
-        ? "Yardımı açtığın için bu tur sınava sayılmadı. Bilgisayarı tekrar seçip yardımsız deneyebilirsin."
+        ? "Bu alıştırma başarılarını değiştirmedi. İstersen aynı görevleri yardımsız tekrarla."
         : count(s) === 2
           ? "İki kurulumu da yardımsız bitirdin. Her ikisinde de sürücüyü, paketi ve oluşturduğun dosyayı kontrol ettin."
-          : "İlk kurulum başarılı. İkinci bilgisayar için gereken ağ, sürücü ve masaüstü farklı.";
-    return `<section class="finalLab">${navbar}<div class="finalIntro"><h1 tabindex="-1">${title}</h1><p>${desc}</p>${profiles(s)}<p class="finalNote">Sanal çalışma alanı · Ekranlar ve komutlar ders kapsamıyla sınırlı. Gerçek diske dokunulmaz. Özel bilgi yazma. İlerleme bu tarayıcıda saklanır.</p></div></section>`;
+          : "İlk kurulum başarılı. Diğer bilgisayar türünü seçerek devam edebilirsin.";
+    const personal = !master && practicePC(machine);
+    return `<section class="finalLab">${navbar}<div class="finalIntro"><h1 tabindex="-1">${esc(title)}</h1>${desc ? "<p>" + desc + "</p>" : ""}${reasoning(m?.storage)}${modeSelector(s)}${profiles(s)}
+    ${personal ? button("personal", "Profilimle alıştırma · " + personal.equipment, "finalPersonal") : ""}
+    <div class="finalExtra">${button("vm", "Gerçek Arch’a geçiş · VirtualBox rehberi →")}<span>${s.vm || 0} / ${vmSteps.length}</span></div>
+    <p class="finalNote">Sanal çalışma alanı · Ekranlar ve komutlar ders kapsamıyla sınırlı. Gerçek diske dokunulmaz. Özel bilgi yazma. İlerleme bu tarayıcıda saklanır.</p></div></section>`;
   }
   if (s.phase === "install")
     return `<div class="finalHost"><div class="finalLab finalStrip">${brief(s)}<b data-attempt></b>${button("backUSB", "Canlı USB’ye dön")}${button("restartAttempt", "Turu sıfırla")}</div><div data-host></div></div>`;
   const terminal = ["live", "eject", "session"].includes(s.phase);
-  return `<section class="finalLab">${navbar}<div class="finalSplit"><div><strong class="finalMode">${m.name} · ${s.assisted ? "Alıştırma" : "Yardımsız"}</strong>
- <h1 tabindex="-1">${title}</h1><p>${description[s.phase]}</p>
- ${s.phase === "live" && wifi(s) ? "<p>Wi-Fi ağı <b>Atolye</b>. Örnek parola otomatik girilir.</p>" : ""}
+  return `<section class="finalLab">${navbar}<div class="finalSplit"><div><strong class="finalMode">${esc(m.name)} · ${s.assisted ? "Alıştırma" : "Yardımsız"}</strong>
+ <h1 tabindex="-1">${esc(title)}</h1><p>${description[s.phase]}</p>${coach(s)}
+ ${activeDisk(s) && ["boot", "identify", "live"].includes(s.phase) ? inventory(s) : ""}
+ ${s.phase === "live" && wifi(s) ? "<p>Wi-Fi ağı <b>" + esc(ssid(s)) + "</b>. Örnek parola otomatik girilir.</p>" : ""}
  ${["session", "live"].includes(s.phase) ? goalList(s) : ""}
  ${brief(s)}</div>
  <div>${computer(s)}<div role="status">${esc(s.message || "")}</div>
@@ -586,13 +994,16 @@ function view(s) {
  <div class="finalFoot">${terminal ? guide(s) : "<span>Yalnızca sanal bilgisayar</span>"}${button("restartAttempt", "Turu sıfırla")}</div></section>`;
 }
 
-export function mountCapstone(root, { state: s, save, exit, complete }) {
+export function mountCapstone(
+  root,
+  { state: s, save, exit, complete, machine },
+) {
   function paint(focus = true) {
     const keep = s.phase;
     const expanded = [...root.querySelectorAll("details[open]")].map(
       (d) => d.className,
     );
-    root.innerHTML = view(s);
+    root.innerHTML = view(s, machine);
     if (!focus)
       for (const d of root.querySelectorAll("details"))
         d.open = expanded.includes(d.className);
@@ -619,6 +1030,36 @@ export function mountCapstone(root, { state: s, save, exit, complete }) {
       }
       const action = node.dataset.final;
       if (action === "exit") return exit();
+      if (action.startsWith("mode-") && Object.hasOwn(modes, action.slice(5))) {
+        resetAttempt(s);
+        s.mode = action.slice(5);
+        save();
+        paint(false);
+        q('[data-final="' + action + '"]').focus({ preventScroll: true });
+        return;
+      }
+      if (["vm", "vmCheck", "vmBack", "vmExit"].includes(action)) {
+        s.vmOpen = action !== "vmExit";
+        s.vm = Math.max(
+          0,
+          Math.min(
+            vmSteps.length,
+            (s.vm || 0) +
+              (action === "vmCheck" ? 1 : action === "vmBack" ? -1 : 0),
+          ),
+        );
+        save();
+        paint();
+        return;
+      }
+      if (action === "personal") {
+        startChallenge(s, machine.kind === "laptop" ? "laptop" : "desktop", {
+          machine,
+        });
+        save();
+        paint();
+        return;
+      }
       if (action === "backUSB") {
         if (writing(s)) return;
         s.phase = "live";
@@ -633,7 +1074,7 @@ export function mountCapstone(root, { state: s, save, exit, complete }) {
           )
         )
           return;
-        for (const key of Object.keys(s)) if (key !== "passed") delete s[key];
+        resetAttempt(s);
         save();
         paint();
         return;
@@ -648,7 +1089,7 @@ export function mountCapstone(root, { state: s, save, exit, complete }) {
     };
     if (s.phase === "install") {
       function status() {
-        if (s.ai.hints) s.assisted = true;
+        if (s.ai.hints || s.ai.unsafe) s.assisted = true;
         q('[data-final="backUSB"]').hidden = writing(s);
         q("[data-attempt]").textContent = s.assisted
           ? "Alıştırma"
@@ -658,7 +1099,7 @@ export function mountCapstone(root, { state: s, save, exit, complete }) {
       mountInstaller(q("[data-host]"), {
         state: s.ai,
         assessment: true,
-        answers: machines[s.profile],
+        answers: current(s),
         exit,
         save: () => {
           status();

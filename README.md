@@ -2,7 +2,9 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**3.9** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**4.0** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+
+**İlk kez başlıyorsan** [Bilgisayar nasıl çalışır?](https://kaansavukduran.github.io/archlinux/#temeller) ile başla. Ders haritasında 28 başlık var. Bilgisayarını tanı, örnek donanımı seç, rehberli kurulumu bitir ve masaüstü derslerini sırayla uygula. Sonra aynı işlemleri değişen donanımla [ustalık sınavında](https://kaansavukduran.github.io/archlinux/#final) dene.
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -32,22 +34,22 @@
 
 Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 
-- [UEFI ve Secure Boot](https://kaansavukduran.github.io/archlinux/#uefi) · Açılış menüsünü bul, imza hatasını incele, ayarları kaydetmeyi veya geri almayı dene.
-- [NVIDIA ve siyah ekran](https://kaansavukduran.github.io/archlinux/#nvidia) · RTX 4060, GTX 1060 ve çift kartlı bir dizüstünde etkin sürücüyü bul, siyah ekranı incele ve sonucu doğrula.
-- [Windows’u koruyarak Arch kur](https://kaansavukduran.github.io/archlinux/#cift-acilis) · Disk Yönetimi’nde Windows’a ayrılan alanı küçült. Boş alana Arch kur, iki sistemi de başlat ve Windows dosyanı kontrol et.
-- [Dört masaüstünü dene](https://kaansavukduran.github.io/archlinux/#oturumlar) · KDE Plasma, GNOME, Xfce ve Hyprland oturumlarında uygulamaları aç, pencereleri yerleştir ve çalışma alanlarını değiştir.
-- [Oyun, kayıt ve aygıtlar](https://kaansavukduran.github.io/archlinux/#aygitlar) · Steam’de ekran kartına uygun paketi seç ve Proton’u ayarla, OBS ile pencere kaydet, Bluetooth eşleşmesini kontrol et ve yazıcıdan deneme sayfası al.
-- [Güncelleme ve sistem onarımı](https://kaansavukduran.github.io/archlinux/#kurtarma) · İndirme hatasını düzelt, sorunlu paketin önceki sürümünü dene ve açılmayan sistemi USB’den onar. Sonra çalıştığını doğrula.
-- [Bağımsız kurulum sınavı](https://kaansavukduran.github.io/archlinux/#final) · İki bilgisayarda canlı ortamdan başlayıp Archinstall menülerini kendin yönet. Yeni sistemde oturum aç ve kurulumun çalıştığını göster.
 - [Bilgisayar nasıl çalışır?](https://kaansavukduran.github.io/archlinux/#temeller) · Parçaları seçerek bilgisayarı başlat. Windows, Ubuntu ve Arch’ı karşılaştır. Kaydetmeden kapattığında notuna ne olduğunu gör.
 - [Kendi bilgisayarını oluştur](https://kaansavukduran.github.io/archlinux/#bilgisayar) · İşlemci, ekran kartı, bellek, anakart, bağlantı ve disklerini seç. Mevcut dosyalara göre hangi noktada durman gerektiğini gör.
+- [UEFI ve Secure Boot](https://kaansavukduran.github.io/archlinux/#uefi) · Açılış menüsünü bul, imza hatasını incele, ayarları kaydetmeyi veya geri almayı dene.
 - [Anakart menüleri ve açılış sorunları](https://kaansavukduran.github.io/archlinux/#bios) · ASUS, MSI ve Gigabyte örneklerinde USB’yi bul. Açılış sırasını, güvenlik uyarısını, görünmeyen SSD’yi ve Wi-Fi kartını incele.
 - [Diski böl ve dosyaları yerleştir](https://kaansavukduran.github.io/archlinux/#diskler) · Bir diskte kök ve ev alanını ayır, sonra ev klasörünü ikinci diske taşı. Açılışta hangi dosyanın nereden okunduğunu kontrol et.
+- [Windows’u koruyarak Arch kur](https://kaansavukduran.github.io/archlinux/#cift-acilis) · Disk Yönetimi’nde Windows’a ayrılan alanı küçült. Boş alana Arch kur, iki sistemi de başlat ve Windows dosyanı kontrol et.
 - [Linux klasörlerini keşfet](https://kaansavukduran.github.io/archlinux/#klasorler) · Dosya yöneticisini ve terminali birlikte kullan. Bir klasöre tıkla, yolunu oku, notunu terminalden düzenle ve dosyadaki değişikliği gör.
 - [Terminalde çalış](https://kaansavukduran.github.io/archlinux/#terminal) · Bash ve Zsh’de dosyaları düzenle, izinleri kontrol et, komutları birbirine bağla. Süreçleri, hizmetleri ve tam sistem güncellemesini dene.
+- [Dört masaüstünü dene](https://kaansavukduran.github.io/archlinux/#oturumlar) · KDE Plasma, GNOME, Xfce ve Hyprland oturumlarında uygulamaları aç, pencereleri yerleştir ve çalışma alanlarını değiştir.
+- [Oyun, kayıt ve aygıtlar](https://kaansavukduran.github.io/archlinux/#aygitlar) · Steam’de ekran kartına uygun paketi seç ve Proton’u ayarla, OBS ile pencere kaydet, Bluetooth eşleşmesini kontrol et ve yazıcıdan deneme sayfası al.
 - [Arch ile bir gün](https://kaansavukduran.github.io/archlinux/#gunluk-isler) · Tarayıcı, kod editörü, müzik ve sohbet uygulamalarını kur. AUR tarifini incele, Flatpak’i dene, sunum yap ve oyunları çalıştır.
+- [NVIDIA ve siyah ekran](https://kaansavukduran.github.io/archlinux/#nvidia) · RTX 4060, GTX 1060 ve çift kartlı bir dizüstünde etkin sürücüyü bul, siyah ekranı incele ve sonucu doğrula.
 - [Masaüstünü kişiselleştir](https://kaansavukduran.github.io/archlinux/#kisisellestir) · KDE, GNOME ve Hyprland’ı özelleştir. Wayland, X11, terminal, kısayollar, başlangıç uygulamaları, LTS çekirdeği ve bellek kullanımını dene.
+- [Güncelleme ve sistem onarımı](https://kaansavukduran.github.io/archlinux/#kurtarma) · İndirme hatasını düzelt, sorunlu paketin önceki sürümünü dene ve açılmayan sistemi USB’den onar. Sonra çalıştığını doğrula.
 - [Arızanın nedenini bul](https://kaansavukduran.github.io/archlinux/#ariza) · Belirtileri incele, günlüklerden kanıt topla. Nedeni belirle, güvenli onarımı seç ve sonucu doğrula.
+- [Kurulum pratiği ve ustalık sınavı](https://kaansavukduran.github.io/archlinux/#final) · Yeni bir bilgisayarda hedef diski seri numarasından bul. Arızayı gider, Arch’ı kur ve hangi bölümden açıldığını göster.
 
 ## Kurulumdan sonra
 
@@ -55,8 +57,16 @@ Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 - **Terminal** içinde Komutları keşfet bölümüne bak. Dosya izinleri çalışmasında boşluklu bir adla not yaz, nano ile kaydet, Belgeler’e kopyala ve izinleri denetle. Kopyayı hem less ile hem Dosyalar içinde aç.
 - **Günlük kullanım** yedi deney içerir. **Sorunu bul ve çöz** ile sekiz arızayı ve ikinci örneklerini dene. **Elle kurulum ve kurtarma** dört senaryoyu açar. Ardından dört ince ayar ve üç depolama deneyi gelir.
 - **Genel sınav · 28 görev** iki farklı bilgisayarda 28’er görev verir. Bir sonraki sınavın diskleri ve dosya adları değişebilir. Sınavda yardım almak o turu alıştırmaya dönüştürür.
-- **Bağımsız kurulum sınavı** hazır USB ile başlar. AMD ve Plasma kullanan masaüstü ile NVIDIA ve GNOME kullanan dizüstünü ayrı ayrı kur. Türkçe menü seçmek sınav sonucunu etkilemez. Kurulum hedeflerini açıp istediğin sırayla çalış. Arch’ı açınca sürücünü, hesabını, bağlantını, diski, paketi ve dosyanı göster.
 - **İlerleme özetim** ile bu cihazın başarı listesini indir, yazdır veya başka bir cihazın özetini ekle. Kişisel dosyalar ve puanlar aktarılmaz. Bu özet çalışma durumunu geri yüklemez.
+
+## Son kurulum provasını nasıl yaparım?
+
+[Ders haritası → Sınavlar → Kurulum pratiği ve ustalık sınavı](https://kaansavukduran.github.io/archlinux/#final) yolunu izle. Bu bölüm hazır USB ile başlar.
+
+1. **Öğreniyorum** ile komutların gerekçesini oku. İstersen kendi profilini kullan. Yardımlı denemede sınav sonucu değişmez.
+2. **Pratik yapıyorum** ile önce AMD ve Plasma kullanan masaüstünü, ardından NVIDIA ve GNOME kullanan dizüstünü kur. İki görevin ilerlemesi ayrı kaydedilir.
+3. **Ustalık sınavı** ile iki yeni bilgisayarda diskleri, bağlantıyı ve donanımı incele. Aynı model ve kapasitedeki diskleri seri numarasıyla ayır. Arşivi koru. İlk oturumda hesabını, bağlantını, açılış bölümünü, sürücüyü, paketi ve dosyanı kontrol et. İki türde de yardımsız başarıyla bitirdiğinde **Ustalık 2/2** görünür. Türkçe menü serbest. F1 yardımı veya hazır çözüm o turu alıştırmaya çevirir.
+4. **Gerçek Arch’a geçiş · VirtualBox rehberi** ile istersen x86-64 bir bilgisayarda sekiz adımlık dış çalışmayı izle. Yalnız yeni ve boş bir sanal disk kullan. Kutuları sen işaretlersin. Uygulama VirtualBox’ı çalıştırmaz ve kurulumunu doğrulamaz.
 
 ## Kayıt ve güvenlik
 
@@ -77,11 +87,10 @@ python -m http.server 3090 -d site
 
 [Yerel masaüstünü aç](http://localhost:3090/). Tarayıcı testi için Python Playwright ve Chromium bulunan ikinci terminalde `python tests/flow.py` ve `python tests/academy.py http://localhost:3090/` çalıştır. Canlı testi aynı komutun sonuna site adresini ekleyerek çalıştırabilirsin. GitHub Actions, main dalında model testleri ve sözdizimi kontrolünden sonra sadece site klasörünü Pages'e gönderir.
 
-
-Yedi bölümün tarayıcı testlerini ve ana kuruluma dönüşü topluca denemek için sunucu açıkken depo kökünde çalıştır.
+Uygulamalı bölümlerin tarayıcı testlerini ve ana kuruluma dönüşü topluca denemek için sunucu açıkken depo kökünde çalıştır.
 
 ```sh
-for test in firmware gpulab dual sessions devices recovery capstone links
+for test in basics machine firmware bios layout dual explorer consolelab sessions devices apps gpulab custom recovery diagnose capstone mastery links
 do
   python "tests/$test.py" http://localhost:3090/ || exit 1
 done

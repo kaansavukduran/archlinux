@@ -23,7 +23,7 @@ Tarayıcıdaki işlemler örnek bilgisayarları değiştirir. Uygulama kendi bil
 
 1. Yardımsız denemede daha önce görmediğin disk adlarını ve ağ bilgilerini oku. Hangi veriyi koruyacağını ve hangi durumda duracağını açıkla.
 2. **Genel sınav · 28 görev** bölümünde dizüstü ve masaüstü sınavlarını ayrı ayrı tamamla. Her birinde **en az 85/100** al, her bölümden puan kazan ve kritik hatadan kaçın. Yanlış diski onaylamak denemeyi durdurur. Hazır çözümü açtığın tur alıştırma sayılır.
-3. [Bağımsız kurulum sınavında](https://kaansavukduran.github.io/archlinux/#final) iki ayrı bilgisayarı hazır USB’den kur. Canlı sistemde UEFI, disk, saat ve ağ bilgilerini denetle. Kurulum hedeflerini incele. İlk açılışta altı görevi tamamlayıp sonucu gönder. Türkçe menü seçebilirsin. F1 ile kurulum yardımı açman veya çözümü göstermen o turu alıştırmaya çevirir.
+3. [Kurulum pratiği ve ustalık sınavında](https://kaansavukduran.github.io/archlinux/#final) önce **Öğreniyorum** ile hazır USB’den başlayarak adımları gör. **Pratik yapıyorum** ile iki sabit bilgisayarı dene. **Ustalık sınavı** için hedef disk ve donanım değişir. Hangi diski koruyacağını seri numarası ve bölüm etiketiyle belirle. Canlı ortamda ağ veya saat sorununu gider. Kurulumdan sonra oturumu ve açılan kök bölümü doğrula. Her iki bilgisayar türünde de yardımsız bitir.
 4. Bir hafta sonra başka bir örnekte aynı işleri tekrarla. Kurduğun paketi, yaptığın değişikliği ve işe yaradığını gösteren çıktıyı açıklayabilmen önemli.
 
 ## Gerçek Arch ile ne karşılaştırıldı?
@@ -50,7 +50,6 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Dört masaüstünü dene** · Her uygulama tek pencere açar. Hyprland kısayollarında sanal Super tuşu kullanılır. Ana kurulum için Plasma, GNOME ve Xfce seçenekleri korunur.
 - **Oyun, kayıt ve aygıtlar** · Örnek oyun ve cihazlar kullanılır. Gerçek hesap açılmaz, ekran veya ses kaydı alınmaz, bilgisayarına cihaz bağlanmaz.
 - **Güncelleme ve sistem onarımı** · Üç örnek arıza ve kısaltılmış çıktılar kullanılır. Bir paketi geri almanın diğer paketlere etkisi gerçek sistemde ayrıca araştırılmalıdır.
-- **Bağımsız kurulum sınavı** · Sınav prova ortamının desteklediği komutlar ve seçimlerle sınırlı. Yardım alırsan o deneme alıştırmaya dönüşür. İki profili de yardımsız tamamlayarak bölümü bitirirsin.
 - **Bilgisayar nasıl çalışır?** · Örnek düzenleyicide otomatik kaydetme kapalı. Gerçek Arch USB’si önce metin ekranı açar.
 - **Kendi bilgisayarını oluştur** · Örnek modeller kullanılır. Profil bir uyumluluk garantisi vermez. Rehberli kurulum ayrı bir 128 GiB deneme diskinde yapılır.
 - **Anakart menüleri ve açılış sorunları** · Menüler örnek modellerden uyarlanmıştır. Kendi cihazında tuşu ve yolu modelin belgesinden doğrula.
@@ -60,3 +59,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Arch ile bir gün** · Yazılım merkezi bu atölyeye özgü bir örnek panel. Hesap açılmaz. Görüntü, yazdırma ve oyun çıktıları örnektir.
 - **Masaüstünü kişiselleştir** · Ayarlar yalnızca örnek masaüstünde uygulanır. Bellek değerleri simülasyondur. Hyprland kısayolları ayar dosyasına bağlıdır.
 - **Arızanın nedenini bul** · On farklı arıza karışık sırayla gelir. Komutlar seçilebilir, çıktılar kısaltılmış örneklerdir.
+- **Kurulum pratiği ve ustalık sınavı** · Deney ortamı belirli donanım, komut ve arızaları canlandırır. İki modun ilerlemesi ayrı tutulur. F1 yardımını veya çözümü açtığın tur alıştırmaya dönüşür. VirtualBox rehberindeki sekiz adımı kendin işaretlersin. Dış çalışmanın tamamlanması sınav başarısı sağlamaz.

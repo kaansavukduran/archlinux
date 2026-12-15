@@ -1,5 +1,11 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 4.0 · Kurulum pratiği ve ustalık sınavı
+
+Öğreniyorum, Pratik yapıyorum ve Ustalık sınavı aynı kurulum ekranlarını kullanır. Her yeni sınavda diskler, arıza ve donanım yeniden seçilir. Aynı boyut ve modelde iki diski seri numarasıyla ayır, arşivi koru ve ilk oturumda doğru bölümden açıldığını doğrula.
+
+Pratik ve ustalık sonuçları ayrı kaydedilir. Sanal makineyle devam etmek isteyenler sekiz adımlık VirtualBox rehberini açabilir. Bu liste dışarıdaki kurulumun sonucunu ölçmez.
+
 ## 3.9 · Arızanın nedenini bul
 
 Belirtileri incele, günlüklerden kanıt topla. Nedeni belirle, güvenli onarımı seç ve sonucu doğrula. On farklı arıza karışık sırayla gelir. Komutlar seçilebilir, çıktılar kısaltılmış örneklerdir.
