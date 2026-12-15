@@ -54,3 +54,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Bilgisayar nasıl çalışır?** · Örnek düzenleyicide otomatik kaydetme kapalı. Gerçek Arch USB’si önce metin ekranı açar.
 - **Kendi bilgisayarını oluştur** · Örnek modeller kullanılır. Profil bir uyumluluk garantisi vermez. Rehberli kurulum ayrı bir 128 GiB deneme diskinde yapılır.
 - **Anakart menüleri ve açılış sorunları** · Menüler örnek modellerden uyarlanmıştır. Kendi cihazında tuşu ve yolu modelin belgesinden doğrula.
+- **Diski böl ve dosyaları yerleştir** · Boyutlar GiB olarak yuvarlanır. Diskin doluysa boş bir deneme diski ekleyebilirsin. Şifreleme örnek bir anahtar kullanır.

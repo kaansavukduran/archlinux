@@ -9,6 +9,7 @@ import { mountCapstone } from "./capstone.mjs";
 import { mountBasics } from "./basics.mjs";
 import { mountMachine } from "./machine.mjs";
 import { mountBios } from "./bios.mjs";
+import { mountLayout } from "./layout.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -118,6 +119,17 @@ export const practices = {
     shortcut: "Menüm farklı · Anakartıma göre dene",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 5 arıza",
+  },
+  layout: {
+    mount: mountLayout,
+    title: "Diski böl ve dosyaları yerleştir",
+    summary:
+      "Bir diskte kök ve ev alanını ayır, sonra ev klasörünü ikinci diske taşı. Açılışta hangi dosyanın nereden okunduğunu kontrol et.",
+    hash: "diskler",
+    steps: ["lsblk", "partition"],
+    shortcut: "Disklerimi şemada düzenle",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 2 düzen",
   },
 };
 export function practiceLinks(step, done) {

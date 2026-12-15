@@ -217,6 +217,7 @@ export function showAcademy(s, save, render, desktop) {
  ${lesson("bios")}
  ${lesson("bootlab")}
  ${lesson("real")}
+ ${lesson("layout")}
  ${lesson("dual")}
  ${lesson("installer")}
  ${ready ? '<p class="labResult">Son serbest prova · ' + (["Plasma", "Xfce", "GNOME"].includes(ready.desktop) ? ready.desktop : "Metin ekranı") + " · " + (ready.fs === "btrfs" ? "Btrfs" : "ext4") + ". Bu prova ana kurulumunu değiştirmez.</p>" : ""}

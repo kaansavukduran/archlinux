@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.4 · Diski böl ve dosyaları yerleştir
+
+Bir diskte kök ve ev alanını ayır, sonra ev klasörünü ikinci diske taşı. Açılışta hangi dosyanın nereden okunduğunu kontrol et. Boyutlar GiB olarak yuvarlanır. Diskin doluysa boş bir deneme diski ekleyebilirsin. Şifreleme örnek bir anahtar kullanır.
+
 ## 3.3 · Anakart menüleri ve açılış sorunları
 
 ASUS, MSI ve Gigabyte örneklerinde USB’yi bul. Açılış sırasını, güvenlik uyarısını, görünmeyen SSD’yi ve Wi-Fi kartını incele. Menüler örnek modellerden uyarlanmıştır. Kendi cihazında tuşu ve yolu modelin belgesinden doğrula.

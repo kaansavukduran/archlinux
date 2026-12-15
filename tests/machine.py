@@ -37,6 +37,9 @@ with sync_playwright() as pw:
   assert p.locator('.display [data-pick]').first.get_attribute('data-pick')=='erase'
   p.goto(base+'#bios')
   assert p.input_value('.bb-lab select')=='msi'
+  p.goto(base+"#diskler")
+  assert "nvme1n1" in p.inner_text(".ly-lab") and "1024" in p.inner_text(".ly-lab")
+  assert "Windows" in p.inner_text(".ly-lab")
   assert not errors,errors
   print(w,'profile OK',flush=True)
   p.close()
