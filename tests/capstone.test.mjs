@@ -191,6 +191,68 @@ test("Klasör ve dosya adlarını karıştıran öğrenci aynı oturumda düzelt
   type(s, "cd Proje", "touch kuruldu.txt", "ls");
   assert.equal(s.proof.file, true);
 });
+test("Aynı adlı başka dosyayı listelemek hedef klasörü kanıtlamaz", () => {
+  const s = {};
+  startChallenge(s, "desktop", { mode: "master" });
+  inspect(s);
+  const { storage, file, gpu } = s.scenario;
+  act(s, "archive-" + part(storage.reserve.name, 1));
+  install(s, drivers[gpu]);
+  for (const action of ["remove", "internal", "login"]) act(s, action);
+  const [dir, leaf] = file.split("/");
+  type(
+    s,
+    "sudo pacman -S tree",
+    "y",
+    "mkdir " + dir,
+    "touch " + file,
+    "mkdir -p Proje/" + dir,
+    "touch Proje/" + file,
+    "cd " + dir,
+  );
+  for (const cmd of [
+    "tree ~/Proje",
+    "ls ../Proje/" + dir,
+    "ls ~/Proje/" + file,
+  ]) {
+    type(s, cmd);
+    assert.ok(s.history.at(-1)[1].includes(leaf), cmd);
+    assert.ok(!s.proof.file, cmd);
+  }
+  for (const cmd of ["ls -la", "ls ../" + dir + "/", "tree .", "tree ~"]) {
+    const attempt = structuredClone(s);
+    type(attempt, cmd);
+    assert.equal(attempt.proof.file, true, cmd);
+  }
+});
+test("Kısmi güncelleme uyarı verir, yalnızca onaylanan tam yükseltme sistemi günceller", () => {
+  const s = {};
+  startChallenge(s, "desktop");
+  prepare(s);
+  install(s, drivers.amd);
+  for (const action of ["remove", "internal", "login"]) act(s, action);
+  for (const cmd of [
+    "pacman -Sy",
+    "sudo pacman -Sy",
+    "pacman -Sy tree",
+    "sudo pacman -Sy tree",
+  ]) {
+    type(s, cmd);
+    assert.match(
+      s.history.at(-1)[1],
+      /Kısmi yükseltme riski.*sudo pacman -Syu/,
+    );
+    assert.equal(s.pc.pending, null);
+    assert.equal(s.pc.updated, false);
+    assert.ok(!s.pc.packages.includes("tree"));
+    assert.ok(!s.proof.tree);
+  }
+  type(s, "sudo pacman -Syu", "n");
+  assert.equal(s.pc.updated, false);
+  type(s, "sudo pacman -Syu tree", "y", "pacman -Q tree");
+  assert.equal(s.pc.updated, true);
+  assert.equal(s.proof.tree, true);
+});
 test("Sahte tamamlama ve yanlış klasör, yarım paket, kurulum USB'si", () => {
   const s = {};
   startChallenge(s, "desktop");

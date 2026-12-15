@@ -1,3 +1,4 @@
+import { latestMachine } from "./maintenance.mjs";
 import { matchProfile } from "./machine.mjs";
 import { practices } from "./practices.mjs";
 import { mountTune } from "./tune.mjs";
@@ -147,6 +148,11 @@ export function showAcademy(s, save, render, desktop) {
     delete s.returnMap;
     render();
   };
+  const visit = (id) => {
+    s.lab = id;
+    s.returnMap = true;
+    render();
+  };
   if (Object.hasOwn(tracks, name)) {
     const state = (s.labs[name] ??= {});
     const complete = (result) => {
@@ -166,7 +172,12 @@ export function showAcademy(s, save, render, desktop) {
       if (name === "hardware") {
         s.suggested = { route: result.route, cpu: result.cpu, gpu: result.gpu };
         record(s, name, true);
-      } else if (typeof result === "string") record(s, result, true);
+      } else if (typeof result === "string") {
+        record(s, result, true);
+        if (result === "mastery") s.graduateSource = latestMachine(state);
+        if (s.learned.mastery && s.learned.maintenance)
+          record(s, "graduation", true);
+      }
       save();
     };
     const container = document.createElement("div");
@@ -182,6 +193,9 @@ export function showAcademy(s, save, render, desktop) {
         complete,
         answers,
         machine: s.machine,
+        machineLabel: latestMachine(s.labs.capstone) || s.graduateSource,
+        mastery: !!s.learned?.mastery,
+        visit,
         applyMachine,
         workspace: (s.sandbox ??= {}),
       });
@@ -251,6 +265,7 @@ export function showAcademy(s, save, render, desktop) {
  <h2 tabindex="-1" id="group-exam">Kendi başına dene</h2>
  ${lesson("exam")}
  ${lesson("capstone")}
+ ${lesson("graduation")}
  <p class="mapNote">Gerçek Arch’ı denemek için Kurulum pratiği ve ustalık sınavı → Gerçek Arch’a geçiş → VirtualBox rehberi yolunu izle. Yalnızca yeni ve boş bir sanal disk kullan.</p>
  ${lesson("transfer")}
  </div></div>`;
@@ -311,6 +326,8 @@ const terms = {
   diagnose:
     "arıza siyah ekran internet paket çakışması disk dolu GDM NVIDIA geri yükleme yedek günlük",
   exam: "sanal makine",
+  graduation:
+    "mezuniyet güncelleme çekirdek yedekten geri yükleme pacman -Syu uname cp kurtarma",
   capstone:
     "öğreniyorum pratik yapıyorum final VirtualBox sanal makine Archinstall değişken donanım",
 };

@@ -2,9 +2,9 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**4.0.1** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**4.1** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
-**İlk kez başlıyorsan** [Bilgisayar nasıl çalışır?](https://kaansavukduran.github.io/archlinux/#temeller) ile başla. Ders haritasında 28 başlık var. Bilgisayarını tanı, örnek donanımı seç, rehberli kurulumu bitir ve masaüstü derslerini sırayla uygula. Sonra aynı işlemleri değişen donanımla [ustalık sınavında](https://kaansavukduran.github.io/archlinux/#final) dene.
+**İlk kez başlıyorsan** [Bilgisayar nasıl çalışır?](https://kaansavukduran.github.io/archlinux/#temeller) ile başla. Ders haritasında 29 başlık var. Bilgisayarını tanı, örnek donanımı seç, rehberli kurulumu bitir ve masaüstü derslerini sırayla uygula. Sonra aynı işlemleri değişen donanımla [ustalık sınavında](https://kaansavukduran.github.io/archlinux/#final) dene.
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -50,6 +50,7 @@ Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 - [Güncelleme ve sistem onarımı](https://kaansavukduran.github.io/archlinux/#kurtarma) · İndirme hatasını düzelt, sorunlu paketin önceki sürümünü dene ve açılmayan sistemi USB’den onar. Sonra çalıştığını doğrula.
 - [Arızanın nedenini bul](https://kaansavukduran.github.io/archlinux/#ariza) · Belirtileri incele, günlüklerden kanıt topla. Nedeni belirle, güvenli onarımı seç ve sonucu doğrula.
 - [Kurulum pratiği ve ustalık sınavı](https://kaansavukduran.github.io/archlinux/#final) · Yeni bir bilgisayarda hedef diski seri numarasından bul. Arızayı gider, Arch’ı kur ve hangi bölümden açıldığını göster.
+- [Mezuniyet · Bakım ve kurtarma](https://kaansavukduran.github.io/archlinux/#mezuniyet) · Harici yedeğini doğrula, sistemi güncelle, yeniden başlat ve yanlışlıkla değiştirilmiş bir notu kurtar.
 
 ## Kurulumdan sonra
 
@@ -66,7 +67,8 @@ Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 1. **Öğreniyorum** ile komutların gerekçesini oku. Kendi bilgisayarını oluşturduysan **Profilimle alıştırma** seçeneği işlemcini, ekran kartını, bellek miktarını ve ağ tercihini kullanır. Kurulum diski ayrı bir örnektir. Yardımlı denemede sınav sonucu değişmez.
 2. **Pratik yapıyorum** ile önce AMD ve Plasma kullanan masaüstünü, ardından NVIDIA ve GNOME kullanan dizüstünü kur. İki görevin ilerlemesi ayrı kaydedilir.
 3. **Ustalık sınavı** ile iki yeni bilgisayarda diskleri, bağlantıyı ve donanımı incele. Aynı model ve kapasitedeki diskleri seri numarasıyla ayır. Arşivi koru. İlk oturumda hesabını, bağlantını, açılış bölümünü, sürücüyü, paketi ve dosyanı kontrol et. İki türde de yardımsız başarıyla bitirdiğinde **Ustalık 2/2** görünür. Türkçe menü serbest. F1 yardımı veya hazır çözüm o turu alıştırmaya çevirir.
-4. **Gerçek Arch’a geçiş · VirtualBox rehberi** ile istersen x86-64 bir bilgisayarda sekiz adımlık dış çalışmayı izle. Yalnız yeni ve boş bir sanal disk kullan. Kutuları sen işaretlersin. Uygulama VirtualBox’ı çalıştırmaz ve kurulumunu doğrulamaz.
+4. [Mezuniyet · Bakım ve kurtarma](https://kaansavukduran.github.io/archlinux/#mezuniyet) bölümünü aç. **Satıra aktar → Enter** ile ilk turu çalış. **Yardımsız dene** ile komutları kendin yaz. Bekleyen paket işlemini iptal edebilirsin. Notunu geri getirdikten sonra bilgisayardaki kopyayı aç ve yedek diskini güvenle ayır. İki ustalık kurulumu ve yardımsız bakım tamamlandığında **Mezuniyet tamamlandı** görünür. İki bölümü istediğin sırada çalışabilirsin.
+5. **Gerçek Arch’a geçiş · VirtualBox rehberi** ile istersen x86-64 bir bilgisayarda sekiz adımlık dış çalışmayı izle. Yalnız yeni ve boş bir sanal disk kullan. Kutuları sen işaretlersin. Uygulama VirtualBox’ı çalıştırmaz ve kurulumunu doğrulamaz.
 
 ## Kayıt ve güvenlik
 
@@ -90,7 +92,7 @@ python -m http.server 3090 -d site
 Uygulamalı bölümlerin tarayıcı testlerini ve ana kuruluma dönüşü topluca denemek için sunucu açıkken depo kökünde çalıştır.
 
 ```sh
-for test in basics machine firmware bios layout dual explorer consolelab sessions devices apps gpulab custom recovery diagnose capstone mastery links
+for test in basics machine firmware bios layout dual explorer consolelab sessions devices apps gpulab custom recovery diagnose capstone mastery graduation links
 do
   python "tests/$test.py" http://localhost:3090/ || exit 1
 done

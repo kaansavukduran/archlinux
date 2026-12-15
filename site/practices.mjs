@@ -14,6 +14,7 @@ import { mountExplorer } from "./explorer.mjs";
 import { mountConsolelab } from "./consolelab.mjs";
 import { mountApps } from "./apps.mjs";
 import { mountCustom } from "./custom.mjs";
+import { mountGraduation } from "./graduation.mjs";
 import { mountDiagnose } from "./diagnose.mjs";
 export const practices = {
   firmware: {
@@ -80,6 +81,23 @@ export const practices = {
     shortcut: "Güncellemeden sonra sistem açılmazsa ne yaparım?",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 3 arıza",
+  },
+  graduation: {
+    mount: mountGraduation,
+    title: "Mezuniyet · Bakım ve kurtarma",
+    summary:
+      "Notunu ayrı diske yedekle. Arch’ı güncelle, çalışan çekirdeği doğrula ve bozulan notu geri getir.",
+    hash: "mezuniyet",
+    steps: [],
+    shortcut: "",
+    progress: (s) =>
+      s?.won
+        ? "✓ Bakım tamamlandı · Ustalık sınavını bitir"
+        : s?.trained
+          ? "✓ Prova tamamlandı · Yardımsız dene"
+          : s?.attempt
+            ? "Kaldığın yerden devam et"
+            : "Rehberle başla",
   },
   capstone: {
     mount: mountCapstone,

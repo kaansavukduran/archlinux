@@ -1,5 +1,12 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 4.1 · Mezuniyet, tam güncelleme ve yedekten dönüş
+
+- Ustalık sınavından sonra ayrı bir sanal diske notunu yedekle. Tam güncellemeyi yap, çalışan çekirdeği yeniden açılıştan önce ve sonra karşılaştır. Notunu geri yükle ve içeriğini doğrula.
+- Rehberli turu ve yardımsız denemeyi ayrı çalış. Önceki ustalık başarıları geçerli kalır. İki kurulum ve yardımsız bakım birlikte mezuniyet sağlar.
+- Gerçek Arch canlı ortamında iki terminal kaydını incele. Sürüm numaralarını ve dosya karşılaştırmasının çıkış kodlarını yorumla.
+- Kurulum sınavında başka bir klasördeki aynı adlı dosyayı listelemek görevi tamamlamaz. Kısmi yükseltme riski taşıyan `pacman -Sy` denemelerinde açıklama gösterilir.
+
 ## 4.0.1 · Kişisel profil düzeltmesi
 
 Kişisel kurulum provası işlemciyi, seçilen ekran kartını, 11 bellek seçeneğini ve bağlantı türünü korur. Kablolu bir dizüstü Wi-Fi aramadan bağlanır. Örneğin GTX 1660 ve 24 GiB profiliyle kurulum ekranında aynı değerleri, terminalde de seçtiğin kartı görürsün. Güncellemeden önce başlamış bir sınav o turun donanımını korur. Yeni ayarlarla çalışmak için yeni bir kişisel alıştırma başlat.

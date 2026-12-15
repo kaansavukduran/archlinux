@@ -1,0 +1,227 @@
+.gdLab .finalSplit {
+  align-items: start;
+  padding: clamp(16px, 3vw, 30px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(18px, 3vw, 36px);
+}
+.gdSteps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  color: #415b7a;
+  list-style: none;
+  margin: 0;
+  padding: 0 12px;
+  background: #eef4fb;
+  border-bottom: 1px solid #d3e0ee;
+}
+.gdSteps li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 0;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+  font-size: 15px;
+}
+.gdSteps b {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 1px solid #a7bedb;
+}
+.gdSteps [aria-current] {
+  color: #0c56ae;
+  border-color: #155dbe;
+}
+.gdSteps [aria-current] b {
+  background: #155dbe;
+  color: white;
+  border-color: #155dbe;
+}
+.gdUnits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 16px;
+  gap: 14px;
+}
+.gdUnits > div,
+.gdRestored {
+  display: flex;
+  gap: 10px;
+  color: #304c6c;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.gdUnits svg,
+.gdRestored svg {
+  color: #1563bb;
+  flex: none;
+}
+.gdUnits b,
+.gdUnits code {
+  display: block;
+  color: var(--ink);
+}
+.gdUnits code {
+  font-size: 14px;
+  color: #0a544d;
+  margin: 2px 0;
+}
+.gdLab .gdWhy {
+  border-left: 3px solid #5596d5;
+  padding: 10px 12px;
+  background: #edf5fc;
+  border-radius: 0 8px 8px 0;
+}
+.gdLab .gdWhy p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: #284661;
+}
+.gdLab .gdWhy button {
+  background: #fff;
+  border: 1px solid #b2cce7;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  flex-direction: column;
+  line-height: 1.4;
+  margin: 12px 0 0;
+}
+.gdWhy button code {
+  color: #0c253e;
+  font-size: 15px;
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+.gdWhy button span {
+  font-size: 13px;
+}
+.gdLab .gdWhy button:hover {
+  border-color: #135cac;
+}
+.gdLab .gdHint {
+  font-size: 14px;
+  margin: 16px 0 0;
+}
+.gdLab .gdRestored {
+  border-radius: 8px;
+  background: #e0f4ee;
+  padding: 16px;
+  color: #0e544c;
+  font-size: 16px;
+}
+.gdLab .gdRestored svg {
+  color: #0e695e;
+}
+.gdButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gdButtons .finalPrimary {
+  margin: 0;
+}
+.gdLab .finalFoot {
+  color: #485e78;
+}
+.gdLab .finalScreen pre {
+  height: clamp(146px, 25vh, 300px);
+}
+.gdLab .finalScreen input {
+  min-height: 44px;
+}
+.gdLab .finalFoot button {
+  background: #e8f1fd;
+}
+@media (max-width: 800px) {
+  .gdLab .finalSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gdSteps li {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 550px) {
+  .gdUnits {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .gdUnits > div > div {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    align-items: center;
+  }
+  .gdUnits code {
+    order: 3;
+    width: 100%;
+  }
+  .gdSteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+  }
+  .gdSteps li {
+    padding: 6px;
+  }
+  .gdLab .finalTitle {
+    font-size: 12px;
+  }
+  .gdLab .finalFoot {
+    font-size: 13px;
+  }
+  .gdLab .finalScreen input {
+    font-size: 16px;
+  }
+}
+.gdLab .gdEvidence {
+  border-top: 1px solid var(--line);
+  padding: 4px clamp(12px, 2.5vw, 24px) 6px;
+}
+.gdEvidence h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 22px 0 8px;
+}
+.gdEvidence section {
+  max-width: 780px;
+  margin: 0 auto 30px;
+}
+.gdCapture {
+  background: #000;
+  border-radius: 8px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 10px;
+}
+.gdCapture img {
+  display: block;
+  max-width: none;
+  width: 700px;
+  height: 235px;
+  object-fit: none;
+  object-position: left top;
+}
+.gdEvidence section:last-child img {
+  height: 375px;
+}
+.gdEvidence a {
+  display: inline-block;
+  padding: 12px 0;
+  color: #1558a4;
+  font-size: 14px;
+}
+.gdEvidence button {
+  border: 1px solid #bad0e9;
+  background: #eaf2fe;
+}
+.gdLab .gdEvidence .gdCorrect[role="status"] {
+  background: #e0f4ee;
+  color: #0e544c;
+}

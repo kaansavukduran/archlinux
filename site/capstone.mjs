@@ -410,6 +410,7 @@ function sessionCommand(s, cmd) {
       p.graphics = true;
   } else if (
     /^(sudo )?pacman -(S|Syu|Q|Qi|R|Ss|Si|Qq) tree$/.test(cmd) ||
+    /^(sudo )?pacman -Sy( tree)?$/.test(cmd) ||
     /^pacman -Q( nvidia-open| nvidia-utils| linux| networkmanager)?$/.test(
       cmd,
     ) ||
@@ -451,9 +452,14 @@ function sessionCommand(s, cmd) {
       )
   ) {
     // The exam shell cannot remove a misplaced file or folder.
-    const target = resolvePath(pc, cmd.split(" ").at(-1));
+    const [program, ...args] = cmd.split(" ");
+    const target = resolvePath(
+      pc,
+      args.find((arg) => !arg.startsWith("-")),
+    );
+    const folder = resolvePath(pc, "~/" + dir);
     const expected = resolvePath(pc, "~/" + filename(s));
-    if (cmd.startsWith("touch ") && target === resolvePath(pc, "~/" + dir))
+    if (cmd.startsWith("touch ") && target === folder)
       return remember(
         s,
         cmd,
@@ -472,12 +478,12 @@ function sessionCommand(s, cmd) {
       );
     out = run(pc, cmd);
     if (
-      /^(ls|tree)\b/.test(cmd) &&
+      (program === "ls" || program === "tree") &&
       Object.hasOwn(pc.files, filename(s)) &&
       out.includes(leaf) &&
-      (cmd.startsWith("tree") ||
-        cmd.replace(/\/$/, "").split(/[ /]/).at(-1) === dir ||
-        pc.cwd === dir)
+      (target === folder ||
+        (program === "tree" &&
+          (target === "/" || folder.startsWith(target + "/"))))
     )
       p.file = true;
   } else return remember(s, "$", unknown);
@@ -977,6 +983,7 @@ function view(s, machine) {
     const personal = !master && practicePC(machine);
     return `<section class="finalLab">${navbar}<div class="finalIntro"><h1 tabindex="-1">${esc(title)}</h1>${desc ? "<p>" + desc + "</p>" : ""}${reasoning(m?.storage)}${modeSelector(s)}${profiles(s)}
     ${personal ? button("personal", "Profilimle alıştırma · " + personal.equipment + (personal.ram ? " · " + personal.ram + " GiB RAM" : ""), "finalPersonal") + '<p class="finalNote">Seçtiğin donanımla ayrı bir deneme yaparsın. Açılış ayarları hazırdır. Dosyaların yerine örnek diskler kullanılır.</p>' : ""}
+    ${s.masters?.laptop && s.masters?.desktop ? button("graduate", "Mezuniyet · Bakım ve kurtarmaya geç →", "finalPrimary") : ""}
     <div class="finalExtra">${button("vm", "Gerçek Arch’a geçiş · VirtualBox rehberi →")}<span>${s.vm || 0} / ${vmSteps.length}</span></div>
     <p class="finalNote">Sanal çalışma alanı · Ekranlar ve komutlar ders kapsamıyla sınırlı. Gerçek diske dokunulmaz. Özel bilgi yazma. İlerleme bu tarayıcıda saklanır.</p></div></section>`;
   }
@@ -996,7 +1003,7 @@ function view(s, machine) {
 
 export function mountCapstone(
   root,
-  { state: s, save, exit, complete, machine },
+  { state: s, save, exit, complete, machine, visit },
 ) {
   function paint(focus = true) {
     const keep = s.phase;
@@ -1030,6 +1037,7 @@ export function mountCapstone(
       }
       const action = node.dataset.final;
       if (action === "exit") return exit();
+      if (action === "graduate") return visit("graduation");
       if (action.startsWith("mode-") && Object.hasOwn(modes, action.slice(5))) {
         resetAttempt(s);
         s.mode = action.slice(5);

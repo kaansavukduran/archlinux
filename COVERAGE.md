@@ -24,7 +24,8 @@ Tarayıcıdaki işlemler örnek bilgisayarları değiştirir. Uygulama kendi bil
 1. Yardımsız denemede daha önce görmediğin disk adlarını ve ağ bilgilerini oku. Hangi veriyi koruyacağını ve hangi durumda duracağını açıkla.
 2. **Genel sınav · 28 görev** bölümünde dizüstü ve masaüstü sınavlarını ayrı ayrı tamamla. Her birinde **en az 85/100** al, her bölümden puan kazan ve kritik hatadan kaçın. Yanlış diski onaylamak denemeyi durdurur. Hazır çözümü açtığın tur alıştırma sayılır.
 3. [Kurulum pratiği ve ustalık sınavında](https://kaansavukduran.github.io/archlinux/#final) önce **Öğreniyorum** ile hazır USB’den başlayarak adımları gör. **Pratik yapıyorum** ile iki sabit bilgisayarı dene. **Ustalık sınavı** için hedef disk ve donanım değişir. Hangi diski koruyacağını seri numarası ve bölüm etiketiyle belirle. Canlı ortamda ağ veya saat sorununu gider. Kurulumdan sonra oturumu ve açılan kök bölümü doğrula. Her iki bilgisayar türünde de yardımsız bitir.
-4. Bir hafta sonra başka bir örnekte aynı işleri tekrarla. Kurduğun paketi, yaptığın değişikliği ve işe yaradığını gösteren çıktıyı açıklayabilmen önemli.
+4. [Mezuniyette](https://kaansavukduran.github.io/archlinux/#mezuniyet) ayrı bir kopyayı doğrula ve bağlantısını güvenle kes. Örnek Arch haberini incele. Tam güncellemeyi onayla, kurulu ve çalışan çekirdeği karşılaştır. Yeniden başlattıktan sonra çalışan sürümü tekrar oku. Sonraki gün yanlışlıkla üzerine yazdığın notu geri getir ve içeriğini aç. Yardımsız başarı ve iki ustalık profili birlikte mezuniyet sağlar. Başka cihazdan aktarılan özet puan kazandırmaz.
+5. Bir hafta sonra başka bir örnekte aynı işleri tekrarla. Kurduğun paketi, yaptığın değişikliği ve işe yaradığını gösteren çıktıyı açıklayabilmen önemli.
 
 ## Gerçek Arch ile ne karşılaştırıldı?
 
@@ -33,6 +34,12 @@ Tarayıcıdaki işlemler örnek bilgisayarları değiştirir. Uygulama kendi bil
 QEMU, bilgisayar içinde ayrı bir bilgisayar çalıştırır. Bu ortamda Arch Linux açılış ekranı, UEFI ve disk sorguları, Archinstall 4.5-1 ana menüsü ve eksik ayar uyarıları görüntülendi. Örneğin boş sanal disk `vda` olarak göründü ve model alanı boştu. Bir başka bilgisayarda aynı adı aramak yanlış hedef seçmene yol açabilir.
 
 Kurucu `--offline --dry-run` ile açıldı. Bu deneme ağ ve güncelleme ön kontrollerini atladı. Diske kurulum yapılmadı. Sınavdaki sanal makine kontrol listesi kişisel kaydındır. Atölye dışarıdaki kurulumu ölçemez. Sadece telefonla çalışanlar da simülasyonu tamamlayabilir.
+
+### 4.1 için canlı ortam kontrolü
+
+15 Aralık 2026’da aynı ISO ile yeni, ayrı bir 18 GiB QEMU diski kullanıldı. [Sürüm sorgusunda](site/maintenance-kernel.png) çalışan çekirdek `7.3.6-arch1-2`, kurulu paket `linux 7.3.6.arch1-2` olarak göründü. [Dosya karşılaştırmasında](site/maintenance-compare.png) kopyalama, üzerine yazma ve geri yükleme sonrasında `cmp` çıkış kodları sırasıyla 0, 1 ve 0 oldu. Bu denemede iki geçici klasör kullanıldı. Tarayıcıdaki harici disk bir eğitim örneğidir.
+
+Konuk sistem IP adresi aldı. Saat eşitlenmedi ve iki paket aynasına HTTPS bağlantısı kurulamadı. Paket imzası denetimleri açık kaldı. Bu denemede gerçek paket güncellemesi, diske kurulum veya kurulan sistemin yeniden açılması doğrulanmadı.
 
 ## Hangi doğrulamalar kaldı?
 
@@ -60,3 +67,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Masaüstünü kişiselleştir** · Ayarlar yalnızca örnek masaüstünde uygulanır. Bellek değerleri simülasyondur. Hyprland kısayolları ayar dosyasına bağlıdır.
 - **Arızanın nedenini bul** · On farklı arıza karışık sırayla gelir. Komutlar seçilebilir, çıktılar kısaltılmış örneklerdir.
 - **Kurulum pratiği ve ustalık sınavı** · Deney ortamı belirli donanım, komut ve arızaları canlandırır. İki modun ilerlemesi ayrı tutulur. F1 yardımını veya çözümü açtığın tur alıştırmaya dönüşür. VirtualBox rehberindeki sekiz adımı kendin işaretlersin. Dış çalışmanın tamamlanması sınav başarısı sağlamaz.
+- **Mezuniyet** · Simülasyonda yedeğin üzerine hatalı dosya yazılması engellenir. Gerçek `cp` aynı korumayı sağlamayabilir. Başarılı son ustalık denemesinin bilgisi varsa yalnız örnek klasör adı ve masaüstü aktarılır. Çalışma kendi dosya ve paket durumunu kullanır.

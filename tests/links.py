@@ -22,6 +22,7 @@ links = {
     "aygitlar": "devices",
     "kurtarma": "recovery",
     "final": "capstone",
+    "mezuniyet": "graduation",
 }
 
 with sync_playwright() as p:
