@@ -8,7 +8,7 @@ with sync_playwright() as p:
   page.set_default_timeout(5500)
   errors=[]
   page.on("pageerror",lambda e:errors.append(str(e)))
-  page.goto(sys.argv[1] if len(sys.argv)>1 else "http://localhost:3187")
+  page.goto(sys.argv[1] if len(sys.argv)>1 else "http://localhost:3090")
   def click(sel):page.locator(sel).first.click()
   def lab(name):click('[data-destination="'+name+'"]')
   def fits():

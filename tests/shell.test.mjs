@@ -308,3 +308,19 @@ test("less salt okunur, q ile çıkılır. Sistem örnekleri okunabilir", () => 
   assert.match(run(s, "top"), /CPU/);
   assert.match(run(s, "free -h"), /available/);
 });
+
+test("Güncelleme ve paket kurulumu tek onay bekler, vazgeçince ikisi de geri kalır", () => {
+  const s = { ...fresh(), review: true };
+  assert.match(run(s, "sudo pacman -Syu tree"), /tree/);
+  run(s, "n");
+  assert.ok(!s.updated && !s.packages.includes("tree"));
+  run(s, "sudo pacman -Syu tree");
+  const output = run(s, "y");
+  assert.match(output, /upgrading linux/);
+  assert.match(output, /installing tree/);
+  assert.ok(lessons[6].done(s) && s.packages.includes("tree"));
+  run(s, "sudo pacman -Syu nano");
+  assert.doesNotMatch(run(s, "y"), /upgrading linux/);
+  assert.ok(s.packages.includes("nano"));
+  assert.equal(run(s, "findmnt -no SOURCE /"), "/dev/nvme0n1p2");
+});

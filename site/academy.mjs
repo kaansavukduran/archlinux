@@ -57,7 +57,7 @@ const tracks = {
   ],
   exam: [
     mountExam,
-    "Bağımsız sınav",
+    "Genel sınav · 28 görev",
     "Bir dizüstü ve bir masaüstü bilgisayarda 28’er görevi yardım almadan tamamla. Her iki turda da dosyaları koru ve arızayı çöz.",
   ],
   transfer: [
@@ -222,7 +222,8 @@ export function showAcademy(s, save, render, desktop) {
  ${lesson("recovery")}
  <h2 tabindex="-1" id="group-exam">Kendi başına dene</h2>
  ${lesson("exam")}
- <p class="mapNote">Sınavın içinde gerçek bir sanal makineye geçiş için kontrol listesi de var. Bu deneme isteğe bağlı. Gerçek bilgisayardaki dosyalarını burada kullanma.</p>
+ ${lesson("capstone")}
+ <p class="mapNote">İki sınavdan sonra gerçek Arch’ı denemek istersen Genel sınav → Gerçek Arch için sanal makine rehberi yolunu izle. Yalnızca boş sanal disk kullan.</p>
  ${lesson("transfer")}
  </div></div>`;
   for (const jump of desk.querySelectorAll("[data-group]"))

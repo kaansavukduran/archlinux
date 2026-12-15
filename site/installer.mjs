@@ -76,7 +76,7 @@ const routes = [
 const routeTitle = (id) => routes.find((r) => r[0] === id)?.[1];
 const desc = {
   language:
-    "Kurucunun dili ile kurulan sistemin dili ayrı. Bu provada gerçek İngilizce satırların Türkçelerini F1 ile gösterip gizleyebilirsin.",
+    "Kurucunun dili ile kurulan sistemin dili ayrı. Türkçe seçersen İngilizce menü satırlarının altında Türkçe karşılıkları görürsün. F1 ile ayrıca yardım açılır.",
   locale:
     "Türkçe Q için trq, Türkçe tarih ve metin için tr_TR.UTF-8 kullanabilirsin. Bunları birbirinden bağımsız seçersin.",
   mirror:
@@ -297,9 +297,9 @@ function jsonPreview(c) {
     2,
   );
 }
-function mainValues(c) {
+function mainValues(c, language = "English") {
   return {
-    language: "English",
+    language,
     locale: c.locale,
     mirror: c.regions,
     diskMenu: c.disk,
@@ -402,7 +402,7 @@ export function installerView(s) {
         { log: "Could not resolve host\n/var/log/archinstall/install.log" },
       );
     case "main": {
-      const values = mainValues(c);
+      const values = mainValues(c, s.language);
       const rows = routes.map(([key, name, tr]) => [
         key,
         name,
@@ -429,12 +429,12 @@ export function installerView(s) {
         desc.language,
         languages,
         (v) => {
-          s.hints = v === "Türkçe";
+          s.language = v;
           open(
             "main",
-            s.hints
-              ? "Türkçe açıklamalar açık. İngilizce etiketler de eşleştirebilmen için görünüyor."
-              : "İngilizce etiketler açık. F1 ile Türkçe açıklamaları açabilirsin.",
+            s.language === "Türkçe"
+              ? "Türkçe menü karşılıkları açık. İngilizce etiketleri de görebilirsin."
+              : "İngilizce menü seçildi.",
           );
         },
       );
@@ -1314,7 +1314,7 @@ const keyBtn = (action, label, caption = "") =>
   esc(label) +
   (caption ? " <small>" + esc(caption) + "</small>" : "") +
   "</button>";
-function markup(s, v, rows) {
+function markup(s, v, rows, assessment) {
   const multi = !!v.multi,
     key = rows[s.cursor]?.[0];
   const warnings =
@@ -1323,6 +1323,7 @@ function markup(s, v, rows) {
     tip = v.preview && key ? v.preview(key) : v.tip;
   const [next, why] = task(s.config);
   const trans =
+    s.language === "Türkçe" ||
     s.hints ||
     s.page === "disks" ||
     s.page === "password" ||
@@ -1354,8 +1355,17 @@ function markup(s, v, rows) {
     '<section class="ai45" tabindex="-1" aria-label="Archinstall serbest kurulum provası">' +
     '<div class="aihead">' +
     keyBtn("exit", "← Derse dön") +
-    "<span>Archinstall 4.5 <small>Serbest prova</small></span>" +
-    keyBtn("hints", s.hints ? "F1 · Yardımı gizle" : "F1 · Yardım") +
+    "<span>Archinstall 4.5 <small>" +
+    (assessment ? "Kurulum sınavı" : "Serbest prova") +
+    "</small></span>" +
+    keyBtn(
+      "hints",
+      s.hints
+        ? "F1 · Yardımı gizle"
+        : assessment
+          ? "F1 · Yardımlı tura geç"
+          : "F1 · Yardım",
+    ) +
     "</div>" +
     '<div class="aistatus"><b>Sanal bilgisayar</b> · ' +
     esc(s.hardware + " · " + cardName(s)) +
@@ -1442,7 +1452,7 @@ function markup(s, v, rows) {
 }
 export function mountInstaller(
   container,
-  { state, save, exit, complete, answers },
+  { state, save, exit, complete, answers, assessment = false },
 ) {
   const s = initInstaller(state, answers);
   let timer;
@@ -1453,7 +1463,7 @@ export function mountInstaller(
     const typed = same ? prev?.querySelector("form input")?.value : undefined;
     const v = installerView(s),
       rows = visibleRows(s, v);
-    container.innerHTML = markup(s, v, rows);
+    container.innerHTML = markup(s, v, rows, assessment);
     const root = container.querySelector(".ai45");
     const get = (q) => root.querySelector(q);
     const list = get(".ailist");
@@ -1470,6 +1480,10 @@ export function mountInstaller(
     const send = (action, value, focus = "") => {
       const page = s.page;
       const done = installerAction(s, action, value);
+      // An exam restarts with coaching off even after Abort.
+      if (assessment && page === "abort" && s.page === "check") s.hints = false;
+      if (assessment && s.page === "done")
+        return complete({ ...s.config, mode: s.mode });
       save();
       if (done === "complete") return complete({ ...s.config, mode: s.mode });
       paint(focus, s.page === page);

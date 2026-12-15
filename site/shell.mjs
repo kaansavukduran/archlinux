@@ -573,17 +573,17 @@ function pacman(s, asRoot, args) {
   if (!["-Syu", "-S", "-R"].includes(op)) return unsupported;
   if (!asRoot)
     return "error: root yetkisi gerekli. Kurulum ve kaldırma bilgisayarı değiştirir. Yönetici işi için sudo kullan.";
-  if (kind !== "update") {
+  if (kind !== "update" || k) {
     if (!k) return unknown;
     if (!Object.hasOwn(catalog, k)) return trainingOnly;
     if (!editablePackages.includes(k))
       return "Bu provada sistem paketleri korunuyor. tree, nano veya firefox seç.";
     if (kind === "remove" && !s.packages.includes(k))
       return k + " kurulu değil.";
-  } else if (k) return unknown;
+  }
   if (!s.online && kind !== "remove")
     return "Ağ bağlantısı yok. Ağ menüsünden bağlan.";
-  if (kind === "update" && s.updated) {
+  if (kind === "update" && s.updated && !k) {
     if (s.review) s.reviewedUpdate = true;
     return ":: Synchronizing package databases...\n there is nothing to do\nSistem güncel. Bu kez değişiklik gerekmiyor.";
   }
@@ -595,10 +595,11 @@ function pacman(s, asRoot, args) {
   };
   const summary =
     kind === "update"
-      ? ":: Synchronizing package databases...\n:: Starting full system upgrade...\nlinux " +
-        localVersion(s, "linux") +
-        " → " +
-        catalog.linux[1]
+      ? ":: Synchronizing package databases...\n:: Starting full system upgrade..." +
+        (s.updated
+          ? ""
+          : "\nlinux " + localVersion(s, "linux") + " → " + catalog.linux[1]) +
+        (k ? "\n" + k + " " + catalog[k][1] : "")
       : (kind === "remove"
           ? "Kaldırılacak"
           : s.packages.includes(k)
@@ -624,7 +625,7 @@ function confirmPackage(s, answer) {
     typeof s.pending === "string"
       ? {
           kind: s.pending,
-          name: "tree",
+          name: s.pending === "update" ? undefined : "tree",
           reviewed: s.review,
           searched: s.searched,
         }
@@ -633,15 +634,21 @@ function confirmPackage(s, answer) {
   if (/^n/i.test(answer)) return "İptal edildi.";
   if (kind !== "remove" && !s.online)
     return "Bağlantı kesildi. İşlem tamamlanmadı. Ağ menüsünden yeniden bağlan.";
+  let update = "";
   if (kind === "update") {
+    if (!s.updated) {
+      update =
+        (name
+          ? "(1/2) upgrading linux\n(2/2) installing " + name
+          : "(1/1) upgrading linux") +
+        "\n:: Running post-transaction hooks...\nYeni çekirdek kuruldu. Çalışan çekirdeğin değişmesi için bilgisayarı yeniden başlat." +
+        (!reviewed
+          ? "\nBakım adımı eksik kaldı. Derste kontrolünü yapıp güncelleme komutunu yeniden çalıştır."
+          : "");
+    }
     s.updated = true;
-    s.reviewedUpdate = Boolean(reviewed);
-    return (
-      "(1/1) upgrading linux\n:: Running post-transaction hooks...\nYeni çekirdek kuruldu. Çalışan çekirdeğin değişmesi için bilgisayarı yeniden başlat." +
-      (!reviewed
-        ? "\nBakım adımı eksik kaldı. Derste kontrolünü yapıp güncelleme komutunu yeniden çalıştır."
-        : "")
-    );
+    s.reviewedUpdate = Boolean(reviewed || s.reviewedUpdate);
+    if (!name || typeof name !== "string") return update;
   }
   if (!editablePackages.includes(name)) return trainingOnly;
   if (name === "tree") {
@@ -653,7 +660,11 @@ function confirmPackage(s, answer) {
     return "(1/1) removing " + name;
   }
   if (!s.packages.includes(name)) s.packages.push(name);
-  return "(1/1) installing " + name + "\nKurulumu doğrula · pacman -Q " + name;
+  return (
+    (update || "(1/1) installing " + name) +
+    "\nKurulumu doğrula · pacman -Q " +
+    name
+  );
 }
 function lsblk(s, args) {
   const rows = [["sda", "512G", "ARSIV", "disk", "", ""]];
@@ -864,6 +875,7 @@ function diagnostics(s, cmd, args) {
       (cpu === "amd" ? "AuthenticAMD" : "GenuineIntel")
     );
   }
+  if (line === "findmnt -no SOURCE /") return "/dev/nvme0n1p2";
   if (line === "findmnt /" || line === "findmnt /boot")
     return (
       "TARGET  SOURCE           FSTYPE\n" +

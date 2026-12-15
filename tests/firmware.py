@@ -1,7 +1,7 @@
 """Enter firmware via the normal guided course, return and verify the map."""
 from playwright.sync_api import sync_playwright
 import sys,shutil
-base=sys.argv[1] if len(sys.argv)>1 else "http://localhost:3187/"
+base=sys.argv[1] if len(sys.argv)>1 else "http://localhost:3090/"
 with sync_playwright() as pl:
  b=pl.chromium.launch(executable_path=shutil.which("chromium"),args=["--no-sandbox"])
  for width,height in [(1440,900),(320,568)]:

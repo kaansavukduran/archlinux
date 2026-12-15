@@ -213,3 +213,15 @@ test("serbest provada AMD işlemci NVIDIA seçimini engellemez", () => {
   visit(s, "Nvidia (open-source nouveau driver)");
   assert.match(s.config.driver, /nouveau/);
 });
+
+test("Sınavda Türkçe etiketleri açmak yardım almaya sayılmaz", () => {
+  const s = start();
+  s.hints = false;
+  visit(s, "language", "Türkçe");
+  assert.equal(s.hints, false);
+  assert.equal(view(s).rows.find((row) => row[0] === "language")[3], "Türkçe");
+  act(s, "hints");
+  assert.equal(s.hints, true);
+  visit(s, "language", "English");
+  assert.equal(s.hints, true);
+});

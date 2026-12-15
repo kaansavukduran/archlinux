@@ -5,6 +5,7 @@ import { mountDual } from "./dual.mjs";
 import { mountSessions } from "./sessions.mjs";
 import { mountDevices } from "./devices.mjs";
 import { mountRecovery } from "./recovery.mjs";
+import { mountCapstone } from "./capstone.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -70,6 +71,18 @@ export const practices = {
     shortcut: "Güncellemeden sonra sistem açılmazsa ne yaparım?",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 3 arıza",
+  },
+  capstone: {
+    mount: mountCapstone,
+    title: "Bağımsız kurulum sınavı",
+    summary:
+      "İki bilgisayarda canlı ortamdan başlayıp Archinstall menülerini kendin yönet. Yeni sistemde oturum aç ve kurulumun çalıştığını göster.",
+    hash: "final",
+    steps: [],
+    shortcut: "",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length +
+      " / 2 bilgisayar",
   },
 };
 export function practiceLinks(step, done) {

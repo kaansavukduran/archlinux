@@ -1,5 +1,11 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.0 · Bağımsız kurulum sınavı
+
+İki bilgisayarda canlı ortamdan başlayıp Archinstall menülerini kendin yönet. Yeni sistemde oturum aç ve kurulumun çalıştığını göster. Sınav prova ortamının desteklediği komutlar ve seçimlerle sınırlı. Yardım alırsan o deneme alıştırmaya dönüşür. İki profili de yardımsız tamamlayarak bölümü bitirirsin.
+
+Archinstall’da dil seçimi ve F1 yardımı ayrı çalışır. Terminalde `findmnt -no SOURCE /` ile kök bölümün aygıtını okuyabilir, `sudo pacman -Syu tree` ile tam güncelleme ve paket kurulumunu tek işlemde deneyebilirsin.
+
 ## 2.6 · Güncelleme ve sistem onarımı
 
 İndirme hatasını düzelt, sorunlu paketin önceki sürümünü dene ve açılmayan sistemi USB’den onar. Sonra çalıştığını doğrula. Üç örnek arıza ve kısaltılmış çıktılar kullanılır. Bir paketi geri almanın diğer paketlere etkisi gerçek sistemde ayrıca araştırılmalıdır.
