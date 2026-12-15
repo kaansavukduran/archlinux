@@ -2,7 +2,7 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**2.4** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**2.5** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -35,6 +35,7 @@ Her bağlantı ayrı bir alıştırma açar. Ana kurulumdaki seçimin korunur.
 - [NVIDIA ve siyah ekran](https://kaansavukduran.github.io/archlinux/#nvidia) · RTX 4060, GTX 1060 ve çift kartlı bir dizüstünde etkin sürücüyü bul, siyah ekranı incele ve sonucu doğrula.
 - [Windows’u koruyarak Arch kur](https://kaansavukduran.github.io/archlinux/#cift-acilis) · Disk Yönetimi’nde Windows’a ayrılan alanı küçült. Boş alana Arch kur, iki sistemi de başlat ve Windows dosyanı kontrol et.
 - [Dört masaüstünü dene](https://kaansavukduran.github.io/archlinux/#oturumlar) · KDE Plasma, GNOME, Xfce ve Hyprland oturumlarında uygulamaları aç, pencereleri yerleştir ve çalışma alanlarını değiştir.
+- [Oyun, kayıt ve aygıtlar](https://kaansavukduran.github.io/archlinux/#aygitlar) · Steam’de ekran kartına uygun paketi seç ve Proton’u ayarla, OBS ile pencere kaydet, Bluetooth eşleşmesini kontrol et ve yazıcıdan deneme sayfası al.
 
 ## Kurulumdan sonra
 

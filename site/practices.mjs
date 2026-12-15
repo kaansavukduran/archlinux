@@ -3,6 +3,7 @@ import { mountFirmware } from "./firmware.mjs";
 import { mountGpulab } from "./gpulab.mjs";
 import { mountDual } from "./dual.mjs";
 import { mountSessions } from "./sessions.mjs";
+import { mountDevices } from "./devices.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -46,6 +47,17 @@ export const practices = {
     shortcut: "Seçmeden önce masaüstlerini dene",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 4 oturum",
+  },
+  devices: {
+    mount: mountDevices,
+    title: "Oyun, kayıt ve aygıtlar",
+    summary:
+      "Steam’de Proton’u ayarla, OBS ile pencere kaydet, Bluetooth eşleşmesini kontrol et ve yazıcıdan deneme sayfası al.",
+    hash: "aygitlar",
+    steps: ["audio"],
+    shortcut: "Oyun, ekran kaydı ve aygıtları dene",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 4 görev",
   },
 };
 export function practiceLinks(step, done) {

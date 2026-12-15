@@ -166,6 +166,7 @@ function guide() {
 function lessonList() {
   return (
     btn("Ders haritası ve alıştırmalar", "lab:map") +
+    btn("Oyun, kayıt ve aygıtlar", "lab:devices") +
     "<h1>Masaüstü dersleri</h1><p>" +
     done() +
     " / " +

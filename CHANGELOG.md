@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.5 · Oyun, kayıt ve aygıtlar
+
+Steam’de ekran kartına uygun paketi seç ve Proton’u ayarla, OBS ile pencere kaydet, Bluetooth eşleşmesini kontrol et ve yazıcıdan deneme sayfası al. Örnek oyun ve cihazlar kullanılır. Gerçek hesap açılmaz, ekran veya ses kaydı alınmaz, bilgisayarına cihaz bağlanmaz.
+
 ## 2.4 · Dört masaüstünü dene
 
 KDE Plasma, GNOME, Xfce ve Hyprland oturumlarında uygulamaları aç, pencereleri yerleştir ve çalışma alanlarını değiştir. Her uygulama tek pencere açar. Hyprland kısayollarında sanal Super tuşu kullanılır. Ana kurulum için Plasma, GNOME ve Xfce seçenekleri korunur.
