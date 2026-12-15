@@ -10,6 +10,7 @@ import { mountBasics } from "./basics.mjs";
 import { mountMachine } from "./machine.mjs";
 import { mountBios } from "./bios.mjs";
 import { mountLayout } from "./layout.mjs";
+import { mountExplorer } from "./explorer.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -130,6 +131,17 @@ export const practices = {
     shortcut: "Disklerimi şemada düzenle",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 2 düzen",
+  },
+  explorer: {
+    mount: mountExplorer,
+    title: "Linux klasörlerini keşfet",
+    summary:
+      "Dosya yöneticisini ve terminali birlikte kullan. Bir klasöre tıkla, yolunu oku, notunu terminalden düzenle ve dosyadaki değişikliği gör.",
+    hash: "klasorler",
+    steps: [],
+    shortcut: "",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 8 keşif",
   },
 };
 export function practiceLinks(step, done) {

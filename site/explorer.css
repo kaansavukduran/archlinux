@@ -1,0 +1,305 @@
+.expLab {
+  max-width: 1180px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border-radius: 16px;
+  background: #f7faff;
+  box-shadow: var(--shadow);
+}
+.expLab button {
+  font-size: 14px;
+  padding: 8px 12px;
+  min-height: 42px;
+  max-width: 100%;
+  min-width: 0;
+}
+.expTop,
+.expBar,
+.expTools,
+.expCrumbs,
+.expInput div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.expTop {
+  background: #112642;
+  color: white;
+  padding: 12px 20px;
+  gap: 16px;
+}
+.expTop button,
+.expTerm button {
+  background: #2a476b;
+  color: white;
+}
+.expTop button:hover,
+.expTerm button:hover {
+  background: #42658b;
+}
+.expTop span {
+  margin-left: auto;
+  color: #a4f0db;
+  font-size: 14px;
+}
+.expIntro {
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, 30%);
+  gap: 24px;
+  align-items: center;
+}
+.expIntro h1 {
+  font-size: 23px;
+  margin: 0 0 3px;
+  outline: none;
+}
+.expIntro p {
+  margin: 0;
+  color: #405676;
+  font-size: 16px;
+}
+.expIntro button {
+  display: block;
+  border: 1px solid #aec6e4;
+  color: #144d91;
+  text-align: left;
+}
+.expIntro code {
+  display: block;
+  font-size: 14px;
+  margin-top: 3px;
+}
+.expSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 24px;
+}
+.expFiles,
+.expTerm {
+  border: 1px solid #c7d6e7;
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+}
+.expBar {
+  background: #e4eefb;
+  color: #132e54;
+  padding: 7px 14px;
+  font-weight: 650;
+}
+.expBar button:first-of-type {
+  margin-left: auto;
+}
+.expFiles .expBar button,
+.expTools button {
+  color: #104e9c;
+  background: #f6faff;
+  border: 1px solid #bfd2ed;
+}
+.expFiles button:hover {
+  background: #d5eaff;
+}
+.expCrumbs {
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  gap: 2px;
+}
+.expCrumbs button {
+  padding: 4px 10px;
+  min-height: 38px;
+  color: #174f95;
+}
+.expGuide {
+  padding: 10px 16px;
+  font-size: 15px;
+  color: #375170;
+  background: #f7fbff;
+}
+.expTools:not(:empty) {
+  padding: 6px 14px;
+}
+.expGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: 3px;
+  padding: 10px;
+  max-height: 310px;
+  overflow: auto;
+}
+.expGrid button {
+  flex-direction: column;
+  padding: 6px 1px;
+  align-self: start;
+  gap: 2px;
+  font-weight: 500;
+  line-height: 1.32;
+  word-break: break-word;
+}
+.expGrid svg {
+  width: 40px;
+  height: 40px;
+}
+.expGrid p {
+  grid-column: 1/-1;
+}
+.expTerm {
+  display: flex;
+  flex-direction: column;
+  background: #101c2c;
+  color: #e6f1fc;
+  border-color: #263d59;
+}
+.expTerm .expBar {
+  background: #1e334d;
+  color: #98deff;
+}
+.expTerm .expBar button {
+  font-family: monospace;
+}
+.expLog {
+  height: 285px;
+  flex: 1 1 285px;
+  max-height: 360px;
+  overflow: auto;
+  padding: 18px;
+  font: 15px/1.55 monospace;
+  white-space: pre-wrap;
+}
+.expLog div {
+  margin-bottom: 8px;
+}
+.expLog b,
+.expLine label {
+  color: #8ee7c8;
+  font-weight: 400;
+}
+.expLine {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  font: 15px/1.55 monospace;
+}
+.expLine label {
+  flex: 1;
+  min-width: 0;
+}
+.expLine input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #748aa8;
+  color: white;
+  background: #081320;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.expLine button {
+  min-height: 44px;
+}
+.expInput {
+  padding: 12px 16px;
+  background: #f2f6fd;
+  display: grid;
+  gap: 8px;
+}
+.expInput input,
+.expInput textarea {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #879db6;
+  border-radius: 6px;
+}
+.expInput button[type="submit"] {
+  background: #155fc0;
+  color: white;
+}
+.expError:not(:empty) {
+  padding: 10px 16px;
+  background: #fff2d2;
+  color: #753400;
+}
+.expFoot {
+  padding: 15px 24px;
+  margin: 0;
+  font-size: 14px;
+  color: #42587b;
+}
+.expFoot a {
+  color: #15579c;
+}
+@media (max-width: 850px) {
+  .expSplit {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 12px;
+    gap: 12px;
+  }
+  .expLog {
+    height: 180px;
+    flex: 0 1 auto;
+  }
+  .expIntro {
+    padding: 16px;
+  }
+  .expGrid {
+    max-height: 255px;
+  }
+  .expTop {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .expFoot {
+    padding: 14px;
+  }
+}
+@media (max-width: 610px) {
+  .expIntro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .expIntro h1 {
+    font-size: 20px;
+  }
+  .expIntro p {
+    font-size: 15px;
+  }
+  .expBar {
+    padding: 7px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .expBar button {
+    padding: 7px;
+  }
+  .expBar svg {
+    width: 22px;
+  }
+  .expLine {
+    padding: 10px;
+  }
+  .expGrid {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  }
+  .expTop span {
+    margin-left: 0;
+  }
+  .expTop strong {
+    font-size: 15px;
+  }
+  .expLog {
+    padding: 12px;
+    font-size: 14px;
+  }
+}
+
+.expLine label,
+.expInput label {
+  display: block;
+  margin: 0;
+}

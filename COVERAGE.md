@@ -55,3 +55,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 - **Kendi bilgisayarını oluştur** · Örnek modeller kullanılır. Profil bir uyumluluk garantisi vermez. Rehberli kurulum ayrı bir 128 GiB deneme diskinde yapılır.
 - **Anakart menüleri ve açılış sorunları** · Menüler örnek modellerden uyarlanmıştır. Kendi cihazında tuşu ve yolu modelin belgesinden doğrula.
 - **Diski böl ve dosyaları yerleştir** · Boyutlar GiB olarak yuvarlanır. Diskin doluysa boş bir deneme diski ekleyebilirsin. Şifreleme örnek bir anahtar kullanır.
+- **Linux klasörlerini keşfet** · İki pencere aynı örnek klasöre bakar. Sistem dosyaları örnektir. Yazma ev dizini ve belirli geçici dosyalarla sınırlıdır.

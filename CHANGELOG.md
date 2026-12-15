@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.5 · Linux klasörlerini keşfet
+
+Dosya yöneticisini ve terminali birlikte kullan. Bir klasöre tıkla, yolunu oku, notunu terminalden düzenle ve dosyadaki değişikliği gör. İki pencere aynı örnek klasöre bakar. Sistem dosyaları örnektir. Yazma ev dizini ve belirli geçici dosyalarla sınırlıdır.
+
 ## 3.4 · Diski böl ve dosyaları yerleştir
 
 Bir diskte kök ve ev alanını ayır, sonra ev klasörünü ikinci diske taşı. Açılışta hangi dosyanın nereden okunduğunu kontrol et. Boyutlar GiB olarak yuvarlanır. Diskin doluysa boş bir deneme diski ekleyebilirsin. Şifreleme örnek bir anahtar kullanır.

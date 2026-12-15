@@ -174,9 +174,17 @@ export function showAcademy(s, save, render, desktop) {
     desk.replaceChildren(container);
     if (name === "transfer")
       mountTransfer(container, { s, save, exit, lessons });
-    else tracks[name][0](container, {
-      state, save, exit, complete, answers, machine: s.machine, applyMachine
-    });
+    else
+      tracks[name][0](container, {
+        state,
+        save,
+        exit,
+        complete,
+        answers,
+        machine: s.machine,
+        applyMachine,
+        workspace: (s.sandbox ??= {}),
+      });
     save();
     return;
   }
@@ -223,6 +231,7 @@ export function showAcademy(s, save, render, desktop) {
  ${ready ? '<p class="labResult">Son serbest prova · ' + (["Plasma", "Xfce", "GNOME"].includes(ready.desktop) ? ready.desktop : "Metin ekranı") + " · " + (ready.fs === "btrfs" ? "Btrfs" : "ext4") + ". Bu prova ana kurulumunu değiştirmez.</p>" : ""}
  <h2 tabindex="-1" id="group-desktop">İlk oturumdan sonra</h2>
  ${current ? line(++number, "Masaüstü derslerine hazırlan", "Önce rehberli kurulumu bitir. Ardından 9 derste notunu kaydet, terminalden bul ve sistemi güncelle.", "return", "Kuruluma dön →") : line(++number, "Masaüstü dersleri", nextLesson >= 0 ? "Sırada · " + lessons[nextLesson].name : "Ağ, dosyalar, sistemin iç yapısı, terminal ve paket yönetimi.", "list", desktopDone + " / 9 ders")}
+ ${lesson("explorer")}
  ${lesson("daily")}
  ${lesson("sessions")}
  ${lesson("devices")}

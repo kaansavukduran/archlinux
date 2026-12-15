@@ -6,6 +6,11 @@ from playwright.sync_api import expect, sync_playwright
 
 base = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3090/").rstrip("/") + "/"
 links = {
+    "temeller": "basics",
+    "bilgisayar": "machine",
+    "bios": "bios",
+    "diskler": "layout",
+    "klasorler": "explorer",
     "uefi": "firmware",
     "nvidia": "gpulab",
     "cift-acilis": "dual",
@@ -57,6 +62,6 @@ with sync_playwright() as p:
             page.locator(".resumeCourse").click()
             assert state()["setup"] == before
             assert not errors, errors
-        print(width, "7 bağlantı, ana kuruluma dönüş ve NVIDIA profili ✓", flush=True)
+        print(width, len(links), "bağlantı, ana kuruluma dönüş ve NVIDIA profili ✓", flush=True)
         page.close()
     browser.close()

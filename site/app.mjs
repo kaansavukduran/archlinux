@@ -245,7 +245,8 @@ function files() {
       .join("") +
     "</div>" +
     (items.length ? "" : "<p>Bu klasör boş.</p>") +
-    btn("Not Defteri’ni aç", "open:note")
+    btn("Not Defteri’ni aç", "open:note") +
+    btn("Linux klasörlerini keşfet", "lab:explorer")
   );
 }
 function layers() {
