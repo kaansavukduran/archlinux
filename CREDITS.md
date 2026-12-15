@@ -36,3 +36,4 @@
 ## Uygulamalı provalar
 
 - **UEFI ve Secure Boot** · [ArchWiki açılış yönergeleri](https://wiki.archlinux.org/title/Installation_guide#Boot_the_live_environment) ve [Microsoft BitLocker kurtarma](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview).
+- **NVIDIA ve siyah ekran** · [NVIDIA](https://wiki.archlinux.org/title/NVIDIA), [Nouveau](https://wiki.archlinux.org/title/Nouveau), [PRIME](https://wiki.archlinux.org/title/PRIME) ve [çekirdek parametreleri](https://wiki.archlinux.org/title/Kernel_parameters).

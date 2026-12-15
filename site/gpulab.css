@@ -1,0 +1,341 @@
+.gpulab {
+  width: min(100%, 1080px);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: #fcfdff;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.gpulab * {
+  min-width: 0;
+}
+.gpulab button {
+  min-height: 44px;
+  padding: 9px 14px;
+  font: 600 15px/1.4 var(--font);
+  text-align: left;
+  color: #154d85;
+  background: white;
+  border: 1px solid #b4cbe4;
+}
+.gpulab button:hover {
+  background: #e2f1ff;
+}
+.gpulab .gp-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #122844;
+  color: white;
+  padding: 12px 24px;
+}
+.gpulab .gp-head button {
+  background: #29486d;
+  color: white;
+  border: 0;
+}
+.gpulab .gp-head button:hover {
+  background: #3c628f;
+}
+.gpulab .gp-head span {
+  margin-left: auto;
+  color: #d2e6ff;
+  font-size: 14px;
+}
+.gpulab nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #eff5fd;
+}
+.gpulab nav button {
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  background: transparent;
+  padding: 12px 6px;
+  border: 0;
+  border-bottom: 3px solid #dce7f5;
+  border-radius: 0;
+}
+.gpulab nav button:focus-visible {
+  outline-offset: -4px;
+}
+.gpulab nav button[aria-current] {
+  background: white;
+  border-bottom-color: #1262b6;
+  color: #104e97;
+}
+.gpulab nav button small {
+  font-size: 13px;
+  font-weight: 500;
+}
+.gpulab .gp-content {
+  display: grid;
+  grid-template-columns: minmax(0, 0.81fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 30px;
+  padding: clamp(20px, 3vw, 36px);
+}
+.gpulab .gp-guide small {
+  color: #38638e;
+  font-size: 14px;
+  font-weight: 600;
+}
+.gpulab h1 {
+  margin: 12px 0;
+  color: #112c4d;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.24;
+  outline: none;
+}
+.gpulab p {
+  color: #375270;
+  line-height: 1.55;
+  margin: 8px 0 16px;
+}
+.gpulab a {
+  color: #165a9a;
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
+.gpulab .gp-monitor {
+  border: 5px solid #243957;
+  border-radius: 11px;
+  background: #080d19;
+  overflow: hidden;
+}
+.gpulab .gp-bar,
+.gpulab .gp-panel {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  background: #243957;
+  padding: 8px 12px;
+  color: #e3eeff;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.gpulab .gp-bar span:last-child {
+  color: #a0e1f2;
+  text-align: right;
+}
+.gpulab .gp-viewport {
+  min-height: 210px;
+  color: #eff5fc;
+}
+.gpulab .gp-boot,
+.gpulab .gp-black {
+  background: #050507;
+}
+.gpulab .gp-screen {
+  padding: 16px;
+}
+.gpulab pre,
+.gpulab input,
+.gpulab code,
+.gpulab label {
+  font:
+    15px/1.5 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.gpulab form {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.gpulab label {
+  color: #95eed1;
+  flex-basis: 100%;
+}
+.gpulab input {
+  background: #060e19;
+  color: white;
+  border: 1px solid #6b83a1;
+  border-radius: 5px;
+  min-height: 44px;
+  padding: 7px;
+  font-size: 16px;
+  flex: 1 1 190px;
+  max-width: 100%;
+}
+.gpulab form button {
+  background: #2769ac;
+  border: 1px solid #77afe3;
+  color: white;
+}
+.gpulab form button:hover {
+  background: #10538c;
+}
+.gpulab .gp-copy {
+  padding: 8px;
+  background: #192d46;
+}
+.gpulab .gp-copy button {
+  width: 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: #1d3655;
+  border-color: #6f809a;
+  color: #acdfff;
+}
+.gpulab .gp-copy button:hover {
+  background: #2a466a;
+}
+.gpulab code {
+  background: #0a182d;
+  color: white;
+}
+.gpulab .gp-choices,
+.gpulab .gp-end {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.gpulab .gp-choices button {
+  justify-content: space-between;
+}
+.gpulab .gp-choices button::after {
+  content: "›";
+  font-size: 18px;
+}
+.gpulab .gp-end {
+  padding: 20px;
+  border-radius: 10px;
+  background: #e3f4ed;
+  color: #126047;
+}
+.gpulab .gp-end p {
+  margin: 0 0 8px;
+}
+.gpulab .gp-desktop,
+.gpulab .gp-login {
+  background: linear-gradient(
+    137deg,
+    #114e87 20%,
+    #21899e 20%,
+    #217d9a 40%,
+    #185389 40%,
+    #15335b 79%,
+    #174675 79%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.gpulab .gp-login-user {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.gpulab .gp-login-user span {
+  display: grid;
+  place-items: center;
+  color: #164977;
+  font-size: 22px;
+  font-weight: 600;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  background: #b1e2ff;
+}
+.gpulab .gp-login-user strong {
+  font-size: 19px;
+}
+.gpulab .gp-desktop .gp-window {
+  box-shadow: 0 4px 14px #0004;
+  background: #101d31;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 18px;
+}
+.gpulab .gp-desktop .gp-caption,
+.gpulab .gp-panel {
+  background: #263951;
+  padding: 7px 10px;
+  font-size: 13px;
+  text-align: center;
+}
+.gpulab .gp-panel {
+  margin-top: auto;
+}
+.gpulab .gp-panel span:nth-child(2) {
+  margin-right: auto;
+  border-bottom: 2px solid #98d4ff;
+}
+.gpulab [role="alert"]:not(:empty) {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #fff1c9;
+  color: #704200;
+  border-left: 4px solid #b77013;
+}
+.gpulab .gp-note {
+  padding: 13px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: #405e7c;
+}
+@media (max-width: 840px) {
+  .gpulab .gp-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .gpulab h1 {
+    margin: 6px 0;
+  }
+  .gpulab p {
+    margin: 6px 0;
+  }
+  .gpulab .gp-viewport {
+    min-height: 150px;
+  }
+}
+@media (max-width: 540px) {
+  .gpulab .gp-content,
+  .gpulab .gp-screen {
+    padding: 14px;
+  }
+  .gpulab .gp-head {
+    padding: 8px 10px;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .gpulab .gp-head b {
+    display: none;
+  }
+  .gpulab nav button {
+    font-size: 14px;
+    padding: 10px 4px;
+  }
+  .gpulab nav button small {
+    display: none;
+  }
+  .gpulab .gp-desktop .gp-window {
+    margin: 9px;
+  }
+  .gpulab .gp-monitor {
+    border-width: 3px;
+  }
+  .gpulab .gp-bar {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .gpulab pre,
+  .gpulab code {
+    font-size: 14px;
+  }
+  .gpulab .gp-note {
+    padding: 12px 14px;
+  }
+  .gpulab .gp-copy button {
+    padding: 9px;
+  }
+  .gpulab form button {
+    width: 100%;
+  }
+}

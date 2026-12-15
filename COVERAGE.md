@@ -44,3 +44,4 @@ Gerçek kurulumu düşünüyorsan [resmî indirmeyi](https://archlinux.org/downl
 ## Uygulamalı provaların sınırları
 
 - **UEFI ve Secure Boot** · İki örnek bilgisayar kullanılır. Açılış tuşları ve menü adları üreticiye göre değişir. BitLocker kurtarma anahtarı bulunamıyorsa alıştırmada ayar değiştirmeden çıkarsın.
+- **NVIDIA ve siyah ekran** · Örnek kart ve çekirdek sürümleriyle çalışırsın. Kendi kartında sürücü ve paket desteği ayrıca kontrol edilir.

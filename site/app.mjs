@@ -298,7 +298,8 @@ function pc() {
       s.ram,
     ) +
     prime("Profili uygula", "profile") +
-    (s.profile ? notice(profileInfo()) : "")
+    (s.profile ? notice(profileInfo()) : "") +
+    btn("NVIDIA sürücüsünü dene", "lab:gpulab")
   );
 }
 function profileInfo() {
@@ -341,6 +342,7 @@ function installer() {
       ),
     ) +
     "<p>Kurulan kartı kontrol etmek için Terminal’i aç. Komutları keşfet altında <code>lspci -k -d ::03xx</code> seç ve çalıştır. “Kernel driver in use” satırı etkin sürücüyü gösterir.</p>" +
+    btn("NVIDIA ile siyah ekranı çöz", "lab:gpulab") +
     "<p>Kurulum provası USB hazırlığından başlar. Bu alıştırma notlarını ve önceki başarılarının listesini korur. Yeni kurulumun paketleri ve masaüstü görevleri sıfırdan başlar. Gerçek kurulumda diski silersen içindeki notlar da gider.</p>" +
     prime("Kurulumu baştan başlat", "replay") +
     btn("Vazgeç", "open:guide")

@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.2 · NVIDIA ve siyah ekran
+
+RTX 4060, GTX 1060 ve çift kartlı bir dizüstünde etkin sürücüyü bul, siyah ekranı incele ve sonucu doğrula. Örnek kart ve çekirdek sürümleriyle çalışırsın. Kendi kartında sürücü ve paket desteği ayrıca kontrol edilir.
+
 ## 2.1 · UEFI ve Secure Boot
 
 Açılış menüsünü bul, imza hatasını incele, ayarları kaydetmeyi veya geri almayı dene. İki örnek bilgisayar kullanılır. Açılış tuşları ve menü adları üreticiye göre değişir. BitLocker kurtarma anahtarı bulunamıyorsa alıştırmada ayar değiştirmeden çıkarsın.

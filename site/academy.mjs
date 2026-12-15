@@ -211,6 +211,7 @@ export function showAcademy(s, save, render, desktop) {
  ${current ? line(++number, "Masaüstü derslerine hazırlan", "Önce rehberli kurulumu bitir. Ardından 9 derste notunu kaydet, terminalden bul ve sistemi güncelle.", "return", "Kuruluma dön →") : line(++number, "Masaüstü dersleri", nextLesson >= 0 ? "Sırada · " + lessons[nextLesson].name : "Ağ, dosyalar, sistemin iç yapısı, terminal ve paket yönetimi.", "list", desktopDone + " / 9 ders")}
  ${lesson("daily")}
  ${lesson("clinic")}
+ ${lesson("gpulab")}
  <h2 tabindex="-1" id="group-advanced">İleri alıştırmalar</h2>
  ${lesson("manual")}
  ${lesson("tune")}
