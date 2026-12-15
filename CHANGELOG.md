@@ -1,5 +1,9 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 3.9 · Arızanın nedenini bul
+
+Belirtileri incele, günlüklerden kanıt topla. Nedeni belirle, güvenli onarımı seç ve sonucu doğrula. On farklı arıza karışık sırayla gelir. Komutlar seçilebilir, çıktılar kısaltılmış örneklerdir.
+
 ## 3.8 · Masaüstünü kişiselleştir
 
 KDE, GNOME ve Hyprland’ı özelleştir. Wayland, X11, terminal, kısayollar, başlangıç uygulamaları, LTS çekirdeği ve bellek kullanımını dene. Ayarlar yalnızca örnek masaüstünde uygulanır. Bellek değerleri simülasyondur. Hyprland kısayolları ayar dosyasına bağlıdır.

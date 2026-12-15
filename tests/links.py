@@ -14,6 +14,7 @@ links = {
     "terminal": "consolelab",
     "gunluk-isler": "apps",
     "kisisellestir": "custom",
+    "ariza": "diagnose",
     "uefi": "firmware",
     "nvidia": "gpulab",
     "cift-acilis": "dual",

@@ -14,6 +14,7 @@ import { mountExplorer } from "./explorer.mjs";
 import { mountConsolelab } from "./consolelab.mjs";
 import { mountApps } from "./apps.mjs";
 import { mountCustom } from "./custom.mjs";
+import { mountDiagnose } from "./diagnose.mjs";
 export const practices = {
   firmware: {
     mount: mountFirmware,
@@ -179,6 +180,17 @@ export const practices = {
     shortcut: "",
     progress: (state) =>
       Object.values(state?.passed || {}).filter(Boolean).length + " / 8 deney",
+  },
+  diagnose: {
+    mount: mountDiagnose,
+    title: "Arızanın nedenini bul",
+    summary:
+      "Belirtileri incele, günlüklerden kanıt topla. Nedeni belirle, güvenli onarımı seç ve sonucu doğrula.",
+    hash: "ariza",
+    steps: [],
+    shortcut: "",
+    progress: (state) =>
+      Object.values(state?.passed || {}).filter(Boolean).length + " / 10 arıza",
   },
 };
 export function practiceLinks(step, done) {
