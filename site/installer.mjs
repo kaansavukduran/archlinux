@@ -1,3 +1,12 @@
+import {
+  cpus,
+  cardName,
+  cardError,
+  drivers,
+  driverError,
+  driverHelp,
+  hasNvidia,
+} from "./graphics.mjs";
 // Interactive rehearsal for the Arch 2026.12.01 ISO (archinstall 4.5-1).
 // All effects are transitions in a local model. No shell, password or disk access.
 const target = "/dev/nvme0n1";
@@ -145,7 +154,8 @@ export function initInstaller(s, answers = {}) {
       config: initial(),
       page: "check",
       hints: true,
-      hardware: answers.hardware === "amd" ? "AMD" : "Intel",
+      hardware: "Intel",
+      graphics: "intel",
       wifi: answers.network === "wifi",
       history: {},
       cursor: 0,
@@ -153,6 +163,23 @@ export function initInstaller(s, answers = {}) {
       marked: [],
       message: "",
     });
+  }
+  // A lab may have been opened before the learner chose a target PC.
+  // A newer choice only invalidates incompatible driver settings.
+  if (Object.hasOwn(cpus, answers.hardware) && !cardError(answers)) {
+    s.hardware = answers.hardware === "amd" ? "AMD" : "Intel";
+    s.graphics = answers.graphics;
+    s.family = answers.family;
+  }
+  if (!s.graphics) s.graphics = s.hardware === "AMD" ? "amd" : "intel";
+  for (const config of [s.config, s.copy]) {
+    if (!config?.desktop) continue;
+    const key = Object.keys(drivers).find((k) => drivers[k] === config.driver);
+    if (driverError(s, key, false)) {
+      config.driver = drivers.open;
+      s.message =
+        "Ekran kartı değişti. Profile → Graphics driver altında sürücüyü yeniden kontrol et.";
+    }
   }
   // Never resume an irreversible action when reopened.
   if (s.page === "countdown")
@@ -829,25 +856,16 @@ export function installerView(s) {
       return page(
         "Graphics driver",
         "profile",
-        "Örnek ekran kartın " +
-          s.hardware +
-          ". Sürücü, Linux ile görüntü donanımı arasında iletişim kurar. All open-source hazır seçimdir.",
-        [
-          "All open-source",
-          "AMD / ATI (open-source)",
-          "Intel (open-source)",
-          "Nvidia (open kernel module for newer GPUs, Turing+)",
-          "Nvidia (open-source nouveau driver)",
-          "VirtualBox (open-source)",
-        ],
-        (v) =>
-          v.startsWith("All") || v.startsWith(s.hardware)
-            ? set("driver", v, "profile")
-            : info(
-                "Bu sürücü örnek " +
-                  s.hardware +
-                  " grafik kartıyla eşleşmiyor. Modeline uygun seçeneği ara.",
-              ),
+        driverHelp(s) +
+          (hasNvidia(s) ? " All open-source seçersen Nouveau gelir." : ""),
+        Object.values(drivers),
+        (v) => {
+          const key = Object.keys(drivers).find((k) => drivers[k] === v);
+          const error = driverError(s, key, false);
+          if (error) return info(error);
+          set("driver", v, "profile");
+        },
+        { preset: c.driver },
       );
     case "greeter":
       return pick(
@@ -1142,10 +1160,12 @@ export function installerView(s) {
         ],
         (v) => {
           if (v === "no") return open(s.mode ? "done" : "main");
-          const { hardware, wifi } = s;
+          const { hardware, wifi, graphics, family } = s;
           Object.keys(s).forEach((key) => delete s[key]);
           initInstaller(s, {
             hardware: hardware.toLowerCase(),
+            graphics,
+            family,
             network: wifi ? "wifi" : "wired",
           });
         },
@@ -1173,10 +1193,14 @@ function finishProfile(s, desktop, flavor = "") {
   Object.assign(s.config, {
     desktop,
     flavor,
-    driver: "All open-source",
+    driver: s.config.driver || drivers.open,
     greeter: greeters[desktop],
   });
-  go(s, "profile", "Profil seçildi. Uyumlu sürücü ve giriş ekranı hazır.");
+  go(
+    s,
+    "profile",
+    "Profil seçildi. Graphics driver satırında ekran kartına uygun sürücüyü kontrol et.",
+  );
 }
 function finish(s, mode) {
   s.mode = mode;
@@ -1334,7 +1358,7 @@ function markup(s, v, rows) {
     keyBtn("hints", s.hints ? "F1 · Yardımı gizle" : "F1 · Yardım") +
     "</div>" +
     '<div class="aistatus"><b>Sanal bilgisayar</b> · ' +
-    esc(s.hardware) +
+    esc(s.hardware + " · " + cardName(s)) +
     " · UEFI · 8 GiB RAM <span>Gerçek diske yazılmaz. Kendi parolanı kullanma.</span></div>" +
     (main && s.hints
       ? '<div class="aihint"><strong>' +

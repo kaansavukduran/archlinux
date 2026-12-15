@@ -1,3 +1,4 @@
+import { cpus, cards, families, hasNvidia, cardError } from "./graphics.mjs";
 import { version } from "./version.mjs";
 import { safeguard } from "./safety.mjs";
 import { lessonNotes, readings } from "./teaching.mjs";
@@ -138,7 +139,8 @@ function dictionary(item, answers, source) {
   const notes = lessonNotes(item, answers);
   const heading =
     {
-      hardware: "İşlemci, UEFI ve RAM nedir?",
+      hardware: "İşlemci, ekran kartı ve RAM nedir?",
+      gpu: "Kartımın modelini nereden öğrenirim?",
       verify: "Kontrol kodunu nerede bulurum?",
       power: "UEFI ve Secure Boot nedir?",
       layout: "UEFI, GPT ve CSM nedir?",
@@ -220,11 +222,22 @@ const menuNames = [
 ];
 function visual(item, f) {
   if (f.reading) return "";
+  let keyboard = "";
+  if (item.id === "uefi") {
+    if (f.keymap === "trq" || f.keymap === "trf")
+      keyboard = `<div class="remember" role="status">Türkçe ${f.keymap === "trq" ? "Q" : "F"} bu USB oturumu için seçildi. Şimdi cat komutunu dene.</div>`;
+    else
+      keyboard =
+        '<details class="gloss keyHelp"><summary>Türkçe klavyede / ve _ yazamıyorum</summary><p>USB önce ABD tuş düzeniyle açılır. Türkçe Q için loadkeys trq, Türkçe F için loadkeys trf yazıp Enter’a bas. Bu seçim geçicidir. Tarayıcının klavyesi değişmez.</p><button class="labLink" data-pick="loadkeys trq">Türkçe Q dene · loadkeys trq</button><button class="labLink" data-pick="loadkeys trf">Türkçe F dene · loadkeys trf</button></details>';
+  }
   if (
     ["boot", "power", "layout", "uefi", "loader", "remove"].includes(item.id)
   ) {
     const internal = ["loader", "remove"].includes(item.id);
-    return `<div class="pathway" aria-label="Açılış sırası"><span>${icon("power")}Güç</span><b>→</b><span>${icon("pc")}UEFI</span><b>→</b><span>${icon(internal ? "files" : "install")}${internal ? "İç disk" : "USB"}</span></div>`;
+    return (
+      `<div class="pathway" aria-label="Açılış sırası"><span>${icon("power")}Güç</span><b>→</b><span>${icon("pc")}UEFI</span><b>→</b><span>${icon(internal ? "files" : "install")}${internal ? "İç disk" : "USB"}</span></div>` +
+      keyboard
+    );
   }
   if (item.id === "archinstall" || item.id === "disk")
     return (
@@ -234,8 +247,54 @@ function visual(item, f) {
     );
   return "";
 }
+function hardwareFields(a, initial) {
+  const field = (key, title, list, unknown) =>
+    `<label>${title}<select id="setup-${key}" data-part="${key}">
+    <option value="">${unknown}</option>
+    ${Object.entries(list)
+      .map(
+        ([id, label]) =>
+          `<option value="${id}" ${a[key] === id ? "selected" : ""}>${label}</option>`,
+      )
+      .join("")}
+    </select></label>`;
+  const example = !a.hardware || cardError(a);
+  const hint =
+    !a.hardware && !a.graphics
+      ? "Örnek kullan · AMD + RTX 4060"
+      : !a.hardware
+        ? "Örnek işlemci seç · AMD"
+        : "Örnek RTX 4060 ile dene";
+  return `<div class="targetParts">
+    ${initial ? field("hardware", "İşlemci (CPU)", cpus, "İşlemci seç") : ""}
+    ${field("graphics", "Ekran kartı (GPU)", cards, "Ekran kartı seç")}
+    ${hasNvidia(a) ? field("family", "NVIDIA serisi", families, "Modeli bilmiyorum") : ""}
+    ${initial && hasNvidia(a) && !a.family && a.os === "win" ? "<small>Modeli görmek için Başlat’a sağ tıkla. Aygıt Yöneticisi → Görüntü bağdaştırıcıları bölümünü aç.</small>" : ""}
+    ${a.graphics === "hybrid" ? "<small>Bu örnekte dahili kart ve NVIDIA aynı bilgisayarda.</small>" : ""}
+    ${example ? `<button id="samplePC">${hint}</button>` : ""}
+    ${initial ? '<button id="partsReady">Devam et →</button>' : ""}
+  </div>`;
+}
+function hardwareGuide(s) {
+  const profile = s.suggested;
+  const usable =
+    profile?.route === "eligible" &&
+    Object.hasOwn(cpus, profile.cpu) &&
+    Object.hasOwn(cards, profile.gpu);
+  return (
+    `<button class="labLink" data-act="lab:hardware">Bilgisayarımın özelliklerini nasıl bulurum? →</button>` +
+    (usable
+      ? `<button class="labLink" id="useProfile">Seçimlerimi getir · ${cpus[profile.cpu]} + ${cards[profile.gpu]}</button>`
+      : profile
+        ? "<p>Donanım dersindeki hedef için burada örnek bir bilgisayarla çalışabilirsin.</p>"
+        : "")
+  );
+}
 function controls(item, f) {
   if (f.reading) return resultBoard(item, f);
+  if (item.id === "hardware") return hardwareFields(f.answers, true);
+  if (item.id === "gpu" && cardError(f.answers))
+    return "<span>Önce kartını ve varsa NVIDIA serisini seç. Sürücü listesi burada açılacak.</span>";
   const drill = safeguard(item.id, f);
   if (drill)
     return (
@@ -269,7 +328,7 @@ function controls(item, f) {
     item.options
       .map(
         ([value, label]) =>
-          `<button class="option" data-pick="${value}">${item.id === "desktop" ? '<span class="mini ' + value + '"><i></i></span>' : ""}<span>${label}</span><b aria-hidden="true">›</b></button>`,
+          `<button class="option" data-pick="${value}">${item.id === "desktop" && !f.pickPlasma ? '<span class="mini ' + value + '"><i></i></span>' : ""}<span>${label}</span><b aria-hidden="true">›</b></button>`,
       )
       .join("")
   );
@@ -336,7 +395,8 @@ function content(item, f, rows, s) {
  <div class="instruction"><div class="counter">${osNames[answers.os]} &nbsp; / &nbsp; Adım ${index + 1} / ${rows.length}</div>
  <h1 tabindex="-1">${drill?.[0] || result?.title || item.title}</h1><p>${drill?.[1] || result?.explain || item.help}</p>
  ${visual(item, f)}
- ${item.id === "hardware" ? '<button class="labLink" data-act="lab:hardware">Bilgisayarımın özelliklerini nasıl bulurum? →</button>' + (s.suggested ? "<p>" + (s.suggested.route === "eligible" ? "Örnek hedefin " + (s.suggested.cpu === "amd" ? "AMD" : "Intel") + " işlemcili. Aşağıdan bu profili seçebilirsin." : "Bu hedef için yalnızca prova öneriliyor. Aşağıda bir örnek seç.") + "</p>" : "") : ""}
+ ${item.id === "hardware" ? hardwareGuide(s) : ""}
+ ${item.id === "gpu" ? hardwareFields(answers, false) : ""}
  ${["archinstall", "language"].includes(item.id) ? '<button class="labLink" data-act="lab:installer">Serbest prova · 20 menüyü kendin dene →</button>' : ""}
  ${["key", "network"].includes(item.id) ? '<button class="labLink" data-act="lab:bootlab">Benim ekranım farklıysa ne yaparım? →</button>' : ""}
  ${example ? '<button class="labLink" data-act="real:' + example + '">Gerçek Arch ekranında nasıl görünüyor? →</button>' : ""}
@@ -403,6 +463,51 @@ export function presentSetup(f, s, advance, restart, complete, persist) {
     if (f.index === route(f).length && applySetup(f, s)) return complete();
     advance();
   };
+  // Preserve focus and scroll while editing a part, including on a phone.
+  if (item.id === "hardware" || item.id === "gpu") {
+    const a = f.answers;
+    const redraw = (id) => {
+      const y = window.scrollY,
+        open = $(".gloss").open;
+      advance();
+      $(".gloss").open = open;
+      window.scrollTo(0, y);
+      $("#" + id).focus();
+    };
+    for (const select of desk.querySelectorAll("[data-part]"))
+      select.onchange = () => {
+        const part = select.dataset.part;
+        if (
+          part === "graphics" &&
+          hasNvidia(a) !== hasNvidia({ graphics: select.value })
+        )
+          delete a.family;
+        a[part] = select.value;
+        redraw(select.id);
+      };
+    if ($("#samplePC"))
+      $("#samplePC").onclick = () => {
+        const cpuOnly = !a.hardware && a.graphics;
+        if (!a.hardware) a.hardware = "amd";
+        if (!a.graphics) a.graphics = "nvidia";
+        if (!cpuOnly && hasNvidia(a) && cardError(a)) a.family = "demo";
+        redraw(
+          cardError(a)
+            ? "setup-family"
+            : item.id === "hardware"
+              ? "partsReady"
+              : "setup-graphics",
+        );
+      };
+    if ($("#useProfile"))
+      $("#useProfile").onclick = () => {
+        a.hardware = s.suggested.cpu;
+        a.graphics = s.suggested.gpu;
+        delete a.family;
+        redraw(hasNvidia(a) ? "setup-family" : "partsReady");
+      };
+    if ($("#partsReady")) $("#partsReady").onclick = () => pick(a.hardware);
+  }
   for (const button of buttons) {
     button.onclick = () => {
       if (button.dataset.pick) return pick(button.dataset.pick);
@@ -464,7 +569,7 @@ export function presentSetup(f, s, advance, restart, complete, persist) {
     if (
       e.key === "Escape" &&
       $("#prev") &&
-      (f.inside || f.check || f.reading)
+      (f.inside || f.check || f.reading || f.pickPlasma)
     ) {
       e.preventDefault();
       $("#prev").click();
@@ -495,6 +600,7 @@ export function presentSetup(f, s, advance, restart, complete, persist) {
     innerWidth >= 800 &&
     buttons.length &&
     item.group >= 2 &&
+    !item.command &&
     !f.reading &&
     item.id !== "confirm"
   )

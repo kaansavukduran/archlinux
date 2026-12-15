@@ -121,6 +121,60 @@ test("Kurulumdaki sorgular masaüstünde aynı diski ve ağ durumunu gösterir",
   assert.match(run(s, "nmcli device status"), /disconnected/);
   assert.match(run(s, "ping -c 3 archlinux.org"), /bağlantı/i);
 });
+test("lspci kurulumdaki kartı, sürücüyü ve hibrit sistemde iki aygıtı gösterir", () => {
+  const cmd = "lspci -k -d ::03xx";
+  const s = fresh();
+  assert.ok(run(s, "help").includes(cmd));
+  assert.match(run(s, "man lspci"), /örnek/i);
+  assert.doesNotMatch(run(s, cmd), /NVIDIA|Intel|AMD/);
+  assert.doesNotMatch(run(s, "lscpu"), /Intel|AMD/);
+  s.cpu = "Intel x86-64";
+  s.gpu = "Intel";
+  assert.match(run(s, cmd), /Intel.*UHD.*\n\s*Kernel driver in use: i915/);
+  s.gpu = "AMD";
+  assert.match(run(s, cmd), /Radeon.*\n\s*Kernel driver in use: amdgpu/);
+  s.gpu = "NVIDIA";
+  assert.match(run(s, cmd), /NVIDIA/);
+  assert.doesNotMatch(run(s, cmd), /RTX|GTX|Kernel driver/);
+  s.gpu = "Hibrit";
+  assert.match(run(s, cmd), /Intel[\s\S]+NVIDIA/);
+  s.gpu = "Intel";
+  s.configuration = {
+    hardware: "amd",
+    graphics: "nvidia",
+    family: "demo",
+    gpu: "nvidia",
+  };
+  assert.match(run(s, "lscpu"), /AuthenticAMD/);
+  assert.match(run(s, cmd), /RTX 4060.*\n\s*Kernel driver in use: nvidia/);
+  assert.doesNotMatch(run(s, cmd), /Radeon|Intel/);
+  s.configuration.graphics = "intel";
+  assert.match(run(s, cmd), /Intel.*Arc/);
+  s.configuration.graphics = "hybrid";
+  s.configuration.family = "recent";
+  const hybrid = run(s, cmd);
+  assert.match(hybrid, /Radeon/);
+  assert.match(hybrid, /RTX 4060/);
+  assert.equal(hybrid.match(/Kernel driver in use:/g).length, 2);
+  s.configuration.hardware = "intel";
+  s.configuration.family = "older";
+  s.configuration.gpu = "nouveau";
+  const older = run(s, cmd);
+  assert.match(older, /Intel/);
+  assert.match(older, /GTX 1060.*\n\s*Kernel driver in use: nouveau/);
+  assert.doesNotMatch(older, /Radeon|RTX 4060/);
+});
+test("Ekran kartı, lspci ve zip paketleri yalnızca kuruluysa sorgulanabilir", () => {
+  const s = fresh();
+  const packages = ["nvidia-open", "nvidia-utils", "mesa", "pciutils", "zip"];
+  for (const pkg of packages) {
+    assert.match(run(s, "pacman -Q " + pkg), /not found/);
+    s.packages.push(pkg);
+    assert.ok(run(s, "pacman -Q " + pkg).startsWith(pkg + " "));
+  }
+  assert.match(run(s, "pacman -Qo /usr/bin/lspci"), /owned by pciutils /);
+  assert.match(run(s, "pacman -Qo /usr/bin/zip"), /owned by zip 3\.0-14/);
+});
 test("Yorumlanmayan kabuk ifadeleri, hatalı yollar ve alıntılar veri değiştirmez", () => {
   const s = fresh();
   save(s, "metin");

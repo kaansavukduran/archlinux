@@ -193,3 +193,23 @@ test("Serbest kurucuda boş çoklu seçimde Enter imleci kullanır, Esc geri al�
   visit(s, "packages", "firefox", "!back");
   assert.deepEqual(s.config.packages, ["firefox"]);
 });
+
+test("serbest provada AMD işlemci NVIDIA seçimini engellemez", () => {
+  const s = initInstaller(
+    {},
+    { hardware: "amd", graphics: "hybrid", family: "recent" },
+  );
+  const driver = "Nvidia (open kernel module for newer GPUs, Turing+)";
+  visit(s, "ok", ...plasma, "profile", "driver", driver);
+  assert.equal(s.config.driver, driver);
+  visit(s, "back", "abort", "yes", "ok", ...plasma, "profile", "driver");
+  assert.match(view(s).tip, /NVIDIA/);
+  visit(s, driver);
+  assert.equal(s.config.driver, driver);
+  initInstaller(s, { hardware: "intel", graphics: "nvidia", family: "older" });
+  visit(s, "driver", driver);
+  assert.equal(s.page, "driver");
+  assert.match(s.message, /Turing/);
+  visit(s, "Nvidia (open-source nouveau driver)");
+  assert.match(s.config.driver, /nouveau/);
+});

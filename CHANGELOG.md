@@ -1,5 +1,11 @@
 # Arch Atölyesi sürüm günlüğü
 
+## 2.0 beta 2 · İşlemci, ekran kartı ve yedek tercihi
+
+- İşlemci ve ekran kartını bağımsız seç. NVIDIA için kartın neslini belirt veya örnek RTX 4060 ile dene. Eski kayıttan devam ederken Graphics driver ekranında kartını değiştirebilirsin. Serbest prova da hedef kartı dikkate alır.
+- Yedeksiz kurulum ilk sırada. İkinci yol fotoğrafı geri yükleme alıştırmasını koruyor. İki yolda da yanlış diski çıkarıp yalnızca sanal hedefe son onay vermen gerekiyor.
+- İlk terminalde Türkçe Q ve F düzenini, KDE Plasma seçince paket seçeneklerini deneyebilirsin. Masaüstünde `lspci -k -d ::03xx` ile örnek kartları ve etkin sürücüyü kontrol et. Kurduğun `zip` ve NVIDIA paketlerini terminalden sorgulayabilirsin.
+
 ## 2.0 beta 1 · Bağımsız sınav ve ilerleme özeti
 
 Dizüstü ve masaüstü sınavlarında 28’er görev var. Hedef her birinde en az 85 puan, tüm bölümlerden puan, yardım almadan bitirme ve kritik hata yapmama. Sanal makineye geçiş kontrol listesi kişisel beyana dayanır. Görev özetini indirip başka cihazda birleştirebilirsin. Kişisel dosyalar, komutlar ve sınav puanları taşınmaz. Dört ince ayar deneyi, üç depolama görevi ve terminalde dosya izni çalışması eklendi. Pilot ve tam sanal makine kurulumları bekliyor.

@@ -1,5 +1,6 @@
 import { promptPath, writeEditor, canRead, canWrite } from "./model.mjs";
 import { showAcademy } from "./academy.mjs";
+import { cardName, cpus, drivers } from "./graphics.mjs";
 import { start, upgrade } from "./setup.mjs";
 import { presentSetup } from "./workshop.mjs";
 import { fresh, save, boot, run, lessons, commands } from "./model.mjs";
@@ -329,9 +330,16 @@ function installer() {
           " · " +
           s.configuration.desktop +
           " · " +
+          cpus[s.configuration.hardware] +
+          " · " +
+          cardName(s.configuration) +
+          " · " +
+          drivers[s.configuration.gpu] +
+          " · " +
           (s.configuration.network === "wifi" ? "Wi-Fi" : "Ethernet"),
       ),
     ) +
+    "<p>Kurulan kartı kontrol etmek için Terminal’i aç. Komutları keşfet altında <code>lspci -k -d ::03xx</code> seç ve çalıştır. “Kernel driver in use” satırı etkin sürücüyü gösterir.</p>" +
     "<p>Kurulum provası USB hazırlığından başlar. Bu alıştırma notlarını ve önceki başarılarının listesini korur. Yeni kurulumun paketleri ve masaüstü görevleri sıfırdan başlar. Gerçek kurulumda diski silersen içindeki notlar da gider.</p>" +
     prime("Kurulumu baştan başlat", "replay") +
     btn("Vazgeç", "open:guide")
@@ -399,7 +407,11 @@ function care() {
   return (
     '<h1>Güncellemeden önce</h1><p>Bazen güncellemeden önce bir ayar değiştirmen gerekir. Arch ekibi bunu <a href="https://archlinux.org/news/" target="_blank" rel="noopener">haberler sayfasında</a> duyurur. “Manual intervention” başlıkta geçiyorsa kendin yapman gereken bir iş var. Bu provanın duyurusunu aşağıda okuyabilirsin.</p>' +
     notice(
-      "Örnek duyuru • Bu güncelleme için ek işlem gerekmiyor.\nBilgisayarın • Yedek kopya açıldı. Diskte yeterli boş alan var.",
+      "Örnek duyuru • Bu güncelleme için ek işlem gerekmiyor.\nBilgisayarın • Diskte yeterli boş alan var. " +
+        (s.configuration?.backup === "erase"
+          ? "Kurulumda yedek almadın. "
+          : "") +
+        "Gerçek bir güncellemeden önce önemli dosyalarının güncel bir kopyasını ayrı bir diskten açıp kontrol et.",
     ) +
     "<p><code>sudo</code> yönetici izni ister. <code>pacman</code> programları kurup güncelleyen araçtır. <code>-Syu</code> ile güncel listeyi alır ve birlikte çalışan parçaları bir arada güncellersin.</p>" +
     prime("Kontrol ettim, terminali aç", "review") +
@@ -531,7 +543,7 @@ function term() {
         "</details>") +
     (s.pending
       ? ""
-      : '<details class="dictionary"><summary>Komutları keşfet · Dosyalar, izinler, ağ ve paketler</summary><p>Bir komutu seç. Açıklamasını oku, sonra Çalıştır. ↑ ve ↓ önceki komutları getirir. Listede tek eşleşme varsa Tab öneriyi tamamlar. Ctrl+C bekleyen soruyu iptal eder.</p><div class="chips">' +
+      : '<details class="dictionary"><summary>Komutları keşfet · Donanım, dosyalar, izinler, ağ ve paketler</summary><p>Bir komutu seç. Açıklamasını oku, sonra Çalıştır. ↑ ve ↓ önceki komutları getirir. Listede tek eşleşme varsa Tab öneriyi tamamlar. Ctrl+C bekleyen soruyu iptal eder.</p><div class="chips">' +
         commands.map((c) => btn(c, "type:" + c)).join("") +
         "</div></details>")
   );
@@ -794,7 +806,8 @@ document.addEventListener("click", (e) => {
   if (s.lab) return;
   const el = e.target.closest("[data-act]");
   if (!el) return;
-  const [id, a] = el.dataset.act.split(":");
+  const [id, ...parts] = el.dataset.act.split(":");
+  const a = parts.join(":");
   msg = "";
   switch (id) {
     case "real":

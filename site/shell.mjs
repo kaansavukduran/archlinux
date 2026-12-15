@@ -429,9 +429,31 @@ const catalog = {
   networkmanager: ["extra", "1.58.1-3", "Ağ bağlantılarını yöneten hizmet"],
   sudo: ["core", "1.9.17.p2-7", "Yetkili işlemler için izin isteyen araç"],
   pipewire: ["extra", "1:1.6.12-1", "Ses ve görüntü akışlarını yöneten hizmet"],
+  "plasma-meta": [
+    "extra",
+    "6.8-1",
+    "KDE Plasma bileşenlerini birlikte kuran paket",
+  ],
   "plasma-desktop": ["extra", "6.8.4-1", "KDE Plasma masaüstü bileşenleri"],
   "gnome-shell": ["extra", "1:51.2-1", "GNOME masaüstü kabuğu"],
   "xfce4-panel": ["extra", "4.20.8-1", "Xfce uygulama paneli"],
+  pciutils: [
+    "core",
+    "3.15.0-1",
+    "PCI aygıtlarını gösteren lspci ve diğer araçlar",
+  ],
+  mesa: ["extra", "1:26.3.1-3", "Açık kaynaklı grafik bileşenleri"],
+  "nvidia-open": [
+    "extra",
+    "620.85.02-3",
+    "NVIDIA’nın Linux için açık çekirdek modülleri",
+  ],
+  "nvidia-utils": [
+    "extra",
+    "620.85.02-1",
+    "NVIDIA sürücüsünün kullanıcı alanı bileşenleri",
+  ],
+  zip: ["extra", "3.0-14", "ZIP arşivi oluşturma aracı"],
   nano: ["core", "9.3-1", "Terminalde metin düzenleyici"],
   tree: ["extra", "2.3.2-1", "Dosya ve klasörleri ağaç biçiminde gösterir"],
   firefox: ["extra", "162.0-1", "Mozilla web tarayıcısı"],
@@ -446,6 +468,9 @@ const unknown =
   "Bu provada paket adını tek tek yaz. Örnek · pacman -Ss firefox";
 // Representative paths only, not an exhaustive archive manifest.
 const programs = {
+  pciutils: ["lspci"],
+  "nvidia-utils": ["nvidia-smi"],
+  zip: ["zip"],
   tree: ["tree"],
   firefox: ["firefox"],
   nano: ["nano", "rnano"],
@@ -661,6 +686,72 @@ function lsblk(s, args) {
     .join("\n");
 }
 const kernel = (s) => (s.kernelUpgraded ? "7.3.8-arch1-1" : "7.3.7-arch1-1");
+// The installation describes the virtual PC. The desktop worksheet can change
+// independently, so only use its values as a fallback for older saves.
+const cpuVendor = (s) =>
+  s.configuration?.hardware ?? s.cpu?.split(" ")[0].toLowerCase();
+function graphicsDevices(s) {
+  const c = s.configuration ?? {};
+  const card =
+    c.graphics ??
+    {
+      Intel: "intel",
+      AMD: "amd",
+      NVIDIA: "nvidia",
+      Hibrit: "hybrid",
+    }[s.gpu];
+  const hybrid = card === "hybrid";
+  const rows = [];
+  function device(label, driver) {
+    rows.push(label);
+    if (driver) rows.push("    Kernel driver in use: " + driver);
+  }
+  if (card === "intel" && cpuVendor(s) === "amd")
+    device(
+      "01:00.0 VGA compatible controller: Intel Corporation DG2 [Arc A380]",
+      "i915",
+    );
+  else if (card === "intel" || (hybrid && cpuVendor(s) === "intel"))
+    device(
+      "00:02.0 VGA compatible controller: Intel Corporation UHD Graphics 730",
+      "i915",
+    );
+  if (card === "amd")
+    device(
+      "01:00.0 VGA compatible controller: AMD/ATI Navi 23 [Radeon RX 6600]",
+      "amdgpu",
+    );
+  else if (hybrid && cpuVendor(s) === "amd")
+    device(
+      "05:00.0 VGA compatible controller: AMD/ATI Cezanne [Radeon Graphics]",
+      "amdgpu",
+    );
+  if (card === "nvidia" || hybrid) {
+    const recent = ["demo", "recent"].includes(c.family);
+    const model =
+      c.family === "older"
+        ? " [GeForce GTX 1060]"
+        : recent
+          ? " [GeForce RTX 4060]"
+          : "";
+    const driver =
+      c.gpu === "nvidia" && recent
+        ? "nvidia"
+        : model && ["open", "nouveau"].includes(c.gpu)
+          ? "nouveau"
+          : "";
+    device(
+      "01:00.0 " +
+        (hybrid ? "3D controller" : "VGA compatible controller") +
+        ": NVIDIA Corporation" +
+        model,
+      driver,
+    );
+  }
+  return rows.length
+    ? rows.join("\n") + "\nÖrnek çıktı · Yalnızca sanal bilgisayarın bilgileri."
+    : "Bu provada ekran kartı seçilmemiş. Gerçek bilgisayarın taranmadı.";
+}
 function diagnostics(s, cmd, args) {
   const line = [cmd, ...args].join(" ");
   const nic = s.interface || "wlan0";
@@ -683,6 +774,7 @@ function diagnostics(s, cmd, args) {
       ? "connected     " + (wifi ? "Atolye" : "Wired connection 1")
       : "disconnected  --");
   if (cmd === "lsblk") return lsblk(s, args);
+  if (line === "lspci -k -d ::03xx") return graphicsDevices(s);
   if (line === "free -h" || line === "free") {
     const human = args[0] === "-h";
     const swap = s.configuration?.swap === "yes";
@@ -763,11 +855,15 @@ function diagnostics(s, cmd, args) {
     return "Time zone: Europe/Istanbul (+03, +0300)\nSystem clock synchronized: yes\nNTP service: active";
   if (line === "df -h")
     return "Filesystem        Size  Used  Avail  Use% Mounted on\n/dev/nvme0n1p2    125G  101G    18G   85% /\n/dev/nvme0n1p1   1022M  128M   894M   13% /boot";
-  if (line === "lscpu")
+  if (line === "lscpu") {
+    const cpu = cpuVendor(s);
+    if (cpu !== "intel" && cpu !== "amd")
+      return "Bu provada işlemci seçilmemiş. Gerçek bilgisayarın taranmadı.";
     return (
       "Architecture: x86_64\nCPU op-mode(s): 32-bit, 64-bit\nVendor ID: " +
-      (s.cpu?.startsWith("AMD") ? "AuthenticAMD" : "GenuineIntel")
+      (cpu === "amd" ? "AuthenticAMD" : "GenuineIntel")
     );
+  }
   if (line === "findmnt /" || line === "findmnt /boot")
     return (
       "TARGET  SOURCE           FSTYPE\n" +
@@ -831,6 +927,7 @@ export const commands = [
   "df -h",
   "findmnt /",
   "lscpu",
+  "lspci -k -d ::03xx",
   "timedatectl",
   "ip link",
   "ip addr",
@@ -869,6 +966,8 @@ const guides = {
   df: "df -h ile diskteki boş alanı oku. Used kullanılan, Avail senin kullanabileceğin alandır. En sağdaki / sistem bölümüdür.",
   lscpu:
     "İşlemci bilgilerini gösterir. x86_64 bu kurulum dosyasının desteklediği işlemci türü. Vendor ID, üreticiyi belirtir.",
+  lspci:
+    "lspci -k -d ::03xx sanal bilgisayardaki örnek ekran kartlarını listeler. -d ::03xx görüntü aygıtlarını seçer. -k ile Kernel driver in use satırında etkin sürücüyü görürsün. Hibrit bilgisayarda iki kartın satırlarını ayrı oku. pacman -Q nvidia-open ise paketin kurulu olup olmadığını gösterir.",
   findmnt:
     "findmnt / ile sistemin kurulu olduğu bölümü gör. TARGET klasör, SOURCE bölüm, FSTYPE dosya sistemi türüdür.",
   ip: "ip link bağlantı parçalarını gösterir. ip addr ile inet satırında bu bilgisayarın ağdaki adresini görürsün.",

@@ -70,6 +70,14 @@ const notes = {
   ],
   hardware: [
     [
+      "Ekran kartı (GPU)",
+      "Ekrandaki görüntüyü hazırlar. İki kart görüyorsan ve biri NVIDIA ise Dahili grafik + NVIDIA seç. Tarayıcı parçalarını kendiliğinden tanımaz.",
+    ],
+    [
+      "ARM veya 32 bit",
+      "Bu dersteki standart Arch kalıbı x86-64 ister. Apple Silicon ve diğer ARM bilgisayarlarda doğrudan çalışmaz. Burada örnek bilgisayarı seçebilirsin.",
+    ],
+    [
       "İşlemci ve x86-64",
       "İşlemci bilgisayarın verdiğin işleri yapan parçası. x86-64 onun anlayabildiği komut türlerinden biri. Intel ve AMD bu tür işlemciler üretiyor.",
     ],
@@ -81,6 +89,10 @@ const notes = {
   ],
   backup: [
     disk,
+    [
+      "Hedef disk",
+      "Yeni sistemi kurmak için seçtiğin disk. Bu provada 128 GB BOS-SSD hedefimiz. 512 GB ARSIV fotoğrafları saklıyor. Yedeksiz kurulumu seçsen de arşivi silmeyeceğiz.",
+    ],
     [
       "Yedek",
       "Önemli dosyanın başka bir yerde saklanan ikinci kopyasıdır. Örneğin fotoğrafını ayrı bir diske kopyalayıp o kopyayı açabiliyor musun? Asıl disk silinirse kopyan kalır.",
@@ -434,12 +446,32 @@ const notes = {
   ],
   desktop: [
     [
+      "KDE paket seçenekleri",
+      "plasma-meta önerilen bileşenleri bir arada tutar. plasma bir paket grubudur. plasma-desktop daha küçük bir kurulum sağlar.",
+    ],
+    [
       "Masaüstü ortamı",
       "Dosya açarken gördüğün pencereleri, menüleri ve uygulama çubuğunu sağlar. Aynı Arch Linux’u üç farklı görünümle kullanabilirsin.",
     ],
     arch,
   ],
   gpu: [
+    [
+      "Windows",
+      "Başlat’a sağ tıkla. Aygıt Yöneticisi → Görüntü bağdaştırıcıları yolunu aç. Yazılı tam modeli oku. İki kart varsa ikisini de not et.",
+    ],
+    [
+      "Linux",
+      "Terminalde lspci -k -d ::03xx komutu görüntü aygıtlarını listeler. Kernel driver in use satırı etkin sürücüyü gösterir.",
+    ],
+    [
+      "NVIDIA",
+      "NVIDIA’nın Turing+ seçeneğinde çekirdek modülü açıktır. Sürücünün diğer parçaları kapalıdır. Nouveau farklı bir açık kaynaklı sürücüdür. All open-source da Nouveau içerir.",
+    ],
+    [
+      "Hibrit grafik",
+      "İki ekran kartı bulunan bilgisayarda dahili kart günlük işleri üstlenebilir. NVIDIA kartı belirli uygulamalarda kullanmak için PRIME ayarları gerekebilir.",
+    ],
     [
       "Ekran kartı",
       "Görüntüyü hazırlayan parça. Dahili olduğunda işlemcinin içinde yer alabilir.",

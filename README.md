@@ -2,7 +2,7 @@
 
 [**Kurulum provasına başla**](https://kaansavukduran.github.io/archlinux/) · [32 üniteli öğrenme ve geliştirme planı](PLAN.md) · [Kaynaklar](CREDITS.md)
 
-**2.0 beta 1** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
+**2.0 beta 2** · [Ders haritası](https://kaansavukduran.github.io/archlinux/#dersler) · [Gerçek Arch ekranları](https://kaansavukduran.github.io/archlinux/#gercek-ekranlar) · [Ders kapsamı ve doğrulama sınırları](COVERAGE.md) · [Sürüm günlüğü](CHANGELOG.md)
 
 **Önce kurulum, sonra masaüstü.** İlk ekranda USB hazırlayacağın işletim sistemini seç. Gerçek USB takmana, dosya indirmene veya parola girmene gerek yok. Seçtiğin yola göre 54–63 adımlık bir kurulum provası ve ardından 9 masaüstü dersi var.
 
@@ -12,7 +12,7 @@
 | macOS | [balenaEtcher](https://etcher.balena.io/) ile işlemciye uygun uygulama, kalıp, hedef ve yazma |
 | Ubuntu | [GNOME Diskler](https://wiki.archlinux.org/title/USB_flash_installation_medium#GNOME_Disk_Utility) ile Disk Kalıbı Yazıcısı, hedef ve geri yükleme |
 
-1. USB’yi hazırladığın sistem ile Arch’ı kuracağın x86-64 UEFI bilgisayarı ayırt et. Örnek yedeği aç. Resmî ISO dosyasını bul ve örnek sağlama toplamını karşılaştır.
+1. USB’yi hazırladığın sistem ile Arch’ı kuracağın x86-64 UEFI bilgisayarı ayırt et. İşlemciyi ve ekran kartını ayrı seç. İlk seçenekle yedeksiz ilerle veya ikinci seçenekte örnek yedeği açıp doğrula. Resmî ISO dosyasını bul ve örnek sağlama toplamını karşılaştır.
 2. 16 GB boş belleğe yaz. Belleği hedefe tak, örnek bilgisayarda F12 ile açılış menüsüne gir ve USB’den başlat.
 3. Geçici sistemde UEFI, Ethernet veya Wi-Fi, saat ve diskleri kontrol et. Komutları yazabilir veya örneğe dokunup Enter’a basabilirsin.
 4. `archinstall` ana menüsünde bölümleri sırayla aç. 128 GB boş diski, kullanıcı hesabını ve **Profile > Type > Desktop** altında KDE Plasma, GNOME veya Xfce’yi seç. Özet ekranında hedefi kontrol et. Gerçek otomatik bölümleme seçilen diski silebilir.
@@ -20,6 +20,13 @@
 6. Ağını denetle, masaüstünü öğren, not kaydet, terminali kullan, güncelleme yap ve ilk programını kur.
 
 **Ekrandaki bir sözcüğü ilk kez mi görüyorsun?** Sorunun altındaki mavi açıklamayı aç. Örneğin UEFI, güç düğmesine bastığında bilgisayarın nereden başlayacağını belirleyen programdır. Komuta dokununca yazı kutusu dolar. **Çalıştır** dediğinde aynı adımda cevabı okuyabilirsin. Saat kontrolünde hangi sözcüğün saatin eşitlendiğini gösterdiğini bul. Disk listesinde ad, boyut ve modele bakarak örnek kurulum diskini seç. Yanlış seçimde nedenini göreceksin. Ders için dış bağlantıları açman gerekmez.
+
+## NVIDIA ile deneme
+
+1. **İşlemcini ve ekran kartını seç** ekranında Intel veya AMD işlemciyi, ardından NVIDIA GeForce veya Dahili grafik + NVIDIA seçeneğini seç. Tam modelini bilmiyorsan **Örnek RTX 4060** ile dene. Windows’ta Başlat’a sağ tıklayıp Aygıt Yöneticisi → Görüntü bağdaştırıcıları bölümünden kartlarını öğrenebilirsin.
+2. **Yedek almadan hedef diskteki her şeyi sil ve kur** ilk sırada. Bu karar yedekleme alıştırmasını atlar. Son onayda sadece 128 GB BOS-SSD seçili kalmalı. Gerçekte bu işlem hedef diskin dosyalarını ve işletim sistemini siler.
+3. **Profile → Graphics driver** ekranında kartını tekrar değiştirebilirsin. RTX 4060 örneğinde Turing+ yazan satırı seç. GTX 10 serisi ve daha eski kartların provasında Nouveau denenir. İki kartlı bilgisayarda her iki sürücüyü ayrı ayrı kontrol et.
+4. Oturum açtıktan sonra Terminal → Komutları keşfet → `lspci -k -d ::03xx` → Çalıştır yolunu izle. **Kernel driver in use** satırı etkin sürücüyü gösterir. RTX 4060 için Turing+ seçtiysen sanal çıktıda `nvidia` görürsün. `pacman -Q nvidia-open` ise ilgili paketin kurulu olup olmadığını gösterir.
 
 ## Kurulumdan sonra
 
@@ -33,7 +40,7 @@
 
 Önceki sürümün kayıtları korunur. Ara verirsen sayfayı yenilediğinde kaldığın yerden devam edersin. Farklı USB yolunu denemek için **Baştan başla** seçeneğini kullan. Oturum açtıysan **Uygulamalar > Arch Kurulumu > Kurulumu baştan başlat** yolunu izle.
 
-Bu bağımsız eğitim simülasyonu gerçek Arch Linux çalıştırmaz. Cihazın disklerine, ağına veya paketlerine erişmez. Kurulum adımları özetlenmiştir. Donanım seçimleri eğitim önerisi verir. Üç oturum, panel düzeninin temsili örnekleridir. Komut yorumlayıcısı yalnızca alıştırmalardaki söz dizimini ve örnek dosya sistemini destekler. Komut örnekleri için terminalde `help` yaz. Gerçek kurulum için [güncel ArchWiki](https://wiki.archlinux.org/title/Installation_guide) ve doğrulanmış bir yedek gerekir.
+Bu bağımsız eğitim simülasyonu gerçek Arch Linux çalıştırmaz. Cihazın disklerine, ağına veya paketlerine erişmez. Kurulum adımları özetlenmiştir. Donanım seçimleri eğitim önerisi verir. Üç oturum, panel düzeninin temsili örnekleridir. Komut yorumlayıcısı yalnızca alıştırmalardaki söz dizimini ve örnek dosya sistemini destekler. Komut örnekleri için terminalde `help` yaz. Gerçek kurulum için [güncel ArchWiki](https://wiki.archlinux.org/title/Installation_guide) ile kartının uyumluluğunu kontrol et. Saklamak istediğin dosyaları önceden başka bir diske yedekleyip açmayı dene.
 
 İlerleme, sanal notlar ve son komutlar tarayıcının yerel depolama alanında saklanır. Parola veya özel bilgi yazma. Site verilerini temizlemek veya gizli pencereyi kapatmak kaydı silebilir. Uygulamalar > Hakkında > Çalışmayı sıfırla ile sıfırdan başlayabilirsin.
 

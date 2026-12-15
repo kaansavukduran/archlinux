@@ -24,3 +24,11 @@
 - [Sürüm kaydı](https://archlinux.org/releng/releases/2026.12.01/) ile karşılaştırılan SHA256 değeri `f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468`.
 - ISO’nun ayrı imzası doğrulandı. [Arch indirme sayfası](https://archlinux.org/download/) üzerinden karşılaştırılan imzacı anahtarı `3E80 CA1A 8B89 F69C BA57 D98A 76A5 EF90 5444 9A5C`. Yerel anahtar halkasında imzacının kimliğine ayrıca güven verilmedi.
 - QEMU ve OVMF, boş 74 GiB VirtIO disk ve sanal DVD kullanıldı. İlk terminal, UEFI ve disk sorguları, ana menü ve eksik ayarlara odaklanma gösterilir. `archinstall --offline --dry-run` ağ ön kontrollerini atlar. Kurulum başlatılmadı. Masaüstü ekranları eğitim için oluşturulmuş temsillerdir.
+
+## Donanım ve paketler
+
+15 Aralık 2026 tarihinde kontrol edilen teknik kaynaklar. Yeni bir görsel, yazı tipi veya yazılım kütüphanesi eklenmedi.
+
+- Archinstall 4.5 için [görüntü sürücülerinin adları](https://github.com/archlinux/archinstall/blob/4.5/archinstall/lib/hardware.py) ve [KDE Plasma seçenekleri](https://github.com/archlinux/archinstall/blob/4.5/archinstall/default_profiles/desktops/plasma.py).
+- ArchWiki’de [NVIDIA](https://wiki.archlinux.org/title/NVIDIA#Installation), [PRIME](https://wiki.archlinux.org/title/PRIME), [konsol klavye düzeni](https://wiki.archlinux.org/title/Installation_guide#Set_the_console_keyboard_layout_and_font) ve [NVIDIA sürücü desteği değişikliği](https://archlinux.org/news/nvidia-590-driver-drops-pascal-support-main-packages-switch-to-open-kernel-modules/).
+- [Arch paket dizini](https://archlinux.org/packages/). Sanal terminaldeki paket sürümleri eğitim amaçlı örnektir.

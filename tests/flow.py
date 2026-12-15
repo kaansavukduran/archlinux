@@ -26,12 +26,19 @@ with sync_playwright() as p:
    page.evaluate("localStorage.setItem('arch-atolyesi-v1',JSON.stringify({step:9,installed:true,booted:true,draft:'Önceki not',files:{'eski.txt':'eski'}}))")
    page.reload()
   assert page.locator('.os button').count()==3
-  steps=[os]+ 'intel checked mirror iso match'.split()
+  cpu,gpu,family,driver,backup={
+   1340:('amd','nvidia','recent','nvidia','erase'),
+   390:('intel','hybrid','demo','nvidia','checked'),
+   320:('intel','nvidia','older','nouveau','erase'),
+   800:('amd','intel','','open','checked'),
+  }[w]
+  def state():return page.evaluate("JSON.parse(localStorage.getItem('arch-atolyesi-v1'))")
+  steps=[os,'hardware',backup]+ 'mirror iso match'.split()
   steps+=dict(win='portable plug stick iso gpt dd',mac='apple move plug iso stick',ubuntu='writer plug stick')[os].split()
   steps+='write eject on f12 usb live @'.split()+[net]
   if net=='wifi':steps+=['@']*6
   steps+='@ @ @ @ en tr default auto nvme0n1 ext4 none yes systemd linux arch ada yes desktop'.split()
-  steps+=[desktop]+'open default pipewire nm defaults zip tr sync install yes progress progress progress reboot ssd linux ready login'.split()
+  steps+=[desktop]+(['plasma-meta'] if desktop=='Plasma' else [])+[driver]+'default pipewire nm defaults zip tr sync install yes progress progress progress reboot ssd linux ready login'.split()
   for ix,key in enumerate(steps):
    assert not page.locator('.shortcuts').count()
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,key)
@@ -44,7 +51,49 @@ with sync_playwright() as p:
      click('#translate')
      assert gloss.is_visible()
     click('.globalMenu [aria-current]')
+   if key=='hardware':
+    click('#partsReady')
+    assert page.inner_text('#oops')
+    page.select_option('#setup-graphics',gpu)
+    if family:
+     click('#samplePC')
+     assert page.input_value('#setup-hardware')=='amd'
+     assert page.input_value('#setup-family')==''
+    page.select_option('#setup-hardware',cpu)
+    assert page.input_value('#setup-graphics')==gpu
+    if family:
+     click('#partsReady')
+     assert 'NVIDIA' in page.inner_text('#oops')
+     if family=='demo':click('#samplePC')
+     else:page.select_option('#setup-family',family)
+    page.reload()
+    assert page.input_value('#setup-hardware')==cpu
+    assert page.input_value('#setup-graphics')==gpu
+    if family:assert page.input_value('#setup-family')==family
+    click('#partsReady')
+    assert page.locator('.screen [data-pick]').first.get_attribute('data-pick')=='erase'
+    continue
+   if key==driver:
+    if w==1340:
+     page.select_option('#setup-graphics','amd')
+     pick('nvidia')
+     assert 'AMD' in page.inner_text('#oops')
+     page.select_option('#setup-graphics','nvidia')
+     page.select_option('#setup-family','recent')
+     page.reload()
+     pick('intel')
+     assert 'Bu satır NVIDIA' in page.inner_text('#oops')
+     assert state()['setup']['answers']['hardware']==cpu
+    if family=='older':
+     pick('nvidia')
+     assert 'Turing+' in page.inner_text('#oops')
+    assert page.input_value('#setup-graphics')==gpu
+   if key=='install':
+    summary=page.inner_text('.screen pre')
+    assert ('Yedek alınmayacak' if backup=='erase' else 'Kopya kontrol edildi') in summary
+    if family:assert 'NVIDIA' in summary
    if key=="checked":
+    pick('backup')
     for v in ['external','photo','note','red','restore','compare']:pick(v)
    if key=='yes' and page.locator('.configRead').count():
     pick('danger')
@@ -73,6 +122,10 @@ with sync_playwright() as p:
     assert page.locator('#oops').inner_text()
     result={'cat':'bits','ping':'ok','timedatectl':'yes','lsblk':'nvme0n1'}
     command=page.locator('#copy').inner_text().split()[0]
+    if command=='cat':
+     click('.keyHelp summary')
+     pick('loadkeys trq')
+     assert 'Türkçe Q' in page.inner_text('.remember')
     if command in ('cat','lsblk','archinstall'):
      click('.gloss summary')
      assert {'cat':'çipte','lsblk':'sütun','archinstall':'yönetici'}[command] in page.locator('.gloss dl').inner_text()
@@ -102,6 +155,9 @@ with sync_playwright() as p:
      pick(result.get(command,'continue'))
    else:pick(key)
   assert page.locator('body').get_attribute('class')==desktop
+  config=state()['configuration']
+  assert (config['hardware'],config['graphics'],config['gpu'],config['backup'])==(cpu,gpu,driver,backup)
+  if desktop=='Plasma':assert config['flavor']=='plasma-meta'
   if w==1340:
    assert page.evaluate("JSON.parse(localStorage.getItem('arch-atolyesi-v1')).files['eski.txt']")=='eski'
   primary()
@@ -137,9 +193,22 @@ with sync_playwright() as p:
   act('layer:1')
   complete()
   primary()
+  click('.dictionary summary:has-text("Komutları keşfet")')
+  click('[data-act="type:lspci -k -d ::03xx"]')
+  assert page.input_value('#cmd')=='lspci -k -d ::03xx'
+  page.press('#cmd','Enter')
+  expected={'nvidia':'nvidia','nouveau':'nouveau','open':'i915'}[driver]
+  assert 'Kernel driver in use: '+expected in page.inner_text('#log')
+  if gpu=='hybrid':assert page.inner_text('#log').count('Kernel driver in use:')==2
+  run('pacman -Q zip')
+  assert 'zip 3.0' in page.inner_text('#log')
+  if driver=='nvidia':
+   run('pacman -Q nvidia-open')
+   assert 'nvidia-open 620' in page.inner_text('#log')
   for c in ['pwd','ls','cat notum.txt']:run(c)
   complete()
   primary()
+  if backup=='erase':assert 'yedek almadın' in page.inner_text('.window')
   act('review')
   act('type:sudo pacman -Syu')
   click('#shell button')
@@ -203,5 +272,5 @@ with sync_playwright() as p:
   assert page.locator('.os button').count()==3
   assert not errors,errors
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-  print(url,w,os,net,desktop,len(steps),'9 / 9 ✓',flush=True)
+  print(url,w,os,net,desktop,cpu,gpu,driver,backup,'9 / 9 ✓',flush=True)
   page.close()

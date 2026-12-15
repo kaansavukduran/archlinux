@@ -1,5 +1,14 @@
+import {
+  cpus,
+  hasNvidia,
+  cardName,
+  cardError,
+  driverChoices,
+  driverHelp,
+  drivers,
+} from "./graphics.mjs";
 import { fresh, lessons } from "./model.mjs";
-import { gate } from "./safety.mjs";
+import { backupPlan, gate } from "./safety.mjs";
 import { readings } from "./teaching.mjs";
 export const start = () => ({ index: 0, answers: {} });
 export const phases = [
@@ -55,35 +64,17 @@ export function route(flow) {
   );
   step(
     "hardware",
-    "Arch’ı hangi bilgisayara kuracaksın?",
-    mac
-      ? "Mac’i USB hazırlamak için kullanacağız. Arch’ı başka bir bilgisayara kuracağız. Standart sürüm Apple Silicon işlemcili Mac’te doğrudan açılmaz. Prova için Intel veya AMD seç."
-      : "Arch, Windows gibi bir işletim sistemi. Birazdan bir USB bellekle boş bilgisayarı çalıştıracağız. Bu örnekte iki bilgisayardan birini seç. Emin değilsen Intel ile başlayabilirsin.",
-    "Örnek bilgisayarlar • 8 GB bellek",
-    [
-      ["intel", "Intel x86-64 • Dahili grafik"],
-      ["amd", "AMD x86-64 • Radeon grafik"],
-      [
-        "other",
-        "ARM, 32 bit veya bilmiyorum",
-        "Bu Arch sürümü x86-64 türünde bir işlemci ister. Emin değilsen gerçek kuruluma geçme. Prova için örnek Intel veya AMD bilgisayarı seç.",
-      ],
-    ],
+    "İşlemcini ve ekran kartını seç",
+    (mac ? "Mac’te USB hazırlayıp başka bir bilgisayara kuracağız. " : "") +
+      "İşlemci komutları çalıştırır. Ekran kartı görüntüyü oluşturur. Örneğin AMD işlemciyle NVIDIA kart kullanabilirsin. Seçimlerin yalnızca bu provayı etkiler.",
+    "Sanal bilgisayar · 8 GB bellek",
+    Object.entries(cpus),
   );
-  step(
-    "backup",
-    "Önce verilerini koru",
-    "Bilgisayarda iki disk var. Fotoğraflar 512 GB diskte, 128 GB disk ise boş. Arch’ı boş olana kuracağız. Yanlışlıkla silinen fotoğrafları geri getirebilmek için önce başka yerdeki kopyayı açıp kontrol et.",
-    "Yedek kontrolü",
-    [
-      ["checked", "Yedek kopyayı aç ve doğrula"],
-      [
-        "skip",
-        "Yedeği atla",
-        "Hedef karışırsa dosyalarını kaybedebilirsin. Yedeğin okunabildiğini kontrol et.",
-      ],
-    ],
-  );
+  const [backupTitle, backupHelp, [erase]] = backupPlan;
+  step("backup", backupTitle, backupHelp, "Kurulum tercihi", [
+    erase,
+    ["checked", "Yedek kopya kontrol edildi"],
+  ]);
   step(
     "download",
     "Arch Linux sitesine git",
@@ -304,7 +295,7 @@ export function route(flow) {
     "power",
     "USB’yi hedef bilgisayara tak",
     "Hazırladığımız bellek şimdi Arch’ı taşıyor. Kapalı bilgisayara takıp açacağız. İlk çalışan program UEFI, nereden başlayacağını arayacak. Bu örnekte güvenli açılış ayarı hazır. Kendi cihazında ayar değiştirme.",
-    "Hedef PC • " + (a.hardware === "amd" ? "AMD" : "Intel") + " x86-64",
+    "Hedef PC • " + cpus[a.hardware] + " • " + cardName(a),
     [["on", "USB’yi tak ve güç düğmesine bas"]],
   );
   step(
@@ -480,7 +471,7 @@ export function route(flow) {
   menu(
     "partition",
     "Diski nasıl hazırlayacaksın?",
-    "Diski, açılış dosyaları ve sistem için ayrı alanlara böleceğiz. Her alana bölüm denir. İlk seçenek bunu otomatik yapar ve tüm diski kullanır. Windows veya fotoğrafların aynı diskteyse bu yöntemi uygulama.",
+    "Diski, açılış dosyaları ve sistem için ayrı alanlara böleceğiz. Her alana bölüm denir. İlk seçenek bunu otomatik yapar ve tüm diski kullanır. Bu diskte Windows’u veya dosyalarını korumak istiyorsan burada dur.",
     "Disk configuration › Partitioning",
     [
       ["auto", "Use a best-effort default partition layout"],
@@ -626,34 +617,44 @@ export function route(flow) {
       ],
     ],
   );
-  menu(
-    "desktop",
-    "Hangi masaüstü açılsın?",
-    "KDE Plasma geleneksel alt panel sunar. GNOME üst çubuğu ve uygulama görünümünü öne çıkarır. Xfce sade ve hafiftir. Seçtiğin düzen ilk oturumda açılacak.",
-    "Profile › Type › Desktop",
-    [
-      ["Plasma", "KDE Plasma"],
-      ["GNOME", "GNOME"],
-      ["Xfce", "Xfce"],
-    ],
-  );
+  if (flow.pickPlasma) {
+    menu(
+      "desktop",
+      "Hangi Plasma paketini kuracaksın?",
+      "KDE bu ekranda ne kadar yazılım kuracağını sorar. İlk denemede önerilen plasma-meta paketini seçebilirsin. Güncellemelerde gruba eklenen bileşenleri de getirir.",
+      "Select a flavor of KDE Plasma to install",
+      [
+        ["plasma-meta", "plasma-meta (Recommended)"],
+        ["plasma", "plasma"],
+        ["plasma-desktop", "plasma-desktop"],
+      ],
+    );
+  } else
+    menu(
+      "desktop",
+      "Hangi masaüstü açılsın?",
+      "KDE Plasma geleneksel alt panel sunar. GNOME üst çubuğu ve uygulama görünümünü öne çıkarır. Xfce sade ve hafiftir. Seçtiğin düzen ilk oturumda açılacak.",
+      "Profile › Type › Desktop",
+      [
+        ["Plasma", "KDE Plasma"],
+        ["GNOME", "GNOME"],
+        ["Xfce", "Xfce"],
+      ],
+    );
   const desktop = a.desktop || "Plasma",
     greeter = greeters[desktop];
   menu(
     "gpu",
     "Görüntü sürücüsünü seç",
-    "Örnekte " +
-      (a.hardware === "amd" ? "AMD Radeon" : "Intel dahili grafik") +
-      " var. Sürücü, Linux’un bu parçaya görüntü çizdirmesini sağlar. Bu kart için All open-source seçeneği uygun. Başka bir bilgisayarda önce kartın modelini öğren.",
+    "Sürücü, Linux’un görüntü oluşturmak için kartla iletişim kurmasını sağlar. " +
+      driverHelp(a),
     "Profile › Graphics driver",
-    [
-      ["open", "All open-source"],
-      [
-        "nvidia",
-        "Nvidia",
-        "Bu örnekte NVIDIA kart yok. Donanıma uygun sürücüyü seç.",
-      ],
-    ],
+    driverChoices(a),
+    {
+      url: hasNvidia(a)
+        ? "https://wiki.archlinux.org/title/NVIDIA#Installation"
+        : "https://wiki.archlinux.org/title/Xorg#Driver_installation",
+    },
   );
   menu(
     "greeter",
@@ -719,7 +720,7 @@ export function route(flow) {
   menu(
     "summary",
     "Kurulum özetini oku",
-    "Install komutundan sonra son onay istenir. Save configuration yalnız ayarları dosyaya yazar. Önce hedefi ve masaüstünü kontrol et.",
+    "Hedef diski, ekran kartını, sürücüyü ve masaüstünü kontrol et. Install son onay ekranını açar. Save configuration yalnızca ayarları dosyaya yazar.",
     "Main menu",
     [
       ["install", "Install"],
@@ -758,7 +759,9 @@ export function route(flow) {
     {
       sample:
         "Installing base, linux, linux-firmware\nInstalling networkmanager, pipewire\nInstalling " +
-        desktop +
+        (a.gpu === "nvidia" ? "nvidia-open, nvidia-utils" : "mesa") +
+        "\nInstalling " +
+        (a.flavor || desktop) +
         " / " +
         greeter +
         (a.extras === "zip" ? " / nano / zip" : " / nano") +
@@ -849,9 +852,19 @@ export function route(flow) {
 function summary(a) {
   return [
     "Disk     BOS-SSD • 128 GB • GPT / ext4",
+    "Hazırlık " +
+      (a.backup === "erase"
+        ? "Yedek alınmayacak"
+        : a.backup === "checked"
+          ? "Kopya kontrol edildi"
+          : "Kontrol edilmedi"),
+    "CPU      " + cpus[a.hardware],
+    "GPU      " + cardName(a),
+    "Sürücü   " + drivers[a.gpu],
     "Boot     systemd-boot • linux",
     "User     ada@arch • sudo",
     "Desktop  " + a.desktop + " • " + greeters[a.desktop],
+    ...(a.flavor ? ["Plasma   " + a.flavor] : []),
     "Network  NetworkManager",
     "Locale   " +
       (a.locale === "tr" ? "tr_TR" : "en_US") +
@@ -862,6 +875,15 @@ function summary(a) {
 export function choose(f, value) {
   const item = route(f)[f.index];
   if (!item) return "Prova bitti.";
+  if (item.id === "hardware") {
+    if (!Object.hasOwn(cpus, value))
+      return "İşlemcini seç. Standart Arch, x86-64 işlemci gerektirir. Emin değilsen örnek bilgisayarı dene.";
+    if (cardError(f.answers)) return cardError(f.answers);
+  }
+  if (item.id === "desktop" && !f.pickPlasma && value === "Plasma") {
+    f.pickPlasma = true;
+    return "";
+  }
   const check = gate(item.id, f, value);
   if (check !== undefined) return check;
   if (f.reading === item.id) {
@@ -874,6 +896,10 @@ export function choose(f, value) {
     value = item.command;
   } else if (item.command) {
     const line = value.trim().replace(/\s+/g, " ");
+    if (item.id === "uefi" && /^loadkeys tr[qf]$/.test(line)) {
+      f.keymap = line.slice(-3);
+      return "";
+    }
     if (item.id === "lsblk") {
       const fields =
         line
@@ -898,11 +924,21 @@ export function choose(f, value) {
     if (!option) return "Ekrandaki seçeneklerden birini seç.";
     if (option[2]) return option[2];
   }
+  if (item.id === "desktop" && f.pickPlasma) {
+    f.answers.flavor = value;
+    value = "Plasma";
+    delete f.pickPlasma;
+  }
   f.answers[item.id] = value;
   f.index++;
   return "";
 }
 export function upgrade(s) {
+  // Beta 1 had two fixed example PCs. Preserve their original graphics
+  // only for people who already passed the hardware step.
+  for (const a of [s.configuration, s.setup?.index > 1 && s.setup.answers])
+    if (a && !Object.hasOwn(a, "graphics") && Object.hasOwn(cpus, a.hardware))
+      a.graphics = a.hardware;
   if (!s.setup || s.setupVersion >= 3) return;
   const f = s.setup,
     steps = route(f);
@@ -920,9 +956,14 @@ export function upgrade(s) {
   s.setupVersion = 3;
 }
 export function back(f) {
+  if (f.pickPlasma) {
+    delete f.pickPlasma;
+    return;
+  }
   if (f.check) {
     f.check = {
-      external: null,
+      backup: null,
+      external: "backup",
       photo: "external",
       note: "photo",
       red: "note",
@@ -941,12 +982,17 @@ export function back(f) {
   }
   if (f.index === 0 || f.answers.confirm) return;
   f.index--;
-  delete f.answers[route(f)[f.index].id];
+  const id = route(f)[f.index].id;
+  if (id === "desktop") delete f.answers.flavor;
+  if (id === "uefi") delete f.keymap;
+  if (id === "os") f.answers = {};
+  else if (id !== "hardware") delete f.answers[id];
 }
 export function applySetup(f, s) {
   const steps = route(f);
   if (
     f.index !== steps.length ||
+    cardError(f.answers) ||
     !steps.every((item) =>
       item.command
         ? f.answers[item.id] === item.command
@@ -976,8 +1022,10 @@ export function applySetup(f, s) {
       delete s[key];
   }
   const a = f.answers;
-  s.cpu = a.hardware === "amd" ? "AMD x86-64" : "Intel x86-64";
-  s.gpu = a.hardware === "amd" ? "AMD" : "Intel";
+  s.cpu = cpus[a.hardware];
+  s.gpu = { intel: "Intel", amd: "AMD", nvidia: "NVIDIA", hybrid: "Hibrit" }[
+    a.graphics
+  ];
   s.ram = "8 GB";
   s.configuration = { ...a };
   s.profile = s.installed = s.booted = true;
@@ -988,6 +1036,9 @@ export function applySetup(f, s) {
     ...new Set([
       ...s.packages,
       "linux-firmware",
+      "pciutils",
+      ...(a.gpu === "nvidia" ? ["nvidia-open", "nvidia-utils"] : []),
+      ...(a.gpu !== "nvidia" || a.graphics === "hybrid" ? ["mesa"] : []),
       "networkmanager",
       "sudo",
       "pipewire",
@@ -995,6 +1046,9 @@ export function applySetup(f, s) {
         a.desktop
       ],
       "nano",
+      ...(a.desktop === "Plasma" && a.flavor === "plasma-meta"
+        ? ["plasma-meta"]
+        : []),
       ...(a.extras === "zip" ? ["zip"] : []),
     ]),
   ];

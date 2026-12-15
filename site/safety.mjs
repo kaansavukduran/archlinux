@@ -1,5 +1,12 @@
-// Guided exercises are separate from the installer screens. Only the two
-// verified final values ever enter the installation answer sheet.
+// Choosing a backup starts an exercise. Only its last step earns "checked".
+export const backupPlan = [
+  "Kurulumdan önce yedek alacak mısın?",
+  "Arch’ı 128 GB boş sanal diske kuracağız. Şimdi sadece yolunu seçiyorsun. Silme işlemini daha sonra onaylayacaksın. Gerçek kurulumda hedefteki dosyalar ve eski sistem silinir. Saklamak istediklerini ayrı bir diske kopyala.",
+  [
+    ["erase", "Yedek almadan hedef diskteki her şeyi sil ve kur"],
+    ["backup", "Önce dosyalarımı yedekle ve kopyayı kontrol et"],
+  ],
+];
 const photo = `<svg viewBox="0 0 240 85" role="img" aria-label="Gölde kırmızı bir yelkenli">
 <rect width="240" height="85" fill="#b9e8ff"/><circle cx="196" cy="21" r="13" fill="#ffd477"/>
 <path d="M0 54 55 9 105 53 154 25 240 63H0" fill="#608c9d"/><path d="M30 29 55 9 78 29 54 22" fill="white"/>
@@ -21,14 +28,15 @@ export function safeguard(id, f) {
       ["checked", "Dur ve disklerin kimliğini doğrula"],
     ];
     const offset = ["win", "mac", "ubuntu"].indexOf(f.answers.os);
-    const prompt = {
+    const prompts = {
+      start: backupPlan,
       compare: [
         "Peki ya ikisi de aynı boyuttaysa?",
         "Kısa bir deneme. Arkadaşının bilgisayarında hangi diskin boş olduğunu gösteren kayıt kayboldu. Sadece bu iki boyutu biliyorsun. Ne yaparsın?",
         targets.slice(offset).concat(targets.slice(0, offset)),
       ],
 
-      start: [
+      backup: [
         "Önce yedeğin yerini bul",
         "Fotoğraflar 512 GB iç diskte. Onları ayrı bir taşınabilir diske kopyaladık. Asıl disk bozulursa hangi kopyayı açabilirsin?",
         [
@@ -78,8 +86,8 @@ export function safeguard(id, f) {
         [["compare", "Yedeği ayır ve bilgini dene"]],
         photo + "<blockquote>gezi.txt · Göldeki kırmızı yelkenli</blockquote>",
       ],
-    }[p];
-    return prompt;
+    };
+    return Object.hasOwn(prompts, p) ? prompts[p] : prompts.start;
   }
   if (id !== "confirm") return;
   const json = (bad) =>
@@ -96,7 +104,7 @@ export function safeguard(id, f) {
   const no = ["no", "No · Ayarlara dön"];
   const wrong =
     "Bu seçim fotoğrafları da silebilir. Sadece deneme diskine izin verdik. No ile geri dön.";
-  return {
+  const prompts = {
     start: [
       "Özette fazladan bir disk var",
       "Durma provası. device aygıtın adresi, wipe: true diskin silineceği anlamına gelir. Aşağıda gerçek önizlemenin kısaltılmış bir örneği var. /dev/sda bizim fotoğraf arşivimiz. Ne yapmalısın?",
@@ -142,11 +150,17 @@ export function safeguard(id, f) {
     ],
     identified: [
       "Son kararı sen ver",
-      "Hedef yalnızca boş deneme diski. Gerçek kurucuda Yes sonrasında kısa bir geri sayımla yazma başlayabilir. Emin değilsen No ile geri dön. Bu sayfa yalnız sanal diski değiştirir.",
-      [no, ["yes", "Yes · Sanal diske kur"]],
+      (f.answers.backup === "erase"
+        ? "Yedek almadan ilerliyorsun. "
+        : f.answers.backup === "checked"
+          ? "Yedek kopyayı kontrol ettin. "
+          : "") +
+        "Yalnızca 128 GB BOS-SSD silinecek. 512 GB ARSIV korunacak. Gerçek kurucuda Yes ile yazma başlayabilir. Emin değilsen No ile geri dön.",
+      [no, ["yes", "Yes · 128 GB sanal diski sil ve kur"]],
       json(false),
     ],
-  }[p];
+  };
+  return Object.hasOwn(prompts, p) ? prompts[p] : prompts.start;
 }
 export function gate(id, f, value) {
   const task = safeguard(id, f);
@@ -154,7 +168,7 @@ export function gate(id, f, value) {
   const selection = task[2].find(([v]) => v === value);
   if (!selection || selection[2])
     return selection?.[2] || "Önce bu kontrolü tamamla.";
-  if (value === "yes" || value === "checked") {
+  if (value === "yes" || value === "checked" || value === "erase") {
     delete f.check;
     return;
   }

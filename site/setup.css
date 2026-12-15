@@ -920,3 +920,47 @@ body.setup {
   font-weight: 600;
   color: #12436c;
 }
+
+.targetParts {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.targetParts label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-weight: 650;
+  font-size: 14px;
+  margin: 0;
+}
+.targetParts select {
+  width: 100%;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.instruction .targetParts {
+  margin-top: 16px;
+}
+.targetParts button {
+  min-height: 44px;
+  padding: 9px 12px;
+  line-height: 1.4;
+  font-size: 15px;
+  color: #16569b;
+  border: 1px solid #adc6e5;
+}
+#partsReady {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+#partsReady:hover {
+  background: #104b99;
+}
+.targetParts small {
+  color: #365675;
+  line-height: 1.45;
+}
